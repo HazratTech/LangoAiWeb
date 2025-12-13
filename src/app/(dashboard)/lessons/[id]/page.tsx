@@ -9,6 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import Flashcard from '@/components/lessons/Flashcard';
 import QuizComponent from '@/components/lessons/QuizComponent'; // New Import
 import { Book, LayoutGrid, Check, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
+import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 
@@ -99,7 +100,7 @@ export default function LessonDetailPage() {
 
                 // If it's an exam and they failed
                 if (lesson.type === 'exam' && result.passed === false) {
-                    alert(`Exam Failed. Score: ${result.score}%. You need 70% to pass.`);
+                    toast.error(`Exam Failed. Score: ${result.score}%. You need 70% to pass.`);
                     return; // Do not advance
                 }
 

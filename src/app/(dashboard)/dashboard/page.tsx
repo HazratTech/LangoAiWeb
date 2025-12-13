@@ -4,6 +4,7 @@ import { API_URL, API_KEY } from '@/lib/config';
 
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
+import { toast } from 'sonner';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import StatCard from '@/components/dashboard/StatCard';
 import LearningMap from '@/components/dashboard/LearningMap';
@@ -59,14 +60,14 @@ export default function DashboardPage() {
             const data = await res.json();
 
             if (res.ok) {
-                alert(`🎉 You claimed 5 tokens! Balance: ${data.tokens}`);
+                toast.success(`🎉 You claimed 5 tokens! Balance: ${data.tokens}`);
                 refreshStats(); // Update context (inc. Sidebar streak)
             } else {
-                alert(data.error || "Failed to claim tokens.");
+                toast.error(data.error || "Failed to claim tokens.");
             }
         } catch (error) {
             console.error("Claim Error:", error);
-            alert("Something went wrong.");
+            toast.error("Something went wrong.");
         }
     };
 

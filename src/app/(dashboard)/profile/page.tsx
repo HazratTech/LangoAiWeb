@@ -4,12 +4,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { User, Save, Zap, Globe, MessageSquare } from 'lucide-react';
+import { toast } from 'sonner';
 import LanguageSelector from '@/components/profile/LanguageSelector';
 
 import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
 import { API_URL, API_KEY } from '@/lib/config';
 
 import { useUserStats } from '@/hooks/useUserStats';
+import Link from 'next/link';
+import Script from 'next/script';
 
 export default function ProfilePage() {
     const { getToken } = useAuth();
@@ -56,10 +59,10 @@ export default function ProfilePage() {
                 body: JSON.stringify({ displayName })
             });
             if (res.ok) {
-                setMessage('Profile updated!');
+                toast.success('Profile updated successfully!');
                 fetchStats();
-            } else setMessage('Failed to update.');
-        } catch (err) { console.error(err); } finally { setIsSaving(false); }
+            } else toast.error('Failed to update profile.');
+        } catch (err) { console.error(err); toast.error("An error occurred."); } finally { setIsSaving(false); }
     };
 
     const handleWatchAd = async () => {
@@ -74,14 +77,15 @@ export default function ProfilePage() {
                     headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 const data = await res.json();
-                if (res.ok) {
-                    alert(`🎉 ${data.message}`);
-                    fetchStats();
+                if (res.status === 200) {
+                    toast.success(`🎉 ${data.message}`);
+                    refreshStats();
                 } else {
-                    alert(`⚠️ ${data.error}`);
+                    toast.error(`⚠️ ${data.error}`);
                 }
-            } catch (e) {
-                alert("Failed to claim reward.");
+            } catch (error) {
+                console.error("Claim Error:", error);
+                toast.error("Failed to claim reward.");
             } finally {
                 setWatchingAd(false);
             }
@@ -91,8 +95,7 @@ export default function ProfilePage() {
     const copyReferral = () => {
         const link = `https://langos.top/invite/${user?.id?.slice(0, 8)}`; // Mock link
         navigator.clipboard.writeText(link);
-        setCopySuccess('Copied!');
-        setTimeout(() => setCopySuccess(''), 2000);
+        toast.success("Referral link copied!");
     };
 
     if (!profile) return (
@@ -131,6 +134,20 @@ export default function ProfilePage() {
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {/* AdSense Placement */}
+                <div className="w-full text-center my-4 overflow-hidden rounded-xl border border-gray-100 shadow-sm bg-white p-4">
+                    <p className="text-xs text-gray-400 mb-2 uppercase tracking-widest">Sponsored</p>
+                    <ins className="adsbygoogle block"
+                        style={{ display: 'block' }}
+                        data-ad-client="ca-pub-2489956198626091"
+                        data-ad-slot="8923489234"
+                        data-ad-format="auto"
+                        data-full-width-responsive="true"></ins>
+                    <Script id="adsense-push">
+                        {`(adsbygoogle = window.adsbygoogle || []).push({});`}
+                    </Script>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -330,7 +347,7 @@ export default function ProfilePage() {
                         }
                     } catch (e) {
                         console.error(e);
-                        alert("Failed to cancel subscription. Please try again.");
+                        toast.error("Failed to cancel subscription. Please try again.");
                         throw e;
                     }
                 }}
