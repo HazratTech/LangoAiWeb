@@ -133,6 +133,34 @@ export const useChat = () => {
         setMessages([]); // Clear view while loading
     };
 
+    const deleteChat = async (language: string, nativeLanguage?: string) => {
+        try {
+            const token = await getToken();
+            // Use undefined check to ensure we match backend logic for nativeLanguage
+            const nativeParam = nativeLanguage || 'English';
+
+            const res = await fetch(`${API_URL}/api/chat?language=${language}&nativeLanguage=${nativeParam}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
+            });
+
+            if (res.ok) {
+                // Remove from local state immediately
+                setConversations(prev => prev.filter(c =>
+                    !(c.language === language && (c.nativeLanguage || 'English') === nativeParam)
+                ));
+                // If the deleted chat was active, clear messages
+                if (activeLanguage === language && (activeNativeLanguage || 'English') === nativeParam) {
+                    setActiveLanguage('');
+                    setActiveNativeLanguage('');
+                    setMessages([]);
+                }
+            }
+        } catch (e) {
+            console.error("Failed to delete chat", e);
+        }
+    };
+
     return {
         messages,
         sendMessage,
@@ -140,6 +168,7 @@ export const useChat = () => {
         activeLanguage,
         activeNativeLanguage,
         conversations,
-        startNewChat
+        startNewChat,
+        deleteChat
     };
 };
