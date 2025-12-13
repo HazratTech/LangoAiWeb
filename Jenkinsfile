@@ -29,7 +29,10 @@ pipeline {
             steps {
                 script {
                     try {
-                        sh "docker build -t ${IMAGE} ."
+                        // Extract key from env file (hacky but works for files on host)
+                        def clerkKey = sh(script: "grep NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ${ENV_FILE} | cut -d '=' -f2", returnStdout: true).trim()
+                        
+                        sh "docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${clerkKey} -t ${IMAGE} ."
                         echo "✅ Docker image built successfully"
                     } catch (Throwable e) {
                         error "❌ Failed to build Docker image: ${e}"
