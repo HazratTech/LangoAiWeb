@@ -1,5 +1,7 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
+
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -21,7 +23,7 @@ export default function LeaderboardPage() {
         const fetchLeaderboard = async () => {
             try {
                 const token = await getToken();
-                const res = await fetch('http://localhost:5001/api/user/leaderboard', {
+                const res = await fetch(`${API_URL}/api/user/leaderboard`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) {

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_URL } from '@/lib/config';
 import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Star, Lock, Check, Plus, X } from 'lucide-react';
@@ -33,7 +34,7 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
 
         try {
             const token = await getToken();
-            await fetch(`http://localhost:5001/api/lessons/${id}`, {
+            await fetch(`${API_URL}/api/lessons/${id}`, {
                 method: 'DELETE',
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -50,7 +51,7 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
 
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/lessons/generate', {
+            const res = await fetch(`${API_URL}/api/lessons/generate`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

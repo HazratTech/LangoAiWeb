@@ -1,5 +1,7 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
+
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { Plus, Globe } from 'lucide-react';
@@ -38,7 +40,7 @@ export default function LessonsPage() {
     const fetchLessons = async () => {
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/lessons', {
+            const res = await fetch(`${API_URL}/api/lessons`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             const data = await res.json();
@@ -54,7 +56,7 @@ export default function LessonsPage() {
         if (!deleteModal.id) return;
         try {
             const token = await getToken();
-            await fetch(`http://localhost:5001/api/lessons/${deleteModal.id}`, {
+            await fetch(`${API_URL}/api/lessons/${deleteModal.id}`, {
                 method: 'DELETE',
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -68,7 +70,7 @@ export default function LessonsPage() {
         setIsGenerating(true);
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/lessons/generate', {
+            const res = await fetch(`${API_URL}/api/lessons/generate`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -20,7 +20,7 @@ export default function Home() {
             <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
               <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
             </div>
-            <span className="text-xl font-black text-gray-900 tracking-tight">Lango</span>
+            <span className="text-xl font-black text-gray-900 tracking-tight">Langos</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Features</a>
@@ -48,7 +48,7 @@ export default function Home() {
 
           <h1 className="text-5xl md:text-7xl font-extrabold text-gray-900 mb-8 leading-tight tracking-tight animate-fade-in-up delay-100">
             Master any language with <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500">Lango AI</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500">Langos AI</span>
           </h1>
 
           <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-in-up delay-200">
@@ -80,8 +80,8 @@ export default function Home() {
       <section id="features" className="py-20 bg-white relative">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Why Lango?</h2>
-            <p className="text-xl text-gray-500">Traditional apps teach you words. Lango teaches you to speak.</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Why Langos?</h2>
+            <p className="text-xl text-gray-500">Traditional apps teach you words. Langos teaches you to speak.</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -96,7 +96,7 @@ export default function Home() {
                 icon: <Brain className="w-8 h-8 text-white" />,
                 color: "bg-purple-500",
                 title: "Adaptive Curriculum",
-                desc: "No static lessons. Lango generates a personalized syllabus based on your interests and progress."
+                desc: "No static lessons. Langos generates a personalized syllabus based on your interests and progress."
               },
               {
                 icon: <Target className="w-8 h-8 text-white" />,
@@ -124,10 +124,10 @@ export default function Home() {
             <div className="w-8 h-8 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-lg flex items-center justify-center overflow-hidden">
               <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
             </div>
-            <span className="text-xl font-bold">Lango</span>
+            <span className="text-xl font-bold">Langos</span>
           </div>
           <div className="text-gray-400 text-sm">
-            © 2025 Lango AI. All rights reserved.
+            © 2025 Langos AI. All rights reserved.
           </div>
           <div className="flex gap-6">
             <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</a>

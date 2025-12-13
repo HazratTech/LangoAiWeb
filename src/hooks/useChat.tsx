@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { API_URL } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 
 export interface Message {
@@ -39,7 +40,7 @@ export const useChat = () => {
     const fetchConversations = useCallback(async () => {
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/chat', {
+            const res = await fetch(`${API_URL}/api/chat`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.ok) {
@@ -60,7 +61,7 @@ export const useChat = () => {
             try {
                 setIsSwitching(true);
                 const token = await getToken();
-                const res = await fetch(`http://localhost:5001/api/chat/history?language=${activeLanguage}`, {
+                const res = await fetch(`${API_URL}/api/chat/history?language=${activeLanguage}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -87,7 +88,7 @@ export const useChat = () => {
 
         try {
             const token = await getToken();
-            const response = await fetch('http://localhost:5001/api/chat', {
+            const response = await fetch(`${API_URL}/api/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

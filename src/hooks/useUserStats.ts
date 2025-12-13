@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { API_URL } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 
 interface UserStats {
     tokens: number;
     tier: 'Free' | 'Tier1' | 'Tier2' | 'Tier3';
     streak: number;
+    subscriptionEndDate?: string; // Date string from JSON
+    autoRenew?: boolean;
 }
 
 export const useUserStats = () => {
@@ -13,13 +16,12 @@ export const useUserStats = () => {
     const [stats, setStats] = useState<UserStats | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchStats = async () => {
+    const fetchStats = useCallback(async () => {
         if (!userId) return;
         try {
             const token = await getToken();
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
-            console.log("Fetching Stats...", `${apiUrl}/api/user/stats`);
-            const res = await fetch(`${apiUrl}/api/user/stats`, {
+            console.log("Fetching Stats...", `${API_URL}/api/user/stats`);
+            const res = await fetch(`${API_URL}/api/user/stats`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.ok) {
@@ -34,7 +36,7 @@ export const useUserStats = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [userId, getToken]);
 
     useEffect(() => {
         if (isLoaded && userId) {

@@ -1,17 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { User, Save, Zap } from 'lucide-react';
 import LanguageSelector from '@/components/profile/LanguageSelector';
 
+import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
+import { API_URL } from '@/lib/config';
+
 export default function ProfilePage() {
     const { getToken } = useAuth();
     const { user } = useUser();
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [profile, setProfile] = useState<any>(null);
     const [displayName, setDisplayName] = useState('');
     const [isSaving, setIsSaving] = useState(false);
+    const [loading, setLoading] = useState(false); // For cancel action
+    const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
     const [message, setMessage] = useState('');
     const [watchingAd, setWatchingAd] = useState(false);
     const [copySuccess, setCopySuccess] = useState('');
@@ -25,7 +31,7 @@ export default function ProfilePage() {
     const fetchStats = async () => {
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/user/stats', {
+            const res = await fetch(`${API_URL}/api/user/stats`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.ok) {
@@ -41,7 +47,7 @@ export default function ProfilePage() {
         setMessage('');
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/user/profile', {
+            const res = await fetch(`${API_URL}/api/user/profile`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({ displayName })
@@ -60,7 +66,7 @@ export default function ProfilePage() {
         setTimeout(async () => {
             try {
                 const token = await getToken();
-                const res = await fetch('http://localhost:5001/api/user/ad-reward', {
+                const res = await fetch(`${API_URL}/api/user/ad-reward`, {
                     method: 'POST',
                     headers: { Authorization: `Bearer ${token}` }
                 });
@@ -80,7 +86,7 @@ export default function ProfilePage() {
     };
 
     const copyReferral = () => {
-        const link = `https://lango.top/invite/${user?.id?.slice(0, 8)}`; // Mock link
+        const link = `https://langos.top/invite/${user?.id?.slice(0, 8)}`; // Mock link
         navigator.clipboard.writeText(link);
         setCopySuccess('Copied!');
         setTimeout(() => setCopySuccess(''), 2000);
@@ -178,10 +184,7 @@ export default function ProfilePage() {
                         </div>
 
                         {/* Subscription Management */}
-                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-8 opacity-5">
-                                <Zap className="w-32 h-32 text-indigo-900" />
-                            </div>
+                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative overflow-visible">
                             <div className="flex items-center gap-3 mb-6 relative z-10">
                                 <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
                                     <Zap className="w-5 h-5" />
@@ -197,51 +200,60 @@ export default function ProfilePage() {
                                             {profile.tier === 'Free' ? 'Novice Wizard' : (profile.tier === 'Tier1' ? 'Archmage' : 'Apprentice')}
                                         </h3>
                                         {profile.tier !== 'Free' && (
-                                            <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full border border-green-200">
-                                                Active
+                                            <span className={`text-xs font-bold px-2 py-1 rounded-full border ${profile.autoRenew ? 'bg-green-100 text-green-700 border-green-200' : 'bg-yellow-100 text-yellow-700 border-yellow-200'}`}>
+                                                {profile.autoRenew ? 'Active' : 'Expiring'}
                                             </span>
                                         )}
                                     </div>
                                     <p className="text-sm text-gray-500 mt-2">
                                         {profile.tier === 'Free'
                                             ? 'Upgrade to unlock advanced AI features.'
-                                            : 'Your premium benefits are active.'}
+                                            : (
+                                                <>
+                                                    {profile.autoRenew ? 'Renews on ' : 'Expires on '}
+                                                    <span className="font-bold text-gray-700">
+                                                        {profile.subscriptionEndDate ? new Date(profile.subscriptionEndDate).toLocaleDateString() : 'Unknown'}
+                                                    </span>
+                                                </>
+                                            )}
                                     </p>
                                 </div>
 
-                                <div className="flex gap-3 w-full md:w-auto">
+                                <div className="flex gap-3 w-full md:w-auto isolate">
                                     {profile.tier === 'Free' ? (
-                                        <a href="/pricing" className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg hover:shadow-indigo-500/30 transition-all flex-1 md:flex-none text-center">
+                                        <a href="/pricing" className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg hover:shadow-indigo-500/30 transition-all flex-1 md:flex-none text-center cursor-pointer relative z-20">
                                             Upgrade Now 🚀
                                         </a>
                                     ) : (
                                         <div className="flex gap-3 w-full">
-                                            <a href="/pricing" className="bg-indigo-50 text-indigo-700 border border-indigo-200 px-4 py-3 rounded-xl font-bold hover:bg-indigo-100 transition-colors flex-1 text-center text-sm flex items-center justify-center">
-                                                Change Plan
-                                            </a>
-                                            <button
-                                                onClick={async () => {
-                                                    if (!confirm('Are you sure you want to cancel? You will lose premium benefits.')) return;
-                                                    try {
-                                                        const token = await getToken();
-                                                        const res = await fetch('http://localhost:5001/api/payment/cancel', {
-                                                            method: 'POST',
-                                                            headers: { Authorization: `Bearer ${token}` }
-                                                        });
-                                                        if (res.ok) {
-                                                            alert('Subscription cancelled.');
-                                                            fetchStats();
-                                                        } else alert('Failed to cancel.');
-                                                    } catch (e) { console.error(e); }
-                                                }}
-                                                className="bg-red-50 text-red-600 border border-red-200 px-4 py-3 rounded-xl font-bold hover:bg-red-100 transition-colors flex-1 text-center text-sm"
-                                            >
-                                                Cancel
-                                            </button>
+                                            {profile.autoRenew ? (
+                                                <>
+                                                    <a href="/pricing" className="bg-indigo-50 text-indigo-700 border border-indigo-200 px-4 py-3 rounded-xl font-bold hover:bg-indigo-100 transition-colors flex-1 text-center text-sm flex items-center justify-center cursor-pointer relative z-20">
+                                                        Change Plan
+                                                    </a>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            console.log("CLICKED CANCEL RENEWAL");
+                                                            setIsCancelModalOpen(true);
+                                                        }}
+                                                        className="bg-red-50 text-red-600 border border-red-200 px-4 py-3 rounded-xl font-bold hover:bg-red-100 transition-colors flex-1 text-center text-sm cursor-pointer relative z-[9999]"
+                                                    >
+                                                        Cancel Renewal
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <a href="/pricing" className="bg-green-50 text-green-700 border border-green-200 px-6 py-3 rounded-xl font-bold hover:bg-green-100 transition-colors flex-1 text-center text-sm flex items-center justify-center cursor-pointer relative z-20">
+                                                    Resubscribe 🔄
+                                                </a>
+                                            )}
                                         </div>
                                     )}
                                 </div>
                             </div>
+
                         </div>
                     </div>
 
@@ -271,7 +283,7 @@ export default function ProfilePage() {
                             <p className="text-gray-500 text-sm mb-4">Earn 50 Gems for every wizard who joins!</p>
                             <div className="flex gap-2">
                                 <div className="flex-1 bg-gray-100 rounded-lg px-3 py-2 text-sm text-gray-600 truncate font-mono">
-                                    lango.top/invite/{user?.id?.slice(0, 8)}
+                                    langos.top/invite/{user?.id?.slice(0, 8)}
                                 </div>
                                 <button
                                     onClick={copyReferral}
@@ -284,6 +296,30 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
-        </DashboardLayout>
+
+            <SubscriptionCancelModal
+                isOpen={isCancelModalOpen}
+                onClose={() => setIsCancelModalOpen(false)}
+                onConfirm={async () => {
+                    try {
+                        const token = await getToken();
+                        const res = await fetch(`${API_URL}/api/payment/cancel`, {
+                            method: 'POST',
+                            headers: { Authorization: `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            await fetchStats(); // Refetch to update UI
+                        } else {
+                            throw new Error('Failed to cancel');
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert("Failed to cancel subscription. Please try again.");
+                        throw e;
+                    }
+                }}
+                expiryDate={profile.subscriptionEndDate}
+            />
+        </DashboardLayout >
     );
 }

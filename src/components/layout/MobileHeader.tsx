@@ -9,7 +9,7 @@ export default function MobileHeader({ onOpen }: { onOpen: () => void }) {
                 <div className="w-8 h-8 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-lg flex items-center justify-center overflow-hidden">
                     <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
                 </div>
-                <span className="text-lg font-black text-gray-800">Lango</span>
+                <span className="text-lg font-black text-gray-800">Langos</span>
             </div>
             <button
                 onClick={onOpen}

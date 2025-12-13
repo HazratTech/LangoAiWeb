@@ -75,7 +75,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                     )}
                 </div>
                 <span className="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
-                    Lango
+                    Langos
                 </span>
             </div>
 

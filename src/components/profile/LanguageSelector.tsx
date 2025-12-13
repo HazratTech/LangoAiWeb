@@ -6,6 +6,7 @@ import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Check, Globe } from 'lucide-react';
 import { LANGUAGES } from '@/constants/languages';
+import { API_URL } from '@/lib/config';
 
 interface LanguageSelectorProps {
     selected: string;
@@ -23,7 +24,7 @@ export default function LanguageSelector({ currentLang, field, onUpdate }: { cur
         setIsSaving(true);
         try {
             const token = await getToken();
-            await fetch('http://localhost:5001/api/user/profile', {
+            await fetch(`${API_URL}/api/user/profile`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

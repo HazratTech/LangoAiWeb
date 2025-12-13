@@ -1,5 +1,7 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
+
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
@@ -53,7 +55,7 @@ export default function LessonDetailPage() {
             try {
                 const token = await getToken();
                 // 1. Fetch current lesson
-                const res = await fetch(`http://localhost:5001/api/lessons/${id}`, {
+                const res = await fetch(`${API_URL}/api/lessons/${id}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (!res.ok) throw new Error('Failed to fetch lesson');
@@ -62,7 +64,7 @@ export default function LessonDetailPage() {
 
                 // 2. Fetch all lessons for navigation
                 const lang = data.language || 'Spanish';
-                const listRes = await fetch(`http://localhost:5001/api/lessons?language=${lang}`, {
+                const listRes = await fetch(`${API_URL}/api/lessons?language=${lang}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (listRes.ok) {
@@ -83,7 +85,7 @@ export default function LessonDetailPage() {
         if (!lesson) return;
         try {
             const token = await getToken();
-            const res = await fetch(`http://localhost:5001/api/lessons/${lesson._id}/complete`, {
+            const res = await fetch(`${API_URL}/api/lessons/${lesson._id}/complete`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -106,7 +108,7 @@ export default function LessonDetailPage() {
                 // --- AUTO-GENERATE NEXT LESSON ---
                 setIsGenerating(true);
                 try {
-                    const genRes = await fetch('http://localhost:5001/api/lessons/generate', {
+                    const genRes = await fetch(`${API_URL}/api/lessons/generate`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

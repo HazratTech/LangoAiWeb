@@ -1,5 +1,7 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
+
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -32,7 +34,7 @@ export default function DashboardPage() {
     const fetchStats = async () => {
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/user/stats', {
+            const res = await fetch(`${API_URL}/api/user/stats`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.ok) {
@@ -51,7 +53,7 @@ export default function DashboardPage() {
         const init = async () => {
             if (user) {
                 const token = await getToken();
-                const res = await fetch('http://localhost:5001/api/user/stats', {
+                const res = await fetch(`${API_URL}/api/user/stats`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -67,7 +69,7 @@ export default function DashboardPage() {
         try {
             setLoading(true);
             const token = await getToken();
-            const res = await fetch(`http://localhost:5001/api/lessons?language=${lang}`, {
+            const res = await fetch(`${API_URL}/api/lessons?language=${lang}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.ok) setLessons(await res.json());
@@ -78,7 +80,7 @@ export default function DashboardPage() {
     const handleClaim = async () => {
         try {
             const token = await getToken();
-            const res = await fetch('http://localhost:5001/api/user/claim-daily', {
+            const res = await fetch(`${API_URL}/api/user/claim-daily`, {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -129,7 +131,7 @@ export default function DashboardPage() {
                                 // Persist to profile
                                 try {
                                     const token = await getToken();
-                                    await fetch('http://localhost:5001/api/user/profile', {
+                                    await fetch(`${API_URL}/api/user/profile`, {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/json',

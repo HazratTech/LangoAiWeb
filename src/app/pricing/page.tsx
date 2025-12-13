@@ -1,5 +1,7 @@
 'use client';
 
+import { API_URL } from '@/lib/config';
+
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useRouter } from 'next/navigation';
 import { Check, Zap, Globe, Star, Loader2 } from 'lucide-react';
@@ -28,17 +30,16 @@ export default function PricingPage() {
         fetchPricing();
     }, []);
 
-    // Redirect if already Premium
+    // Redirect if already Premium AND Auto-Renew is ON
     useEffect(() => {
-        if (!loading && stats?.tier && stats.tier !== 'Free') {
-            // Optional: Add a toast here if you have a toast system
+        if (!loading && stats?.tier && stats.tier !== 'Free' && stats?.autoRenew) {
             router.push('/dashboard');
         }
     }, [stats, loading, router]);
 
     const fetchPricing = async () => {
         try {
-            const res = await fetch('http://localhost:5001/api/payment/pricing');
+            const res = await fetch(`${API_URL}/api/payment/pricing`);
             if (res.ok) {
                 const data = await res.json();
                 setPricing(data);
@@ -58,7 +59,7 @@ export default function PricingPage() {
             const token = await getToken();
 
             // 1. Create Order
-            const orderRes = await fetch('http://localhost:5001/api/payment/create-order', {
+            const orderRes = await fetch(`${API_URL}/api/payment/create-order`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -79,13 +80,13 @@ export default function PricingPage() {
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_placeholder', // User needs to set this in client .env
                 amount: order.amount,
                 currency: order.currency,
-                name: "Lango AI",
+                name: "Langos AI",
                 description: `Upgrade to ${plan.name}`,
                 order_id: order.id,
                 handler: async function (response: any) {
                     // 3. Verify Payment
                     try {
-                        const verifyRes = await fetch('http://localhost:5001/api/payment/verify', {
+                        const verifyRes = await fetch(`${API_URL}/api/payment/verify`, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
