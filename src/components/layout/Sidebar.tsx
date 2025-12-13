@@ -1,0 +1,144 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SignOutButton, UserButton } from '@clerk/nextjs';
+import { LogOut, Home, MessageCircle, Book, Trophy, User, X } from 'lucide-react';
+import { useUserStats } from '@/hooks/useUserStats';
+
+interface SidebarProps {
+    isOpen?: boolean;
+    onClose?: () => void;
+}
+
+const navItems = [
+    { name: 'Hub', href: '/dashboard', icon: Home },
+    { name: 'AI Tutor', href: '/chat', icon: MessageCircle },
+    { name: 'Lessons', href: '/lessons', icon: Book },
+    { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
+    { name: 'Profile', href: '/profile', icon: User },
+];
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+    const pathname = usePathname();
+
+    return (
+        <>
+            {/* Desktop Sidebar - hidden on mobile, fixed on desktop */}
+            <div className="hidden md:flex w-80 h-screen bg-indigo-900 text-white p-6 flex-col fixed left-0 top-0 z-50 border-r-4 border-indigo-800 shadow-2xl">
+                <SidebarContent pathname={pathname} />
+            </div>
+
+            {/* Mobile Sidebar - fixed overlay */}
+            <div className={`
+                fixed inset-0 z-[100] md:hidden bg-indigo-900/60 backdrop-blur-sm transition-all duration-300 ease-in-out
+                ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
+            `}>
+                <div onClick={onClose} className="absolute inset-0" /> {/* Click outside to close */}
+
+                <div className={`
+                    absolute left-0 top-0 bottom-0 w-72 bg-indigo-900/95 backdrop-blur-xl border-r border-white/10 p-6 shadow-2xl transition-transform duration-300
+                    ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+                `}>
+                    <button
+                        onClick={onClose}
+                        className="absolute top-4 right-4 p-2 bg-white/10 rounded-full hover:bg-white/20 text-white"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                    <SidebarContent pathname={pathname} onNavClick={onClose} />
+                </div>
+            </div>
+        </>
+    );
+}
+
+function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick?: () => void }) {
+    const { stats } = useUserStats();
+
+    // Check if user is premium (Tier1, Tier2, Tier3, etc.)
+    const isPremium = stats?.tier && stats.tier !== 'Free';
+
+
+
+    return (
+        <>
+            <div className="mb-8 flex items-center gap-3 px-2">
+                <div className="relative">
+                    <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
+                        <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
+                    </div>
+                    {isPremium && (
+                        <div className="absolute -top-2 -right-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-sm border border-white">
+                            PRO
+                        </div>
+                    )}
+                </div>
+                <span className="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+                    Lango
+                </span>
+            </div>
+
+            <nav className="flex-1 space-y-2 overflow-y-auto min-h-0 py-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent hover:scrollbar-thumb-white/40 pr-2">
+                {navItems.map((item) => {
+                    const isActive = pathname === item.href;
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={onNavClick}
+                            scroll={false} // Prevent window scroll reset on navigation
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold text-base border-2 ${isActive
+                                ? 'bg-white text-indigo-900 border-white shadow-lg translate-x-1'
+                                : 'text-indigo-100/80 hover:bg-white/10 hover:text-white border-transparent hover:translate-x-1'
+                                }`}
+                        >
+                            <item.icon className={`w-5 h-5 ${isActive ? 'text-indigo-600' : 'text-indigo-300'}`} />
+                            {item.name}
+                        </Link>
+                    );
+                })}
+            </nav>
+
+            <div className="mt-auto pt-6 flex-shrink-0 space-y-4">
+                <div className="bg-gradient-to-br from-indigo-800/50 to-purple-900/50 rounded-2xl p-4 border border-white/10 backdrop-blur-md">
+                    <p className="text-indigo-200 text-xs font-bold mb-1 uppercase tracking-wider">Daily Streak</p>
+                    <div className="flex items-center gap-2">
+                        <span className="text-2xl">🔥</span>
+                        <span className="text-white font-bold text-sm">Keep it up! {stats?.streak || 0} days</span>
+                    </div>
+                </div>
+
+                <Link href={isPremium ? "/dashboard" : "/pricing"} className="block transform transition-transform hover:scale-105 active:scale-95">
+                    <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-2xl p-4 border border-yellow-500/30 backdrop-blur-md cursor-pointer group">
+                        <div className="flex justify-between items-center mb-1">
+                            <p className="text-yellow-200 text-xs font-bold uppercase tracking-wider group-hover:text-yellow-100 transition-colors">My Gems</p>
+                            <span className="text-yellow-400/50 text-xs font-bold group-hover:text-yellow-400 transition-colors">+ Add</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-2xl">💎</span>
+                            <span className="text-white font-bold text-sm">{stats ? `${stats.tokens} Gems` : 'Loading...'}</span>
+                        </div>
+                    </div>
+                </Link>
+
+                <div className="flex items-center gap-2 px-1 py-2 rounded-xl hover:bg-white/5 transition-colors">
+                    <UserButton afterSignOutUrl="/" showName appearance={{
+                        elements: {
+                            userButtonBox: "flex-row-reverse w-full justify-between",
+                            userButtonOuterIdentifier: "!text-white font-bold text-sm",
+                            userButtonTrigger: "w-full focus:shadow-none"
+                        }
+                    }} />
+                </div>
+
+                <SignOutButton>
+                    <button className="flex items-center gap-3 text-indigo-200/70 hover:text-white transition-colors w-full px-4 py-2 text-sm font-bold hover:bg-white/10 rounded-xl">
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                    </button>
+                </SignOutButton>
+            </div>
+        </>
+    );
+}

@@ -1,0 +1,17 @@
+export const LANGUAGES = [
+    { code: 'Spanish', label: 'Spanish', flag: '🇪🇸' },
+    { code: 'French', label: 'French', flag: '🇫🇷' },
+    { code: 'German', label: 'German', flag: '🇩🇪' },
+    { code: 'Italian', label: 'Italian', flag: '🇮🇹' },
+    { code: 'Japanese', label: 'Japanese', flag: '🇯🇵' },
+    { code: 'Chinese', label: 'Chinese', flag: '🇨🇳' },
+    { code: 'Russian', label: 'Russian', flag: '🇷🇺' },
+    { code: 'Portuguese', label: 'Portuguese', flag: '🇵🇹' },
+    { code: 'Hindi', label: 'Hindi', flag: '🇮🇳' },
+    { code: 'Arabic', label: 'Arabic', flag: '🇸🇦' },
+    { code: 'Bengali', label: 'Bengali', flag: '🇧🇩' },
+    { code: 'Turkish', label: 'Turkish', flag: '🇹🇷' },
+    { code: 'Urdu', label: 'Urdu', flag: '🇵🇰' },
+    { code: 'Tamil', label: 'Tamil', flag: '🇮🇳' },
+    { code: 'Telugu', label: 'Telugu', flag: '🇮🇳' },
+];
