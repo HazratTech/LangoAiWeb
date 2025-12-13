@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 
 interface UserStats {
@@ -22,7 +22,7 @@ export const useUserStats = () => {
             const token = await getToken();
             console.log("Fetching Stats...", `${API_URL}/api/user/stats`);
             const res = await fetch(`${API_URL}/api/user/stats`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             if (res.ok) {
                 const data = await res.json();

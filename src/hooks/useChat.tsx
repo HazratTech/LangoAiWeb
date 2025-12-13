@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 
 export interface Message {
@@ -41,7 +41,7 @@ export const useChat = () => {
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/chat`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             if (res.ok) {
                 const data = await res.json();
@@ -62,7 +62,7 @@ export const useChat = () => {
                 setIsSwitching(true);
                 const token = await getToken();
                 const res = await fetch(`${API_URL}/api/chat/history?language=${activeLanguage}`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (res.ok) {
                     const history = await res.json();
@@ -93,6 +93,7 @@ export const useChat = () => {
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({
                     message: content,

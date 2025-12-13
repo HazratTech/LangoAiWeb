@@ -1,6 +1,6 @@
 'use client';
 
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from 'react';
@@ -56,7 +56,7 @@ export default function LessonDetailPage() {
                 const token = await getToken();
                 // 1. Fetch current lesson
                 const res = await fetch(`${API_URL}/api/lessons/${id}`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (!res.ok) throw new Error('Failed to fetch lesson');
                 const data = await res.json();
@@ -65,7 +65,7 @@ export default function LessonDetailPage() {
                 // 2. Fetch all lessons for navigation
                 const lang = data.language || 'Spanish';
                 const listRes = await fetch(`${API_URL}/api/lessons?language=${lang}`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (listRes.ok) {
                     const listData = await listRes.json();
@@ -89,7 +89,8 @@ export default function LessonDetailPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({ score }) // Send score!
             });
@@ -112,7 +113,8 @@ export default function LessonDetailPage() {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            Authorization: `Bearer ${token}`
+                            Authorization: `Bearer ${token}`,
+                            'x-api-key': API_KEY
                         },
                         body: JSON.stringify({
                             topic: 'Create',

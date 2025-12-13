@@ -6,7 +6,7 @@ import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Check, Globe } from 'lucide-react';
 import { LANGUAGES } from '@/constants/languages';
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 interface LanguageSelectorProps {
     selected: string;
@@ -28,7 +28,8 @@ export default function LanguageSelector({ currentLang, field, onUpdate }: { cur
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token} `
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 // We reuse the profile endpoint but we need to make sure handleProfile update handles other fields 
                 // OR we create a specific language endpoint. 

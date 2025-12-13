@@ -1,6 +1,6 @@
 'use client';
 
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useRouter } from 'next/navigation';
@@ -39,7 +39,9 @@ export default function PricingPage() {
 
     const fetchPricing = async () => {
         try {
-            const res = await fetch(`${API_URL}/api/payment/pricing`);
+            const res = await fetch(`${API_URL}/api/payment/pricing`, {
+                headers: { 'x-api-key': API_KEY }
+            });
             if (res.ok) {
                 const data = await res.json();
                 setPricing(data);
@@ -63,7 +65,8 @@ export default function PricingPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({
                     planId: plan.id,
@@ -90,7 +93,8 @@ export default function PricingPage() {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                Authorization: `Bearer ${token}`
+                                Authorization: `Bearer ${token}`,
+                                'x-api-key': API_KEY
                             },
                             body: JSON.stringify({
                                 razorpay_order_id: response.razorpay_order_id,

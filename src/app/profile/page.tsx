@@ -7,7 +7,7 @@ import { User, Save, Zap } from 'lucide-react';
 import LanguageSelector from '@/components/profile/LanguageSelector';
 
 import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 export default function ProfilePage() {
     const { getToken } = useAuth();
@@ -32,7 +32,7 @@ export default function ProfilePage() {
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/stats`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             if (res.ok) {
                 const data = await res.json();
@@ -49,7 +49,7 @@ export default function ProfilePage() {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/profile`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'x-api-key': API_KEY },
                 body: JSON.stringify({ displayName })
             });
             if (res.ok) {
@@ -68,7 +68,7 @@ export default function ProfilePage() {
                 const token = await getToken();
                 const res = await fetch(`${API_URL}/api/user/ad-reward`, {
                     method: 'POST',
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 const data = await res.json();
                 if (res.ok) {
@@ -305,7 +305,7 @@ export default function ProfilePage() {
                         const token = await getToken();
                         const res = await fetch(`${API_URL}/api/payment/cancel`, {
                             method: 'POST',
-                            headers: { Authorization: `Bearer ${token}` }
+                            headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                         });
                         if (res.ok) {
                             await fetchStats(); // Refetch to update UI

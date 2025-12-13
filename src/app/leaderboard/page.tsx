@@ -1,6 +1,6 @@
 'use client';
 
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
@@ -24,7 +24,7 @@ export default function LeaderboardPage() {
             try {
                 const token = await getToken();
                 const res = await fetch(`${API_URL}/api/user/leaderboard`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (res.ok) {
                     const data = await res.json();

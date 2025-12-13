@@ -1,6 +1,6 @@
 'use client';
 
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
@@ -41,7 +41,7 @@ export default function LessonsPage() {
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/lessons`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             const data = await res.json();
             setLessons(data);
@@ -58,7 +58,7 @@ export default function LessonsPage() {
             const token = await getToken();
             await fetch(`${API_URL}/api/lessons/${deleteModal.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             setLessons(prev => prev.filter(l => l._id !== deleteModal.id));
         } catch (err) {
@@ -74,7 +74,8 @@ export default function LessonsPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({
                     topic: 'Create',

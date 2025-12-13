@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Star, Lock, Check, Plus, X } from 'lucide-react';
@@ -36,7 +36,7 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
             const token = await getToken();
             await fetch(`${API_URL}/api/lessons/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             setLocalLessons(prev => prev.filter(l => l._id !== id));
             if (onRefresh) onRefresh();
@@ -55,7 +55,8 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({
                     topic: 'Create', // Will trigger random topic in backend

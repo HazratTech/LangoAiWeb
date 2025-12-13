@@ -1,6 +1,6 @@
 'use client';
 
-import { API_URL } from '@/lib/config';
+import { API_URL, API_KEY } from '@/lib/config';
 
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
@@ -35,7 +35,7 @@ export default function DashboardPage() {
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/stats`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             if (res.ok) {
                 const data = await res.json();
@@ -54,7 +54,7 @@ export default function DashboardPage() {
             if (user) {
                 const token = await getToken();
                 const res = await fetch(`${API_URL}/api/user/stats`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (res.ok) {
                     const data = await res.json();
@@ -70,7 +70,7 @@ export default function DashboardPage() {
             setLoading(true);
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/lessons?language=${lang}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             if (res.ok) setLessons(await res.json());
         } catch (error) { console.error(error); }
@@ -82,7 +82,7 @@ export default function DashboardPage() {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/claim-daily`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             const data = await res.json();
 
@@ -135,7 +135,8 @@ export default function DashboardPage() {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/json',
-                                            Authorization: `Bearer ${token}`
+                                            Authorization: `Bearer ${token}`,
+                                            'x-api-key': API_KEY
                                         },
                                         body: JSON.stringify({ targetLanguage: lang.code })
                                     });
