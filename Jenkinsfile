@@ -2,12 +2,12 @@ pipeline {
     agent any
 
     environment {
-        IMAGE = "lango-web:latest"
-        CONTAINER = "lango-web"
+        IMAGE = "langos-web:latest"
+        CONTAINER = "langos-web"
         NETWORK = "custom_bridge"
         STATIC_IP = "172.25.0.22"
         PORT = "5052"
-        ENV_FILE = "/home/envs/lango-web.env"
+        ENV_FILE = "/home/envs/langos-web.env"
     }
 
     stages {
