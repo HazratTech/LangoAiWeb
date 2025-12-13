@@ -172,10 +172,12 @@ export default function Home() {
           <div className="text-gray-400 text-sm">
             © 2025 Langos AI. All rights reserved.
           </div>
-          <div className="flex gap-6">
-            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</Link>
-            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Terms</Link>
-            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Contact</Link>
+          <div className="flex flex-wrap gap-6 justify-center md:justify-end">
+            <Link href="/legal/privacy-policy" className="text-gray-400 hover:text-white transition-colors">Privacy</Link>
+            <Link href="/legal/terms-of-service" className="text-gray-400 hover:text-white transition-colors">Terms</Link>
+            <Link href="/legal/refund-policy" className="text-gray-400 hover:text-white transition-colors">Refunds</Link>
+            <Link href="/legal/cookie-policy" className="text-gray-400 hover:text-white transition-colors">Cookies</Link>
+            <Link href="/legal/disclaimer" className="text-gray-400 hover:text-white transition-colors">Disclaimer</Link>
           </div>
         </div>
       </footer>
