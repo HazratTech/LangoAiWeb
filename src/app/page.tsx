@@ -12,7 +12,11 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
+    // Only redirect if signed in AND we haven't redirected in this session yet
+    const hasRedirected = sessionStorage.getItem('has_visit_redirect');
+
+    if (isLoaded && isSignedIn && !hasRedirected) {
+      sessionStorage.setItem('has_visit_redirect', 'true');
       router.push('/dashboard');
     }
   }, [isLoaded, isSignedIn, router]);
