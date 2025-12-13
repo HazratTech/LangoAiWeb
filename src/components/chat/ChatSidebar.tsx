@@ -6,11 +6,12 @@ import { ConversationSummary } from '@/hooks/useChat';
 interface ChatSidebarProps {
     conversations: ConversationSummary[];
     activeLanguage: string;
-    onSelectLanguage: (lang: string) => void;
+    onSelectLanguage: (lang: string, nativeLang?: string) => void;
     onNewChat: () => void;
+    nativeLanguage?: string;
 }
 
-export default function ChatSidebar({ conversations, activeLanguage, onSelectLanguage, onNewChat }: ChatSidebarProps) {
+export default function ChatSidebar({ conversations, activeLanguage, onSelectLanguage, onNewChat, nativeLanguage }: ChatSidebarProps) {
     return (
         <div className="flex flex-col h-full bg-white">
             <div className="p-4 border-b border-gray-100">
@@ -27,7 +28,7 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
                 {conversations.map((chat) => (
                     <button
                         key={chat.language}
-                        onClick={() => onSelectLanguage(chat.language)}
+                        onClick={() => onSelectLanguage(chat.language, chat.nativeLanguage)}
                         className={`w-full text-left p-3 rounded-xl transition-all border flex items-center gap-3
                             ${chat.language === activeLanguage
                                 ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
@@ -39,7 +40,9 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
                             {getFlag(chat.language)}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <div className="font-bold truncate">{chat.language} Chat</div>
+                            <div className="font-bold truncate">
+                                {chat.nativeLanguage ? `${chat.nativeLanguage} → ${chat.language}` : `${chat.language} Chat`}
+                            </div>
                             <div className="text-xs text-gray-400 truncate">{chat.lastMessage}</div>
                         </div>
                     </button>

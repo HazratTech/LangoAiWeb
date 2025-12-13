@@ -3,15 +3,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import { User, Save, Zap } from 'lucide-react';
+import { User, Save, Zap, Globe, MessageSquare } from 'lucide-react';
 import LanguageSelector from '@/components/profile/LanguageSelector';
 
 import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
 import { API_URL, API_KEY } from '@/lib/config';
 
+import { useUserStats } from '@/hooks/useUserStats';
+
 export default function ProfilePage() {
     const { getToken } = useAuth();
     const { user } = useUser();
+    const { stats, refetch: refreshStats } = useUserStats(); // Use global stats
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [profile, setProfile] = useState<any>(null);
     const [displayName, setDisplayName] = useState('');
@@ -93,13 +96,11 @@ export default function ProfilePage() {
     };
 
     if (!profile) return (
-        <DashboardLayout>
-            <div className="flex justify-center items-center h-96 text-indigo-400">Loading Profile...</div>
-        </DashboardLayout>
+        <div className="flex justify-center items-center h-96 text-indigo-400">Loading Profile...</div>
     );
 
     return (
-        <DashboardLayout>
+        <>
             <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-8">
                 {/* Header Section */}
                 <div className="relative bg-gradient-to-r from-indigo-900 via-purple-900 to-indigo-900 rounded-3xl p-8 border border-indigo-500/30 shadow-2xl overflow-hidden">
@@ -155,20 +156,35 @@ export default function ProfilePage() {
                                     />
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
-                                        <label className="block text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">I Speak (Native)</label>
+                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                                        <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                            <Globe className="w-5 h-5 text-indigo-500" />
+                                            Target Language
+                                        </h2>
                                         <LanguageSelector
-                                            currentLang={profile.nativeLanguage}
-                                            field="nativeLanguage"
-                                            onUpdate={fetchStats}
+                                            currentLang={stats?.targetLanguage || 'Spanish'}
+                                            field="targetLanguage"
+                                            onUpdate={async () => {
+                                                await user?.reload();
+                                                await refreshStats(); // Sync Global & Dashboard
+                                                fetchStats(); // Update Local Profile View
+                                            }}
                                         />
                                     </div>
-                                    <div className="bg-purple-50/50 p-4 rounded-xl border border-purple-100">
-                                        <label className="block text-xs font-bold text-purple-400 uppercase tracking-wider mb-3">I Want To Learn</label>
+
+                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                                        <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                            <MessageSquare className="w-5 h-5 text-indigo-500" />
+                                            Native Language
+                                        </h2>
                                         <LanguageSelector
-                                            currentLang={profile.targetLanguage}
-                                            field="targetLanguage"
-                                            onUpdate={fetchStats}
+                                            currentLang={stats?.nativeLanguage || 'English'}
+                                            field="nativeLanguage"
+                                            onUpdate={async () => {
+                                                await user?.reload();
+                                                await refreshStats(); // Sync Global & Dashboard
+                                                fetchStats(); // Update Local Profile View
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -320,6 +336,6 @@ export default function ProfilePage() {
                 }}
                 expiryDate={profile.subscriptionEndDate}
             />
-        </DashboardLayout >
+        </>
     );
 }

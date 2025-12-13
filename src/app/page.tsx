@@ -3,9 +3,26 @@
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { ArrowRight, Sparkles, Brain, Globe, Zap, MessageCircle, Target } from "lucide-react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { LANGUAGES } from "@/constants/languages";
 
 export default function Home() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoaded && isSignedIn) {
+      router.push('/dashboard');
+    }
+  }, [isLoaded, isSignedIn, router]);
+
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white font-sans antialiased">
@@ -16,16 +33,16 @@ export default function Home() {
 
         {/* Navbar */}
         <nav className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
               <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
             </div>
             <span className="text-xl font-black text-gray-900 tracking-tight">Langos</span>
-          </div>
+          </Link>
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Method</a>
-            <a href="#pricing" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Pricing</a>
+            <button onClick={() => scrollToSection('features')} className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Features</button>
+            <button onClick={() => scrollToSection('how-it-works')} className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Method</button>
+            <Link href="/pricing" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Pricing</Link>
           </div>
           <div className="flex items-center gap-4">
             <Link href={isSignedIn ? "/dashboard" : "/sign-in"}>
@@ -56,20 +73,18 @@ export default function Home() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up delay-300">
-            <Link href="/sign-up" className="w-full sm:w-auto">
+            <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
               <button className="w-full px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
                 Start Learning Free <Zap className="w-5 h-5" />
               </button>
             </Link>
-            <Link href="#demo" className="w-full sm:w-auto">
-              <button className="w-full px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-2xl font-bold text-lg hover:border-gray-900 hover:bg-gray-50 transition-all">
-                See How It Works
-              </button>
-            </Link>
+            <button onClick={() => scrollToSection('how-it-works')} className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-2xl font-bold text-lg hover:border-gray-900 hover:bg-gray-50 transition-all">
+              See How It Works
+            </button>
           </div>
 
           <div className="mt-16 flex items-center justify-center gap-8 text-gray-400 opacity-60 animate-fade-in-up delay-500 grayscale hover:grayscale-0 transition-all duration-500">
-            <span className="text-xl font-bold flex items-center gap-2"><Globe className="w-5 h-5" /> 50+ Languages</span>
+            <span className="text-xl font-bold flex items-center gap-2"><Globe className="w-5 h-5" /> {LANGUAGES.length}+ Languages</span>
             <span className="text-xl font-bold flex items-center gap-2"><Brain className="w-5 h-5" /> GPT-4 Intelligence</span>
             <span className="text-xl font-bold flex items-center gap-2"><Sparkles className="w-5 h-5" /> Instant Feedback</span>
           </div>
@@ -117,6 +132,30 @@ export default function Home() {
         </div>
       </section>
 
+      {/* How It Works Section (New ID) */}
+      <section id="how-it-works" className="py-20 bg-gray-50 border-t border-gray-100">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-8">How It Works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-6 bg-white rounded-2xl shadow-sm">
+              <span className="text-4xl font-black text-indigo-100 mb-4 block">1</span>
+              <h3 className="font-bold text-lg mb-2">Pick a Language</h3>
+              <p className="text-gray-500 text-sm">Choose from {LANGUAGES.length}+ supported languages including Native scripts.</p>
+            </div>
+            <div className="p-6 bg-white rounded-2xl shadow-sm">
+              <span className="text-4xl font-black text-purple-100 mb-4 block">2</span>
+              <h3 className="font-bold text-lg mb-2">Chat & Learn</h3>
+              <p className="text-gray-500 text-sm">Engage in realistic conversations with our AI tutor tailored to your level.</p>
+            </div>
+            <div className="p-6 bg-white rounded-2xl shadow-sm">
+              <span className="text-4xl font-black text-pink-100 mb-4 block">3</span>
+              <h3 className="font-bold text-lg mb-2">Master Fluency</h3>
+              <p className="text-gray-500 text-sm">Track progress, earn gems, and gain confidence in real-world speaking.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-12 border-t border-gray-800">
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
@@ -130,9 +169,9 @@ export default function Home() {
             © 2025 Langos AI. All rights reserved.
           </div>
           <div className="flex gap-6">
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">Terms</a>
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">Contact</a>
+            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</Link>
+            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Terms</Link>
+            <Link href="#" className="text-gray-400 hover:text-white transition-colors">Contact</Link>
           </div>
         </div>
       </footer>

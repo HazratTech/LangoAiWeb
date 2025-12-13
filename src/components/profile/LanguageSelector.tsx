@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Check, Globe } from 'lucide-react';
@@ -18,6 +18,11 @@ export default function LanguageSelector({ currentLang, field, onUpdate }: { cur
     const { getToken } = useAuth();
     const [selected, setSelected] = useState(currentLang);
     const [isSaving, setIsSaving] = useState(false);
+
+    // Sync local state when prop changes (e.g. initial load)
+    useEffect(() => {
+        setSelected(currentLang);
+    }, [currentLang]);
 
     const handleSave = async (lang: string) => {
         setSelected(lang);

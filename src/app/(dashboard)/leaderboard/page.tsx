@@ -40,32 +40,30 @@ export default function LeaderboardPage() {
     }, [getToken]);
 
     return (
-        <DashboardLayout>
-            <div className="p-8 max-w-4xl mx-auto">
-                <div className="text-center mb-8">
-                    <div className="inline-block p-4 bg-yellow-100 rounded-full mb-4">
-                        <Trophy className="w-10 h-10 text-yellow-600" />
-                    </div>
-                    <h1 className="text-3xl font-extrabold text-gray-800">Leaderboard</h1>
-                    <p className="text-gray-500">Top learners this week!</p>
+        <div className="p-8 max-w-4xl mx-auto">
+            <div className="text-center mb-8">
+                <div className="inline-block p-4 bg-yellow-100 rounded-full mb-4">
+                    <Trophy className="w-10 h-10 text-yellow-600" />
                 </div>
-
-                <div className="bg-white/50 backdrop-blur-sm rounded-3xl p-6 shadow-sm">
-                    {loading ? (
-                        <div className="text-center text-gray-500">Loading rankings...</div>
-                    ) : (
-                        users.map((user, index) => (
-                            <LeaderboardRow
-                                key={user.googleId}
-                                rank={index + 1}
-                                displayName={user.displayName || 'Learner'}
-                                xp={user.xp}
-                                isCurrentUser={user.googleId === userId}
-                            />
-                        ))
-                    )}
-                </div>
+                <h1 className="text-3xl font-extrabold text-gray-800">Leaderboard</h1>
+                <p className="text-gray-500">Top learners this week!</p>
             </div>
-        </DashboardLayout>
+
+            <div className="bg-white/50 backdrop-blur-sm rounded-3xl p-6 shadow-sm">
+                {loading ? (
+                    <div className="text-center text-gray-500">Loading rankings...</div>
+                ) : (
+                    users.map((user, index) => (
+                        <LeaderboardRow
+                            key={user.googleId}
+                            rank={index + 1}
+                            displayName={user.displayName || 'Learner'}
+                            xp={user.xp}
+                            isCurrentUser={user.googleId === userId}
+                        />
+                    ))
+                )}
+            </div>
+        </div>
     );
 }

@@ -11,6 +11,7 @@ export interface Message {
 
 export interface ConversationSummary {
     language: string;
+    nativeLanguage?: string; // Added field
     lastMessage: string;
     updatedAt: string;
 }
@@ -20,7 +21,9 @@ export const useChat = () => {
     const { user, isLoaded } = useUser();
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-    const [activeLanguage, setActiveLanguage] = useState<string>(''); // Default empty, wait for user
+    const [activeLanguage, setActiveLanguage] = useState<string>('');
+    const [activeNativeLanguage, setActiveNativeLanguage] = useState<string>(''); // Track native source
+
     const [isLoading, setIsLoading] = useState(false);
     const [isSwitching, setIsSwitching] = useState(false);
 
@@ -28,10 +31,12 @@ export const useChat = () => {
     useEffect(() => {
         if (isLoaded && user) {
             const target = user.publicMetadata?.targetLanguage as string;
-            // If we have a target language, use it. Otherwise 'General'.
+            const native = user.publicMetadata?.nativeLanguage as string || 'English'; // Default
+
             // Only set if activeLanguage is empty (initial load)
             if (!activeLanguage) {
                 setActiveLanguage(target || 'General');
+                setActiveNativeLanguage(native);
             }
         }
     }, [isLoaded, user, activeLanguage]);
@@ -46,8 +51,6 @@ export const useChat = () => {
             if (res.ok) {
                 const data = await res.json();
                 setConversations(data);
-                // If we have history but no active language set (or default), maybe set to most recent?
-                // keeping it simple for now, sticking to user's target language or default.
             }
         } catch (e) {
             console.error(e);
@@ -55,13 +58,15 @@ export const useChat = () => {
     }, [getToken]);
 
     // 2. Fetch History when activeLanguage changes
+    // We now depend on BOTH activeLanguage and activeNativeLanguage
     useEffect(() => {
         const fetchHistory = async () => {
             if (!activeLanguage) return;
             try {
                 setIsSwitching(true);
                 const token = await getToken();
-                const res = await fetch(`${API_URL}/api/chat/history?language=${activeLanguage}`, {
+                // Pass both languages
+                const res = await fetch(`${API_URL}/api/chat/history?language=${activeLanguage}&nativeLanguage=${activeNativeLanguage}`, {
                     headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (res.ok) {
@@ -75,8 +80,8 @@ export const useChat = () => {
             }
         };
         fetchHistory();
-        fetchConversations(); // Also refresh list
-    }, [activeLanguage, getToken, fetchConversations]);
+        fetchConversations();
+    }, [activeLanguage, activeNativeLanguage, getToken, fetchConversations]);
 
     const sendMessage = async (content: string) => {
         if (!content.trim()) return;
@@ -97,7 +102,8 @@ export const useChat = () => {
                 },
                 body: JSON.stringify({
                     message: content,
-                    language: activeLanguage // Send context
+                    language: activeLanguage, // Send context
+                    nativeLanguage: activeNativeLanguage // Send source context
                 }),
             });
 
@@ -110,7 +116,7 @@ export const useChat = () => {
             if (data.reply) {
                 const aiMsg: Message = { role: 'assistant', content: data.reply };
                 setMessages((prev) => [...prev, aiMsg]);
-                fetchConversations(); // Refund list to show latest msg
+                fetchConversations(); // Refresh list to show latest msg
             }
         } catch (error) {
             console.error(error);
@@ -120,9 +126,10 @@ export const useChat = () => {
         }
     };
 
-    const startNewChat = (language: string) => {
-        if (language === activeLanguage) return;
+    const startNewChat = (language: string, nativeLanguage?: string) => {
+        if (language === activeLanguage && (!nativeLanguage || nativeLanguage === activeNativeLanguage)) return;
         setActiveLanguage(language);
+        if (nativeLanguage) setActiveNativeLanguage(nativeLanguage);
         setMessages([]); // Clear view while loading
     };
 
@@ -131,6 +138,7 @@ export const useChat = () => {
         sendMessage,
         isLoading: isLoading || isSwitching,
         activeLanguage,
+        activeNativeLanguage,
         conversations,
         startNewChat
     };

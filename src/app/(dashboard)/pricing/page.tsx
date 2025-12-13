@@ -139,96 +139,90 @@ export default function PricingPage() {
 
     if (loading) {
         return (
-            <DashboardLayout>
-                <div className="flex justify-center items-center h-96">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-                </div>
-            </DashboardLayout>
+            <div className="flex justify-center items-center h-96">
+                <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+            </div>
         );
     }
 
     return (
-        <DashboardLayout>
-            <Script src="https://checkout.razorpay.com/v1/checkout.js" />
-
-            <div className="p-8 max-w-6xl mx-auto space-y-12">
-                <div className="text-center space-y-4">
-                    <h1 className="text-4xl font-extrabold text-gray-900">Choose Your Magic Plan 🪄</h1>
-                    <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                        Detected Region: <span className="font-bold text-indigo-600">{pricing?.region}</span>
-                        <br />
-                        <span className="text-sm">Pricing optimized for your location.</span>
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {/* Always show Free Plan */}
-                    <PricingCard
-                        title="Novice Wizard"
-                        price="Free"
-                        tokens="25 Gems"
-                        features={[
-                            "Access to AI Tutor",
-                            "Basic Lesson Generation",
-                            "Daily Rewards",
-                            "Limited History"
-                        ]}
-                        color="bg-gray-50 border-gray-200"
-                        btnColor="bg-gray-800 hover:bg-gray-900"
-                        btnText={!stats?.tier || stats.tier === 'Free' ? "Current Plan" : "Basic Access"}
-                        disabled
-                    />
-
-                    {/* Dynamic Plans */}
-                    {pricing?.plans.map((plan: any) => {
-                        // Determine if this is the current plan
-                        // Mapping: Archmage -> Tier1, Apprentice -> Tier2
-                        // This logic needs to match paymentController.ts
-                        let isCurrentPlan = false;
-                        if (stats?.tier === 'Tier1' && plan.id === 'archmage') isCurrentPlan = true;
-                        if (stats?.tier === 'Tier2' && plan.id === 'apprentice') isCurrentPlan = true;
-                        if (stats?.tier === 'Tier3' && plan.id === 'apprentice') isCurrentPlan = true; // Handling Tier3 case just in case
-
-                        return (
-                            <PricingCard
-                                key={plan.id}
-                                title={plan.name}
-                                price={`${pricing.symbol}${(plan.amount / 100).toFixed(2)}`} // Amount is in cents/paise
-                                subPrice={pricing.currency === 'INR' ? '/ month' : ''}
-                                tokens={`${plan.tokens} Gems`}
-                                features={plan.id === 'archmage' ? [
-                                    "Unlimited Potential",
-                                    "Pro Voice Mode",
-                                    "Roleplay Scenarios",
-                                    "Early Access Features"
-                                ] : [
-                                    "More AI Chat Time",
-                                    "Advanced Lessons",
-                                    "Priority Support",
-                                    "No Ads"
-                                ]}
-                                highlight={plan.id === 'apprentice'}
-                                color={plan.id === 'archmage' ? "bg-indigo-50 border-indigo-200" : "bg-white border-yellow-400 shadow-xl scale-105"}
-                                btnColor={isCurrentPlan ? "bg-green-600 hover:bg-green-700" : (plan.id === 'archmage' ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gradient-to-r from-yellow-400 to-orange-500 hover:scale-105")}
-                                btnText={processing ? "Processing..." : (isCurrentPlan ? "Active Plan ✅" : (plan.id === 'apprentice' ? "Upgrade Now" : "Go Pro"))}
-                                onBuy={() => !isCurrentPlan && handlePurchase(plan)}
-                                disabled={processing || isCurrentPlan}
-                            />
-                        );
-                    })}
-                </div>
-
-                <div className="text-center bg-blue-50 p-8 rounded-3xl mt-12">
-                    <h3 className="text-2xl font-bold text-blue-900 mb-4 flex items-center justify-center gap-2">
-                        <Globe className="w-6 h-6" />
-                        Values in {pricing?.currency}
-                    </h3>
-                    <p className="text-blue-700">
-                        Secure payments processed by Razorpay.
-                    </p>
-                </div>
+        <div className="p-8 max-w-6xl mx-auto space-y-12">
+            <div className="text-center space-y-4">
+                <h1 className="text-4xl font-extrabold text-gray-900">Choose Your Magic Plan 🪄</h1>
+                <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Detected Region: <span className="font-bold text-indigo-600">{pricing?.region}</span>
+                    <br />
+                    <span className="text-sm">Pricing optimized for your location.</span>
+                </p>
             </div>
-        </DashboardLayout>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Always show Free Plan */}
+                <PricingCard
+                    title="Novice Wizard"
+                    price="Free"
+                    tokens="25 Gems"
+                    features={[
+                        "Access to AI Tutor",
+                        "Basic Lesson Generation",
+                        "Daily Rewards",
+                        "Limited History"
+                    ]}
+                    color="bg-gray-50 border-gray-200"
+                    btnColor="bg-gray-800 hover:bg-gray-900"
+                    btnText={!stats?.tier || stats.tier === 'Free' ? "Current Plan" : "Basic Access"}
+                    disabled
+                />
+
+                {/* Dynamic Plans */}
+                {pricing?.plans.map((plan: any) => {
+                    // Determine if this is the current plan
+                    // Mapping: Archmage -> Tier1, Apprentice -> Tier2
+                    // This logic needs to match paymentController.ts
+                    let isCurrentPlan = false;
+                    if (stats?.tier === 'Tier1' && plan.id === 'archmage') isCurrentPlan = true;
+                    if (stats?.tier === 'Tier2' && plan.id === 'apprentice') isCurrentPlan = true;
+                    if (stats?.tier === 'Tier3' && plan.id === 'apprentice') isCurrentPlan = true; // Handling Tier3 case just in case
+
+                    return (
+                        <PricingCard
+                            key={plan.id}
+                            title={plan.name}
+                            price={`${pricing.symbol}${(plan.amount / 100).toFixed(2)}`} // Amount is in cents/paise
+                            subPrice={pricing.currency === 'INR' ? '/ month' : ''}
+                            tokens={`${plan.tokens} Gems`}
+                            features={plan.id === 'archmage' ? [
+                                "Unlimited Potential",
+                                "Pro Voice Mode",
+                                "Roleplay Scenarios",
+                                "Early Access Features"
+                            ] : [
+                                "More AI Chat Time",
+                                "Advanced Lessons",
+                                "Priority Support",
+                                "No Ads"
+                            ]}
+                            highlight={plan.id === 'apprentice'}
+                            color={plan.id === 'archmage' ? "bg-indigo-50 border-indigo-200" : "bg-white border-yellow-400 shadow-xl scale-105"}
+                            btnColor={isCurrentPlan ? "bg-green-600 hover:bg-green-700" : (plan.id === 'archmage' ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gradient-to-r from-yellow-400 to-orange-500 hover:scale-105")}
+                            btnText={processing ? "Processing..." : (isCurrentPlan ? "Active Plan ✅" : (plan.id === 'apprentice' ? "Upgrade Now" : "Go Pro"))}
+                            onBuy={() => !isCurrentPlan && handlePurchase(plan)}
+                            disabled={processing || isCurrentPlan}
+                        />
+                    );
+                })}
+            </div>
+
+            <div className="text-center bg-blue-50 p-8 rounded-3xl mt-12">
+                <h3 className="text-2xl font-bold text-blue-900 mb-4 flex items-center justify-center gap-2">
+                    <Globe className="w-6 h-6" />
+                    Values in {pricing?.currency}
+                </h3>
+                <p className="text-blue-700">
+                    Secure payments processed by Razorpay.
+                </p>
+            </div>
+        </div>
     );
 }
 

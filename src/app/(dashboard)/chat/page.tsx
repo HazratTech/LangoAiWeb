@@ -1,5 +1,7 @@
 'use client';
 
+import { useUserStats } from '@/hooks/useUserStats';
+
 import { useState, useEffect } from 'react';
 import ChatLayout from '@/components/chat/ChatLayout';
 import ChatInput from '@/components/chat/ChatInput';
@@ -20,22 +22,24 @@ const ModalPortal = ({ children }: { children: React.ReactNode }) => {
 
 export default function ChatPage() {
     const { messages, sendMessage, isLoading, activeLanguage, conversations, startNewChat } = useChat();
+    const { stats } = useUserStats();
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const handleNewChat = (lang: string) => {
-        startNewChat(lang);
+    const handleNewChat = (lang: string, native?: string) => {
+        startNewChat(lang, native || stats?.nativeLanguage);
         setIsModalOpen(false);
     };
 
     return (
-        <DashboardLayout noPadding={true}>
+        <div className="h-full flex flex-col">
             <ChatLayout
                 sidebar={
                     <ChatSidebar
                         conversations={conversations}
                         activeLanguage={activeLanguage}
-                        onSelectLanguage={startNewChat}
+                        onSelectLanguage={(lang, native) => startNewChat(lang, native)}
                         onNewChat={() => setIsModalOpen(true)}
+                        nativeLanguage={stats?.nativeLanguage}
                     />
                 }
                 footer={<ChatInput onSend={sendMessage} isLoading={isLoading} />}
@@ -63,7 +67,7 @@ export default function ChatPage() {
                                     {SUPPORTED_LANGUAGES.map(lang => (
                                         <button
                                             key={lang.code}
-                                            onClick={() => handleNewChat(lang.label)}
+                                            onClick={() => handleNewChat(lang.label, stats?.nativeLanguage)}
                                             disabled={conversations.some(c => c.language === lang.label)}
                                             className="p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-500 hover:bg-indigo-50 font-bold text-gray-700 transition-all text-left relative flex items-center gap-2"
                                         >
@@ -79,6 +83,6 @@ export default function ChatPage() {
                     )}
                 </AnimatePresence>
             </ChatLayout>
-        </DashboardLayout>
+        </div>
     );
 }

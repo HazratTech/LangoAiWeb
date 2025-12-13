@@ -1,4 +1,5 @@
 export const LANGUAGES = [
+    { code: 'English', label: 'English', flag: '🇺🇸' },
     { code: 'Spanish', label: 'Spanish', flag: '🇪🇸' },
     { code: 'French', label: 'French', flag: '🇫🇷' },
     { code: 'German', label: 'German', flag: '🇩🇪' },
