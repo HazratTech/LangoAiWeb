@@ -4,6 +4,7 @@ import { API_URL, API_KEY } from '@/lib/config';
 
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
+import { useUserStats } from '@/hooks/useUserStats';
 import { Plus, Globe } from 'lucide-react';
 import LessonCard from '@/components/lessons/LessonCard';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -22,6 +23,7 @@ interface Lesson {
 export default function LessonsPage() {
     const { getToken } = useAuth();
     const { user } = useUser();
+    const { refetch: refreshStats } = useUserStats();
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -85,6 +87,7 @@ export default function LessonsPage() {
 
             if (res.ok) {
                 await fetchLessons();
+                refreshStats(); // Update stats immediately
             }
         } catch (err) {
             console.error(err);

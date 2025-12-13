@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
+import { useUserStats } from './useUserStats';
 
 export interface Message {
     role: 'user' | 'system' | 'assistant';
@@ -19,6 +20,7 @@ export interface ConversationSummary {
 export const useChat = () => {
     const { getToken } = useAuth();
     const { user, isLoaded } = useUser();
+    const { refetch: refreshStats } = useUserStats();
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<ConversationSummary[]>([]);
     const [activeLanguage, setActiveLanguage] = useState<string>('');
@@ -117,6 +119,7 @@ export const useChat = () => {
                 const aiMsg: Message = { role: 'assistant', content: data.reply };
                 setMessages((prev) => [...prev, aiMsg]);
                 fetchConversations(); // Refresh list to show latest msg
+                refreshStats(); // Update gems/tokens
             }
         } catch (error) {
             console.error(error);

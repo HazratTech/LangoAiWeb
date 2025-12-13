@@ -5,6 +5,7 @@ import { API_URL, API_KEY } from '@/lib/config';
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
+
 import ReactMarkdown from 'react-markdown';
 import Flashcard from '@/components/lessons/Flashcard';
 import QuizComponent from '@/components/lessons/QuizComponent'; // New Import
@@ -12,6 +13,7 @@ import { Book, LayoutGrid, Check, ChevronLeft, ChevronRight, GraduationCap } fro
 import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { useUserStats } from '@/hooks/useUserStats';
 
 interface Vocabulary {
     word: string;
@@ -43,6 +45,7 @@ export default function LessonDetailPage() {
     const { id } = useParams(); // Use hook for Client Component
     const { getToken } = useAuth();
     const { user } = useUser();
+    const { refetch: refreshStats } = useUserStats();
     const [lesson, setLesson] = useState<LessonDetail | null>(null);
     const [allLessons, setAllLessons] = useState<LessonDetail[]>([]);
     const [activeTab, setActiveTab] = useState<'content' | 'vocab'>('content');
@@ -105,6 +108,7 @@ export default function LessonDetailPage() {
                 }
 
                 setLesson({ ...lesson, isCompleted: true });
+                refreshStats(); // Update XP/Tokens
 
                 // --- AUTO-GENERATE NEXT LESSON ---
                 setIsGenerating(true);
