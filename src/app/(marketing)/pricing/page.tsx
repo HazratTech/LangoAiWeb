@@ -30,11 +30,7 @@ export default function PricingPage() {
         fetchPricing();
     }, []);
 
-    useEffect(() => {
-        if (!loading && stats?.tier && stats.tier !== 'Free' && stats?.autoRenew) {
-            router.push('/dashboard');
-        }
-    }, [stats, loading, router]);
+
 
     const fetchPricing = async () => {
         try {
@@ -86,8 +82,17 @@ export default function PricingPage() {
             const order = await orderRes.json();
 
             // 2. Open Razorpay
+            const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+            if (!keyId) {
+                console.error("Razorpay Key ID is missing");
+                toast.error("System Error: Payment configuration missing. Please contact support.");
+                setProcessing(false);
+                return;
+            }
+
             const options = {
-                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+                key: keyId,
                 amount: order.amount,
                 currency: order.currency,
                 name: "Langos AI",
