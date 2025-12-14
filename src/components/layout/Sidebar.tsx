@@ -105,19 +105,36 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                     <p className="text-indigo-200 text-xs font-bold mb-1 uppercase tracking-wider">Daily Streak</p>
                     <div className="flex items-center gap-2">
                         <span className="text-2xl">🔥</span>
-                        <span className="text-white font-bold text-sm">Keep it up! {stats?.streak || 0} days</span>
+                        <span className="text-white font-bold text-sm">Keep it up! {stats?.currentStreak || 0} days</span>
                     </div>
                 </div>
 
-                <Link href={isPremium ? "/dashboard" : "/pricing"} className="block transform transition-transform hover:scale-105 active:scale-95">
-                    <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-2xl p-4 border border-yellow-500/30 backdrop-blur-md cursor-pointer group">
+                <Link href="/pricing" className="block transform transition-transform hover:scale-105 active:scale-95">
+                    <div className={`
+                        rounded-2xl p-4 border backdrop-blur-md cursor-pointer group transition-colors
+                        ${(stats?.tokens || 0) < 50
+                            ? 'bg-red-500/20 border-red-500/50 hover:bg-red-500/30'
+                            : 'bg-gradient-to-br from-indigo-800/50 to-purple-900/50 border-white/10 hover:border-indigo-400/50'}
+                    `}>
                         <div className="flex justify-between items-center mb-1">
-                            <p className="text-yellow-200 text-xs font-bold uppercase tracking-wider group-hover:text-yellow-100 transition-colors">My Gems</p>
-                            <span className="text-yellow-400/50 text-xs font-bold group-hover:text-yellow-400 transition-colors">+ Add</span>
+                            <p className={`
+                                text-xs font-bold uppercase tracking-wider transition-colors
+                                ${(stats?.tokens || 0) < 50 ? 'text-red-200' : 'text-indigo-200'}
+                            `}>
+                                {(stats?.tokens || 0) < 50 ? 'Low Balance' : 'My Wallet'}
+                            </p>
+                            <span className="bg-white/10 px-2 py-0.5 rounded text-[10px] font-bold text-white hover:bg-white/20 transition-colors">
+                                + BUY
+                            </span>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-2xl">💎</span>
-                            <span className="text-white font-bold text-sm">{stats ? `${stats.tokens} Gems` : 'Loading...'}</span>
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <span className="text-2xl">💎</span>
+                                <span className="text-white font-bold text-lg">{stats ? stats.tokens : '...'}</span>
+                            </div>
+                            {(stats?.tokens || 0) < 50 && (
+                                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                            )}
                         </div>
                     </div>
                 </Link>

@@ -4,6 +4,9 @@ import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import { Star, Lock, Check, Plus, X } from 'lucide-react';
 import Link from 'next/link';
+import UpgradeModal from '@/components/ui/UpgradeModal';
+import { useUserStats } from '@/hooks/useUserStats';
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
 
 interface Lesson {
     _id: string;
@@ -24,6 +27,8 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
     const { getToken } = useAuth(); // Need auth for delete
     const [localLessons, setLocalLessons] = useState(lessons);
     const [isCreating, setIsCreating] = useState(false);
+    const { refetch: refreshStats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal();
 
     useEffect(() => { setLocalLessons(lessons); }, [lessons]);
 
@@ -64,8 +69,15 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
                     targetLanguage: currentLanguage // Pass the selected language!
                 })
             });
-            if (res.ok && onRefresh) {
-                onRefresh();
+
+            if (res.status === 402) {
+                openUpgradeModal();
+                return;
+            }
+
+            if (res.ok) {
+                if (onRefresh) onRefresh();
+                refreshStats(); // Update Gems Count Immediately
             }
         } catch (err) {
             console.error(err);
@@ -143,7 +155,7 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
                             )}
                         </div>
 
-                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap font-bold bg-white/90 px-3 py-1 rounded-full text-sm backdrop-blur-sm border border-gray-100 shadow-sm flex flex-col items-center gap-1">
+                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-center min-w-[200px] max-w-[220px] font-bold bg-white/90 px-3 py-1.5 rounded-xl text-sm backdrop-blur-sm border border-gray-100 shadow-sm flex flex-col items-center gap-1 z-20">
                             <span className={isNew ? "text-indigo-600 font-extrabold" : "text-gray-600"}>{item.title}</span>
                             {!isNew && (
                                 <span className={`text-[10px] uppercase tracking-widest ${item.isCompleted ? 'text-green-500 font-bold' : 'text-gray-400'}`}>

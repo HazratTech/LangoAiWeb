@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { ArrowRight, Sparkles, Brain, Globe, Zap, MessageCircle, Target } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowRight, Sparkles, Brain, Globe, Zap, MessageCircle, Target, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LANGUAGES } from "@/constants/languages";
 
 export default function Home() {
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     // Only redirect if signed in AND we haven't redirected in this session yet
@@ -22,6 +23,7 @@ export default function Home() {
   }, [isLoaded, isSignedIn, router]);
 
   const scrollToSection = (id: string) => {
+    setIsMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -36,26 +38,55 @@ export default function Home() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[1200px] bg-gradient-to-r from-indigo-200 via-purple-200 to-cyan-200 rounded-full opacity-30 blur-3xl animate-blob-pulse"></div>
 
         {/* Navbar */}
-        <nav className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
+        <nav className="relative z-50 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
               <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
             </div>
             <span className="text-xl font-black text-gray-900 tracking-tight">Langos</span>
           </Link>
+
+          {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
             <button onClick={() => scrollToSection('features')} className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Features</button>
             <button onClick={() => scrollToSection('how-it-works')} className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Method</button>
             <Link href="/pricing" className="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors">Pricing</Link>
           </div>
+
           <div className="flex items-center gap-4">
             <Link href={isSignedIn ? "/dashboard" : "/sign-in"}>
-              <button className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all hover:scale-105 shadow-lg shadow-gray-900/20">
+              <button className="hidden md:block px-6 py-2.5 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all hover:scale-105 shadow-lg shadow-gray-900/20">
                 {isSignedIn ? 'Go to App' : 'Log In'}
               </button>
             </Link>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label="Toggle menu"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
         </nav>
+
+        {/* Mobile Menu Overlay */}
+        {isMenuOpen && (
+          <div className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl md:hidden pt-24 px-6 animate-fade-in-down">
+            <div className="flex flex-col gap-6 text-center">
+              <button onClick={() => scrollToSection('features')} className="text-2xl font-bold text-gray-800 hover:text-indigo-600">Features</button>
+              <button onClick={() => scrollToSection('how-it-works')} className="text-2xl font-bold text-gray-800 hover:text-indigo-600">Method</button>
+              <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="text-2xl font-bold text-gray-800 hover:text-indigo-600">Pricing</Link>
+              <hr className="border-gray-100 my-4" />
+              <Link href={isSignedIn ? "/dashboard" : "/sign-in"} onClick={() => setIsMenuOpen(false)}>
+                <button className="w-full px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold text-lg shadow-xl shadow-indigo-500/20">
+                  {isSignedIn ? 'Go to Dashboard' : 'Log In / Sign Up'}
+                </button>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-4xl mx-auto text-center mt-20 pt-10 pb-20 px-4">

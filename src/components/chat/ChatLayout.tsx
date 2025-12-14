@@ -4,8 +4,27 @@ import { UserButton } from '@clerk/nextjs';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 
-export default function ChatLayout({ children, footer, sidebar }: { children: React.ReactNode, footer?: React.ReactNode, sidebar?: React.ReactNode }) {
-    const [showSidebar, setShowSidebar] = useState(false);
+export default function ChatLayout({
+    children,
+    footer,
+    sidebar,
+    isOpen,
+    onToggle
+}: {
+    children: React.ReactNode,
+    footer?: React.ReactNode,
+    sidebar?: React.ReactNode,
+    isOpen?: boolean,
+    onToggle?: (isOpen: boolean) => void
+}) {
+    const [internalOpen, setInternalOpen] = useState(false);
+
+    // Controlled vs Uncontrolled mode
+    const showSidebar = isOpen !== undefined ? isOpen : internalOpen;
+    const setShowSidebar = (val: boolean) => {
+        if (onToggle) onToggle(val);
+        else setInternalOpen(val);
+    };
 
     return (
         <div className="flex h-screen bg-gray-50 overflow-hidden relative">

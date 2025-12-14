@@ -9,6 +9,8 @@ import { Plus, Globe } from 'lucide-react';
 import LessonCard from '@/components/lessons/LessonCard';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import DeleteModal from '@/components/ui/DeleteModal';
+import UpgradeModal from '@/components/ui/UpgradeModal';
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
 
 interface Lesson {
     _id: string;
@@ -24,6 +26,7 @@ export default function LessonsPage() {
     const { getToken } = useAuth();
     const { user } = useUser();
     const { refetch: refreshStats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal();
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -84,6 +87,11 @@ export default function LessonsPage() {
                     difficulty: 'beginner'
                 })
             });
+
+            if (res.status === 402) {
+                openUpgradeModal();
+                return;
+            }
 
             if (res.ok) {
                 await fetchLessons();

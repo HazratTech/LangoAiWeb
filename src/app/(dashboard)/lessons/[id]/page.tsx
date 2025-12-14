@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useUserStats } from '@/hooks/useUserStats';
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
 
 interface Vocabulary {
     word: string;
@@ -46,6 +47,7 @@ export default function LessonDetailPage() {
     const { getToken } = useAuth();
     const { user } = useUser();
     const { refetch: refreshStats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal();
     const [lesson, setLesson] = useState<LessonDetail | null>(null);
     const [allLessons, setAllLessons] = useState<LessonDetail[]>([]);
     const [activeTab, setActiveTab] = useState<'content' | 'vocab'>('content');
@@ -126,10 +128,15 @@ export default function LessonDetailPage() {
                         })
                     });
 
-                    if (genRes.ok) {
+                    if (genRes.status === 402) {
+                        openUpgradeModal();
+                        // We do NOT refresh stats here because generation failed (no deduction),
+                        // but user did complete the previous lesson (so XP is gained).
+                        // The first refreshStats logic is correct.
+                    } else if (genRes.ok) {
                         const newLesson = await genRes.json();
-                        // Prepend new lesson so it becomes the "next" one (index 0)
                         setAllLessons(prev => [newLesson, ...prev]);
+                        refreshStats(); // Generation success -> Deduct Gems
                     }
                 } catch (genError) {
                     console.error("Auto-generation failed", genError);
