@@ -20,6 +20,7 @@ interface UserStats {
     referralCode?: string;
     referralCount?: number;
     dailyAdCount?: number;
+    onboardingCompleted?: boolean;
 }
 
 interface UserStatsContextType {
