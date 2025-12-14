@@ -23,7 +23,7 @@ export const useRewardedAd = (onReward?: () => void) => {
                 // window.UnityAds.show(...) implementation here
             }
             // 2. Web Direct Link (Monetag/Adsterra)
-            else if (AD_DIRECT_LINK) {
+            else if (AD_DIRECT_LINK && false) { // Disabled: Monetag links are redirected to spam (Telegram)
                 console.log("Opening Ad Link:", AD_DIRECT_LINK);
                 adWindow = window.open(AD_DIRECT_LINK, '_blank');
                 toast.info("Watch the ad in the new tab to claim your reward!");
