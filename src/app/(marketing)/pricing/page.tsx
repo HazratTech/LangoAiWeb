@@ -82,7 +82,22 @@ export default function PricingPage() {
             const order = await orderRes.json();
 
             // 2. Open Razorpay
-            const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+            let keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+            // Fallback: Fetch from server if missing in client build
+            if (!keyId) {
+                try {
+                    const keyRes = await fetch(`${API_URL}/api/payment/key`, {
+                        headers: { 'x-api-key': API_KEY }
+                    });
+                    if (keyRes.ok) {
+                        const keyData = await keyRes.json();
+                        keyId = keyData.keyId;
+                    }
+                } catch (e) {
+                    console.error("Failed to fetch fallback key", e);
+                }
+            }
 
             if (!keyId) {
                 console.error("Razorpay Key ID is missing");
