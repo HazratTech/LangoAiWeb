@@ -138,7 +138,7 @@ export default function ProfilePage() {
                     {/* Settings Column */}
                     <div className="md:col-span-2 space-y-6">
                         {/* Personal Details */}
-                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm">
+                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative z-20">
                             <div className="flex items-center gap-3 mb-6">
                                 <User className="w-6 h-6 text-indigo-600" />
                                 <h2 className="text-xl font-bold text-gray-800">Personalize</h2>
@@ -156,7 +156,7 @@ export default function ProfilePage() {
                                     />
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 relative z-30">
                                         <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
                                             <Globe className="w-5 h-5 text-indigo-500" />
                                             Target Language
@@ -172,7 +172,7 @@ export default function ProfilePage() {
                                         />
                                     </div>
 
-                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 relative z-20">
                                         <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
                                             <MessageSquare className="w-5 h-5 text-indigo-500" />
                                             Native Language
@@ -200,7 +200,7 @@ export default function ProfilePage() {
                         </div>
 
                         {/* Subscription Management */}
-                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative overflow-visible">
+                        <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative overflow-visible z-10">
                             <div className="flex items-center gap-3 mb-6 relative z-10">
                                 <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
                                     <Zap className="w-5 h-5" />

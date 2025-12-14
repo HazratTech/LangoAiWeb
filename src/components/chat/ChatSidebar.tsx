@@ -3,6 +3,8 @@
 import { Plus, MessageSquare, Trash2 } from 'lucide-react';
 import { ConversationSummary } from '@/hooks/useChat';
 import { useState } from 'react';
+import Image from 'next/image';
+import { LANGUAGES } from '@/constants/languages';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 
 interface ChatSidebarProps {
@@ -98,14 +100,10 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
 }
 
 const getFlag = (lang: string) => {
-    const map: Record<string, string> = {
-        'Spanish': '🇪🇸',
-        'French': '🇫🇷',
-        'Japanese': '🇯🇵',
-        'German': '🇩🇪',
-        'Italian': '🇮🇹',
-        'General': '🌍',
-        'English': '🇺🇸'
-    };
-    return map[lang] || '💬';
+    const found = LANGUAGES.find(l => l.label === lang);
+    if (found?.imagePath) {
+        return <Image src={found.imagePath} alt={lang} width={24} height={18} className="object-cover rounded-sm shadow-sm" />;
+    }
+    if (lang === 'General') return <span className="text-xl">🌍</span>;
+    return <span className="text-xl">💬</span>;
 };

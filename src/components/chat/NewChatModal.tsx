@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { LANGUAGES as SUPPORTED_LANGUAGES } from '@/constants/languages';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -44,7 +45,7 @@ export default function NewChatModal({ isOpen, onClose, onStartChat, existingCon
                         className="w-full p-3 rounded-xl border-2 border-gray-200 font-bold text-gray-700 focus:border-indigo-500 outline-none"
                     >
                         {SUPPORTED_LANGUAGES.map(lang => (
-                            <option key={lang.code} value={lang.label}>{lang.flag} {lang.label}</option>
+                            <option key={lang.code} value={lang.label}>{lang.label}</option>
                         ))}
                     </select>
                 </div>
@@ -64,7 +65,9 @@ export default function NewChatModal({ isOpen, onClose, onStartChat, existingCon
                                     ${isExisting ? 'border-indigo-200 bg-indigo-50' : 'border-gray-100 hover:border-indigo-500 hover:bg-indigo-50'}
                                 `}
                             >
-                                <span className="text-2xl">{lang.flag}</span>
+                                <div className="w-8 h-6 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
+                                    <Image src={lang.imagePath || ''} alt={lang.label} fill className="object-cover" />
+                                </div>
                                 <span className="font-bold text-gray-700">{lang.label}</span>
                                 {isExisting && <span className="absolute top-2 right-2 text-[10px] text-indigo-500 font-extrabold uppercase tracking-tighter">RESUME</span>}
                             </button>

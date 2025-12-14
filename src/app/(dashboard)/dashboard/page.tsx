@@ -11,9 +11,11 @@ import LearningMap from '@/components/dashboard/LearningMap';
 import { Flame, Star, BookOpen, Trophy, Target, Zap, Map, Copy, Video, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 
 import { LANGUAGES } from '@/constants/languages';
 import { useUserStats } from '@/hooks/useUserStats';
+import LanguageDropdown from '@/components/ui/LanguageDropdown';
 
 import { useRewardedAd } from '@/hooks/useRewardedAd';
 
@@ -125,44 +127,27 @@ export default function DashboardPage() {
                 )}
             </div>
 
-            {/* Language Tabs */}
-            {/* Added 'px-4' or 'pl-2' to prevent cutting off the first item's scale effect */}
-            <div className="flex gap-2 overflow-x-auto py-4 px-2 no-scrollbar -mx-2">
-                {LANGUAGES.slice().sort((a, b) => {
-                    if (a.code === selectedLanguage) return -1;
-                    if (b.code === selectedLanguage) return 1;
-                    return 0; // Keep original order for others
-                }).map(lang => (
-                    <button
-                        key={lang.code}
-                        onClick={async () => {
-                            setSelectedLanguage(lang.code);
-                            // Persist to profile
-                            try {
-                                const token = await getToken();
-                                await fetch(`${API_URL}/api/user/profile`, {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        Authorization: `Bearer ${token}`,
-                                        'x-api-key': API_KEY
-                                    },
-                                    body: JSON.stringify({ targetLanguage: lang.code })
-                                });
-                                await refreshStats(); // Sync Global State
-                            } catch (e) { console.error("Failed to sync language", e); }
-                        }}
-                        className={`
-                                flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap
-                                ${selectedLanguage === lang.code
-                                ? 'bg-indigo-600 text-white shadow-md transform scale-105'
-                                : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-100'}
-                            `}
-                    >
-                        <span className="text-xl">{lang.flag}</span>
-                        <span>{lang.label}</span>
-                    </button>
-                ))}
+            {/* Language Selection */}
+            <div className="w-full md:w-auto z-30 relative">
+                <LanguageDropdown
+                    selectedCode={selectedLanguage}
+                    onSelect={async (code) => {
+                        setSelectedLanguage(code);
+                        try {
+                            const token = await getToken();
+                            await fetch(`${API_URL}/api/user/profile`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    Authorization: `Bearer ${token}`,
+                                    'x-api-key': API_KEY
+                                },
+                                body: JSON.stringify({ targetLanguage: code })
+                            });
+                            await refreshStats();
+                        } catch (e) { console.error("Failed to sync language", e); }
+                    }}
+                />
             </div>
 
             {/* Stats Grid */}
