@@ -128,6 +128,11 @@ export default function RootLayout({
               }
             `}
           </Script>
+          <Script id="monetag-vignette" strategy="afterInteractive">
+            {`
+              (function(s){s.dataset.zone='10322233';s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
+            `}
+          </Script>
           <Script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2489956198626091"

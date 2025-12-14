@@ -10,6 +10,7 @@ import LanguageSelector from '@/components/profile/LanguageSelector';
 import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
 import { API_URL, API_KEY } from '@/lib/config';
 
+import { useRewardedAd } from '@/hooks/useRewardedAd';
 import { useUserStats } from '@/hooks/useUserStats';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -25,8 +26,12 @@ export default function ProfilePage() {
     const [loading, setLoading] = useState(false); // For cancel action
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
     const [message, setMessage] = useState('');
-    const [watchingAd, setWatchingAd] = useState(false);
     const [copySuccess, setCopySuccess] = useState('');
+
+    const { showAd: handleWatchAd, isAdLoading: watchingAd } = useRewardedAd(async () => {
+        await refreshStats();
+        fetchStats(); // Update local profile
+    });
 
     useEffect(() => {
         if (user) {
@@ -65,32 +70,7 @@ export default function ProfilePage() {
         } catch (err) { console.error(err); toast.error("An error occurred."); } finally { setIsSaving(false); }
     };
 
-    const handleWatchAd = async () => {
-        if (watchingAd) return;
-        setWatchingAd(true);
-        // Simulate 3s Ad
-        setTimeout(async () => {
-            try {
-                const token = await getToken();
-                const res = await fetch(`${API_URL}/api/user/ad-reward`, {
-                    method: 'POST',
-                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
-                });
-                const data = await res.json();
-                if (res.status === 200) {
-                    toast.success(`🎉 ${data.message}`);
-                    refreshStats();
-                } else {
-                    toast.error(`⚠️ ${data.error}`);
-                }
-            } catch (error) {
-                console.error("Claim Error:", error);
-                toast.error("Failed to claim reward.");
-            } finally {
-                setWatchingAd(false);
-            }
-        }, 3000);
-    };
+
 
     const copyReferral = () => {
         const link = `https://langos.top/invite/${user?.id?.slice(0, 8)}`; // Mock link
