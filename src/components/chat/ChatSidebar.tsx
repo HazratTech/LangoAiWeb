@@ -12,9 +12,10 @@ interface ChatSidebarProps {
     onNewChat: () => void;
     nativeLanguage?: string;
     onDelete?: (lang: string, nativeLang?: string) => void;
+    onClose?: () => void;
 }
 
-export default function ChatSidebar({ conversations, activeLanguage, onSelectLanguage, onNewChat, nativeLanguage, onDelete }: ChatSidebarProps) {
+export default function ChatSidebar({ conversations, activeLanguage, onSelectLanguage, onNewChat, nativeLanguage, onDelete, onClose }: ChatSidebarProps) {
     const [chatToDelete, setChatToDelete] = useState<{ lang: string, native?: string } | null>(null);
 
     return (
@@ -22,7 +23,10 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
             <div className="flex flex-col h-full bg-white">
                 <div className="p-4 border-b border-gray-100">
                     <button
-                        onClick={onNewChat}
+                        onClick={() => {
+                            onNewChat();
+                            onClose?.();
+                        }}
                         className="w-full bg-indigo-600 text-white rounded-xl py-3 font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition"
                     >
                         <Plus className="w-5 h-5" /> New Chat
@@ -39,7 +43,10 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
                                     ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
                                     : 'bg-white border-transparent hover:bg-gray-50 text-gray-600'
                                 }`}
-                            onClick={() => onSelectLanguage(chat.language, chat.nativeLanguage)}
+                            onClick={() => {
+                                onSelectLanguage(chat.language, chat.nativeLanguage);
+                                onClose?.();
+                            }}
                         >
                             <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg shadow-sm
                                  ${chat.language === activeLanguage ? 'bg-indigo-100' : 'bg-gray-100'}`}>

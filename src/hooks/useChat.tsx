@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { useUserStats } from './useUserStats';
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
 
 export interface Message {
     role: 'user' | 'system' | 'assistant';
@@ -21,6 +22,7 @@ export const useChat = () => {
     const { getToken } = useAuth();
     const { user, isLoaded } = useUser();
     const { refetch: refreshStats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal();
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<ConversationSummary[]>([]);
     const [activeLanguage, setActiveLanguage] = useState<string>('');
@@ -110,6 +112,12 @@ export const useChat = () => {
             });
 
             if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                if (response.status === 402 || errData.message?.includes('Insufficient tokens') || errData.error?.includes('Insufficient tokens')) {
+                    setMessages((prev) => [...prev, { role: 'system', content: '💎 You have run out of Gems! Please top up your wallet to continue learning.' }]);
+                    openUpgradeModal();
+                    return; // Stop here, message added.
+                }
                 throw new Error('Failed to send message');
             }
 
@@ -123,7 +131,12 @@ export const useChat = () => {
             }
         } catch (error) {
             console.error(error);
-            setMessages((prev) => [...prev, { role: 'system', content: 'Oops! Something went wrong. Try again?' }]);
+            // Only add generic error if we didn't just handle the gem error
+            setMessages((prev) => {
+                const lastMsg = prev[prev.length - 1];
+                if (lastMsg?.content?.includes('run out of Gems')) return prev;
+                return [...prev, { role: 'system', content: 'Oops! Something went wrong. Try again?' }];
+            });
         } finally {
             setIsLoading(false);
         }

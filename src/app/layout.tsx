@@ -4,7 +4,9 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import CookieBanner from "@/components/ui/CookieBanner";
 import Script from "next/script";
+import script from "next/script";
 import { UserStatsProvider } from "@/context/UserStatsContext";
+import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
 import { Toaster } from "sonner";
 
 const geistSans = Geist({
@@ -119,20 +121,6 @@ export default function RootLayout({
               gtag('config', 'G-KSL8EVRGXS');
             `}
           </Script>
-          <Script id="monetag-sw" strategy="afterInteractive">
-            {`
-              if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-                  window.addEventListener('load', function() {
-                      navigator.serviceWorker.register('/sw.js');
-                  });
-              }
-            `}
-          </Script>
-          <Script id="monetag-vignette" strategy="afterInteractive">
-            {`
-              (function(s){s.dataset.zone='10322233';s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
-            `}
-          </Script>
           <Script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2489956198626091"
@@ -144,7 +132,9 @@ export default function RootLayout({
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
           <UserStatsProvider>
-            {children}
+            <UpgradeModalProvider>
+              {children}
+            </UpgradeModalProvider>
             <CookieBanner />
             <Toaster position="top-center" richColors />
           </UserStatsProvider>
