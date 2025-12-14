@@ -137,18 +137,21 @@ export default function ProfilePage() {
                 </div>
 
                 {/* AdSense Placement */}
-                <div className="w-full text-center my-4 overflow-hidden rounded-xl border border-gray-100 shadow-sm bg-white p-4">
-                    <p className="text-xs text-gray-400 mb-2 uppercase tracking-widest">Sponsored</p>
-                    <ins className="adsbygoogle block"
-                        style={{ display: 'block' }}
-                        data-ad-client="ca-pub-2489956198626091"
-                        data-ad-slot="8923489234"
-                        data-ad-format="auto"
-                        data-full-width-responsive="true"></ins>
-                    <Script id="adsense-push">
-                        {`(adsbygoogle = window.adsbygoogle || []).push({});`}
-                    </Script>
-                </div>
+                {/* AdSense Placement - Free Only */}
+                {profile.tier === 'Free' && (
+                    <div className="w-full text-center my-4 overflow-hidden rounded-xl border border-gray-100 shadow-sm bg-white p-4">
+                        <p className="text-xs text-gray-400 mb-2 uppercase tracking-widest">Sponsored</p>
+                        <ins className="adsbygoogle block"
+                            style={{ display: 'block' }}
+                            data-ad-client="ca-pub-2489956198626091"
+                            data-ad-slot="8923489234"
+                            data-ad-format="auto"
+                            data-full-width-responsive="true"></ins>
+                        <Script id="adsense-push">
+                            {`(adsbygoogle = window.adsbygoogle || []).push({});`}
+                        </Script>
+                    </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Settings Column */}
@@ -292,24 +295,26 @@ export default function ProfilePage() {
 
                     {/* Earn Gems Column */}
                     <div className="space-y-6">
-                        <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                                <Zap className="w-24 h-24" />
+                        {profile.tier === 'Free' && (
+                            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
+                                    <Zap className="w-24 h-24" />
+                                </div>
+                                <h3 className="text-lg font-bold mb-1">Need more Gems?</h3>
+                                <p className="text-yellow-100 text-sm mb-4">Watch a short ad to recharge your magic.</p>
+                                <button
+                                    onClick={handleWatchAd}
+                                    disabled={watchingAd}
+                                    className="w-full py-3 bg-white/20 backdrop-blur-md rounded-xl font-bold border border-white/30 hover:bg-white/30 transition-all flex items-center justify-center gap-2"
+                                >
+                                    {watchingAd ? (
+                                        <>⏳ Watching...</>
+                                    ) : (
+                                        <>📺  Watch Ad (+5 💎)</>
+                                    )}
+                                </button>
                             </div>
-                            <h3 className="text-lg font-bold mb-1">Need more Gems?</h3>
-                            <p className="text-yellow-100 text-sm mb-4">Watch a short ad to recharge your magic.</p>
-                            <button
-                                onClick={handleWatchAd}
-                                disabled={watchingAd}
-                                className="w-full py-3 bg-white/20 backdrop-blur-md rounded-xl font-bold border border-white/30 hover:bg-white/30 transition-all flex items-center justify-center gap-2"
-                            >
-                                {watchingAd ? (
-                                    <>⏳ Watching...</>
-                                ) : (
-                                    <>📺  Watch Ad (+5 💎)</>
-                                )}
-                            </button>
-                        </div>
+                        )}
 
                         <div className="bg-white rounded-2xl p-6 border border-indigo-100 shadow-sm">
                             <h3 className="text-lg font-bold text-gray-800 mb-2">Invite Friends</h3>

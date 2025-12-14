@@ -119,6 +119,15 @@ export default function RootLayout({
               gtag('config', 'G-KSL8EVRGXS');
             `}
           </Script>
+          <Script id="monetag-sw" strategy="afterInteractive">
+            {`
+              if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+                  window.addEventListener('load', function() {
+                      navigator.serviceWorker.register('/sw.js');
+                  });
+              }
+            `}
+          </Script>
           <Script
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2489956198626091"
