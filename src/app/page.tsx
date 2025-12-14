@@ -177,6 +177,7 @@ export default function Home() {
             <Link href="/legal/terms-of-service" className="text-gray-400 hover:text-white transition-colors">Terms</Link>
             <Link href="/legal/refund-policy" className="text-gray-400 hover:text-white transition-colors">Refunds</Link>
             <Link href="/legal/cookie-policy" className="text-gray-400 hover:text-white transition-colors">Cookies</Link>
+            <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">Contact</Link>
             <Link href="/legal/disclaimer" className="text-gray-400 hover:text-white transition-colors">Disclaimer</Link>
           </div>
         </div>
