@@ -17,6 +17,9 @@ interface UserStats {
     currentStreak?: number; // Sometimes API returns currentStreak
     lastDailyClaim?: string;
     languageProgress?: Record<string, any>;
+    referralCode?: string;
+    referralCount?: number;
+    dailyAdCount?: number;
 }
 
 interface UserStatsContextType {

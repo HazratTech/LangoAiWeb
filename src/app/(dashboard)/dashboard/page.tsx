@@ -8,23 +8,28 @@ import { toast } from 'sonner';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import StatCard from '@/components/dashboard/StatCard';
 import LearningMap from '@/components/dashboard/LearningMap';
-import { Flame, Star, BookOpen, Trophy, Target, Zap, Map } from 'lucide-react';
+import { Flame, Star, BookOpen, Trophy, Target, Zap, Map, Copy, Video, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 import { LANGUAGES } from '@/constants/languages';
 import { useUserStats } from '@/hooks/useUserStats';
 
+import { useRewardedAd } from '@/hooks/useRewardedAd';
+
 export default function DashboardPage() {
     const { getToken } = useAuth();
     const { user } = useUser();
     const { stats, refetch: refreshStats } = useUserStats();
+
+    const { showAd: handleWatchAd, isAdLoading: isWatchingAd } = useRewardedAd(refreshStats);
 
     // Moved hooks to top level
     const [lessons, setLessons] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedLanguage, setSelectedLanguage] = useState(stats?.targetLanguage || 'Spanish');
     const [timeLeft, setTimeLeft] = useState<string>('');
+    const [referralInput, setReferralInput] = useState('');
 
     useEffect(() => {
         if (user && stats?.targetLanguage) {
@@ -70,6 +75,35 @@ export default function DashboardPage() {
             toast.error("Something went wrong.");
         }
     };
+
+    const handleCopyCode = () => {
+        if (stats?.referralCode) {
+            navigator.clipboard.writeText(stats.referralCode);
+            toast.success("Referral code copied!");
+        }
+    };
+
+    const handleRedeemReferral = async () => {
+        if (!referralInput.trim()) return;
+        try {
+            const token = await getToken();
+            const res = await fetch(`${API_URL}/api/user/claim-referral`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'x-api-key': API_KEY },
+                body: JSON.stringify({ referralCode: referralInput })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                toast.success(data.message);
+                setReferralInput('');
+                refreshStats();
+            } else {
+                toast.error(data.error);
+            }
+        } catch (e) { toast.error("Failed to redeem code"); }
+    };
+
+
 
     return (
         <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-8">
@@ -155,6 +189,92 @@ export default function DashboardPage() {
                         onRefresh={() => fetchLessons(selectedLanguage)}
                         nextLessonTitle={stats?.languageProgress?.[selectedLanguage]?.currentUnit === undefined ? "Start Course" : "Next Lesson"}
                     />
+                )}
+            </div>
+
+            {/* Earn Gems Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Referral Card */}
+                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-full translate-x-10 -translate-y-10 group-hover:scale-110 transition-transform" />
+                    <div className="relative z-10">
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
+                                <Users className="w-6 h-6" />
+                            </div>
+                            <h3 className="font-bold text-gray-800 text-lg">Invite Friends</h3>
+                        </div>
+                        <p className="text-gray-500 text-sm mb-6">Earn <span className="text-purple-600 font-bold">20 Gems</span> for every friend who joins!</p>
+
+                        <div className="bg-gray-50 p-3 rounded-xl flex items-center justify-between border border-gray-200 mb-6">
+                            <code className="font-mono font-bold text-gray-700 tracking-wider">
+                                {stats?.referralCode || 'Generating...'}
+                            </code>
+                            <button onClick={handleCopyCode} className="text-gray-400 hover:text-purple-600 transition-colors">
+                                <Copy className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                value={referralInput}
+                                onChange={(e) => setReferralInput(e.target.value)}
+                                placeholder="Have a code?"
+                                className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            />
+                            <button
+                                onClick={handleRedeemReferral}
+                                className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow-md transition-all"
+                            >
+                                Claim
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Ad Card */}
+                {stats?.tier === 'Free' && (
+                    <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full translate-x-10 -translate-y-10 group-hover:scale-110 transition-transform" />
+                        <div className="relative z-10">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                                    <Video className="w-6 h-6" />
+                                </div>
+                                <h3 className="font-bold text-gray-800 text-lg">Watch & Earn</h3>
+                            </div>
+                            <p className="text-gray-500 text-sm mb-6">Watch a short video to earn <span className="text-indigo-600 font-bold">10 Gems</span> instantly.</p>
+
+                            <div className="flex items-center justify-between bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 mb-6">
+                                <span className="text-sm font-medium text-gray-600">Daily Limit</span>
+                                <div className="flex items-center gap-1 font-bold text-indigo-600">
+                                    <span>{stats?.dailyAdCount || 0}</span>
+                                    <span className="text-gray-400">/</span>
+                                    <span>5</span>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={handleWatchAd}
+                                disabled={isWatchingAd || (stats?.dailyAdCount || 0) >= 5}
+                                className={`w-full py-3 rounded-xl font-bold text-white shadow-md transition-all flex items-center justify-center gap-2
+                                    ${isWatchingAd ? 'bg-gray-400 cursor-wait' :
+                                        (stats?.dailyAdCount || 0) >= 5 ? 'bg-gray-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 hover:scale-[1.02]'
+                                    }`}
+                            >
+                                {isWatchingAd ? (
+                                    <>
+                                        <span className="animate-spin">⏳</span> Watching...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Video className="w-4 h-4" /> Watch Video
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
                 )}
             </div>
         </div>

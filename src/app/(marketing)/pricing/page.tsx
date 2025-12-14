@@ -227,9 +227,10 @@ export default function PricingPage() {
                         {pricing?.plans.map((plan: any) => {
                             // Fix: Ensure user is logged in before checking tier
                             let isCurrentPlan = false;
-                            if (userId && stats?.tier === 'Tier1' && plan.id === 'archmage') isCurrentPlan = true;
-                            if (userId && stats?.tier === 'Tier2' && plan.id === 'apprentice') isCurrentPlan = true;
-                            if (userId && stats?.tier === 'Tier3' && plan.id === 'apprentice') isCurrentPlan = true;
+                            // Tier 1 = Pro, Tier 2 = Standard
+                            if (userId && stats?.tier === 'Tier1' && plan.id === 'pro') isCurrentPlan = true;
+                            if (userId && stats?.tier === 'Tier2' && plan.id === 'standard') isCurrentPlan = true;
+                            // Handle upgrade path: if Tier2 (Standard) and looking at Pro, it's not current.
 
                             return (
                                 <PricingCard
@@ -238,30 +239,30 @@ export default function PricingPage() {
                                     price={`${pricing.symbol}${(plan.amount / 100).toFixed(2)}`}
                                     subPrice={pricing.currency === 'INR' ? '/mo' : ''}
                                     tokens={`${plan.tokens} Gems`}
-                                    features={plan.id === 'archmage' ? [
-                                        "Unlimited Potential",
+                                    features={plan.id === 'pro' ? [
+                                        "1,500 AI Interactions",
                                         "Pro Voice Mode",
                                         "Roleplay Scenarios",
                                         "Early Access Features"
                                     ] : [
-                                        "More AI Chat Time",
+                                        "300 AI Interactions",
                                         "Advanced Lessons",
                                         "Priority Support",
                                         "No Ads"
                                     ]}
-                                    highlight={plan.id === 'apprentice'}
-                                    color={plan.id === 'archmage'
-                                        ? "bg-slate-800/50 border-slate-700 h-full"
-                                        : "bg-gradient-to-b from-slate-800 to-slate-900 border-indigo-500/50 shadow-2xl shadow-indigo-500/10 scale-105 z-10"}
+                                    highlight={plan.id === 'pro'}
+                                    color={plan.id === 'pro'
+                                        ? "bg-gradient-to-b from-slate-800 to-slate-900 border-indigo-500/50 shadow-2xl shadow-indigo-500/10 scale-105 z-10"
+                                        : "bg-slate-800/50 border-slate-700 h-full"}
                                     btnColor={isCurrentPlan
                                         ? "bg-green-600/20 text-green-400 border border-green-600/50 cursor-default"
-                                        : (plan.id === 'archmage'
-                                            ? "bg-indigo-600 hover:bg-indigo-500 text-white"
-                                            : "bg-gradient-to-r from-indigo-500 to-purple-500 hover:scale-105 text-white shadow-lg shadow-indigo-500/25")}
+                                        : (plan.id === 'pro'
+                                            ? "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25"
+                                            : "bg-slate-700 hover:bg-slate-600 text-white")}
                                     btnText={
                                         processing ? "Processing..." :
                                             (!userId ? "Get Started" :
-                                                (isCurrentPlan ? "Active Plan" : (plan.id === 'apprentice' ? "Upgrade Now" : "Go Pro")))
+                                                (isCurrentPlan ? "Active Plan" : (plan.id === 'standard' && stats?.tier !== 'Tier1' ? "Upgrade Now" : "Go Pro")))
                                     }
                                     onBuy={() => !isCurrentPlan && handlePurchase(plan)}
                                     // Disable only if processing or already active. Logged out users can click to sign up.
