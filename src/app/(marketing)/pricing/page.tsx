@@ -2,12 +2,13 @@
 
 import { API_URL, API_KEY } from '@/lib/config';
 import { useRouter } from 'next/navigation';
-import { Check, Zap, Loader2 } from 'lucide-react';
+import { Check, Zap, Loader2, Star, Shield, HelpCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import Script from 'next/script';
 import { useUserStats } from '@/hooks/useUserStats';
 import Image from 'next/image';
+import Link from 'next/link';
 import { toast } from 'sonner';
 
 declare global {
@@ -29,8 +30,6 @@ export default function PricingPage() {
     useEffect(() => {
         fetchPricing();
     }, []);
-
-
 
     const fetchPricing = async () => {
         try {
@@ -163,23 +162,22 @@ export default function PricingPage() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 font-sans text-white">
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-indigo-500 selection:text-white pb-20">
+            {/* Background Gradients */}
+            <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-gradient-to-r from-indigo-100 via-purple-100 to-cyan-50 rounded-[100%] opacity-60 blur-3xl -z-10 pointer-events-none" />
+
             {/* Navbar */}
-            <nav className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
-                <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-3 cursor-pointer" onClick={() => router.push('/')}>
-                        <Image
-                            src="/logo.png"
-                            alt="Langos Logo"
-                            width={32}
-                            height={32}
-                            className="rounded-lg shadow-lg shadow-indigo-500/20"
-                        />
-                        <span className="font-bold text-xl tracking-tight text-white">Langos</span>
+            <nav className="fixed w-full z-50 transition-all duration-300 bg-white/80 backdrop-blur-xl border-b border-slate-200/50">
+                <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                    <div className="flex items-center gap-3 cursor-pointer group" onClick={() => router.push('/')}>
+                        <div className="w-9 h-9 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                            <img src="/logo.png" alt="Lango" className="w-full h-full object-cover rounded-lg" />
+                        </div>
+                        <span className="font-black text-xl tracking-tight text-slate-900">Langos</span>
                     </div>
                     <button
                         onClick={() => router.push('/dashboard')}
-                        className="text-sm font-semibold text-slate-400 hover:text-white transition-colors flex items-center gap-2"
+                        className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-2"
                     >
                         &larr; Back to Dashboard
                     </button>
@@ -188,49 +186,55 @@ export default function PricingPage() {
 
             {loading ? (
                 <div className="flex justify-center items-center h-[80vh]">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                    <Loader2 className="w-10 h-10 animate-spin text-indigo-500" />
                 </div>
             ) : (
-                <main className="max-w-6xl mx-auto px-6 py-16">
-                    <div className="text-center space-y-4 mb-16">
-                        <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400">
-                            Choose Your Magic Plan 🪄
+                <main className="max-w-7xl mx-auto px-6 pt-32 pb-16">
+                    <div className="text-center space-y-6 mb-20">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 border border-indigo-100 rounded-full mb-4 animate-fade-in-up">
+                            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wide">Simple, Transparent Pricing</span>
+                        </div>
+                        <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight animate-fade-in-up delay-100">
+                            Invest in your <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500">fluency.</span>
                         </h1>
-                        <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-                            Unlock your full potential with an AI tutor that knows no bounds.
+                        <p className="text-xl text-slate-500 max-w-2xl mx-auto animate-fade-in-up delay-200">
+                            Choose the plan that fits your goals. Upgrade anytime as you master new languages.
                             <br />
-                            <span className="text-sm mt-2 block opacity-70">
-                                Pricing for <span className="font-bold text-white">{pricing?.region || 'Global'}</span>
+                            <span className="text-sm mt-4 block text-slate-400 font-medium">
+                                Pricing for <span className="text-slate-700 font-bold">{pricing?.region || 'Global'}</span>
                             </span>
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
                         {/* Free Plan */}
                         <PricingCard
                             title="Novice Wizard"
                             price="Free"
                             tokens="25 Gems"
+                            desc="Perfect for getting started."
                             features={[
                                 "Access to AI Tutor",
                                 "Basic Lesson Generation",
                                 "Daily Rewards",
                                 "Limited History"
                             ]}
-                            color="bg-slate-800/50 border-slate-700 hover:border-slate-600"
-                            btnColor="bg-slate-700 hover:bg-slate-600 text-white"
+                            color="bg-white border-slate-200 hover:border-slate-300"
+                            btnColor="bg-slate-100 hover:bg-slate-200 text-slate-900"
                             btnText={userId && (!stats?.tier || stats.tier === 'Free') ? "Current Plan" : "Basic Access"}
                             disabled
+                            delay="delay-300"
                         />
 
                         {/* Dynamic Plans */}
-                        {pricing?.plans.map((plan: any) => {
+                        {pricing?.plans.map((plan: any, index: number) => {
                             // Fix: Ensure user is logged in before checking tier
                             let isCurrentPlan = false;
                             // Tier 1 = Pro, Tier 2 = Standard
                             if (userId && stats?.tier === 'Tier1' && plan.id === 'pro') isCurrentPlan = true;
                             if (userId && stats?.tier === 'Tier2' && plan.id === 'standard') isCurrentPlan = true;
-                            // Handle upgrade path: if Tier2 (Standard) and looking at Pro, it's not current.
+
+                            const isPro = plan.id === 'pro';
 
                             return (
                                 <PricingCard
@@ -239,7 +243,8 @@ export default function PricingPage() {
                                     price={`${pricing.symbol}${(plan.amount / 100).toFixed(2)}`}
                                     subPrice={pricing.currency === 'INR' ? '/mo' : ''}
                                     tokens={`${plan.tokens} Gems`}
-                                    features={plan.id === 'pro' ? [
+                                    desc={isPro ? "For serious learners." : "Everything in Free, plus:"}
+                                    features={isPro ? [
                                         "1,500 AI Interactions",
                                         "Pro Voice Mode",
                                         "Roleplay Scenarios",
@@ -250,31 +255,35 @@ export default function PricingPage() {
                                         "Priority Support",
                                         "No Ads"
                                     ]}
-                                    highlight={plan.id === 'pro'}
-                                    color={plan.id === 'pro'
-                                        ? "bg-gradient-to-b from-slate-800 to-slate-900 border-indigo-500/50 shadow-2xl shadow-indigo-500/10 scale-105 z-10"
-                                        : "bg-slate-800/50 border-slate-700 h-full"}
+                                    highlight={isPro}
+                                    color={isPro
+                                        ? "bg-white border-indigo-100 shadow-2xl shadow-indigo-500/10 scale-105 md:-translate-y-4 z-10 ring-1 ring-indigo-50"
+                                        : "bg-white border-slate-200 hover:border-indigo-100"}
                                     btnColor={isCurrentPlan
-                                        ? "bg-green-600/20 text-green-400 border border-green-600/50 cursor-default"
-                                        : (plan.id === 'pro'
-                                            ? "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25"
-                                            : "bg-slate-700 hover:bg-slate-600 text-white")}
+                                        ? "bg-green-100 text-green-700 border border-green-200 cursor-default"
+                                        : (isPro
+                                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 hover:shadow-lg hover:shadow-indigo-500/30 text-white"
+                                            : "bg-slate-900 hover:bg-slate-800 text-white")}
                                     btnText={
                                         processing ? "Processing..." :
                                             (!userId ? "Get Started" :
                                                 (isCurrentPlan ? "Active Plan" : (plan.id === 'standard' && stats?.tier !== 'Tier1' ? "Upgrade Now" : "Go Pro")))
                                     }
                                     onBuy={() => !isCurrentPlan && handlePurchase(plan)}
-                                    // Disable only if processing or already active. Logged out users can click to sign up.
                                     disabled={processing || isCurrentPlan}
+                                    delay={isPro ? "delay-500" : "delay-400"}
                                 />
                             );
                         })}
                     </div>
 
-                    <div className="text-center mt-16 pt-8 border-t border-slate-800">
-                        <p className="text-slate-500 text-sm flex items-center justify-center gap-2">
-                            Secure payments processed by <img src="https://razorpay.com/assets/razorpay-glyph.svg" className="w-4 h-4 invert opacity-50" alt="Razorpay" /> Razorpay
+                    <div className="text-center mt-20 pt-10 border-t border-slate-200 max-w-2xl mx-auto">
+                        <div className="flex items-center justify-center gap-2 mb-4 text-slate-400">
+                            <Shield className="w-5 h-5 text-green-500" />
+                            <span className="text-sm font-medium">Secure Payment Processing</span>
+                        </div>
+                        <p className="text-slate-400 text-sm flex items-center justify-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                            Powered by <img src="https://razorpay.com/assets/razorpay-glyph.svg" className="w-4 h-4 opacity-50" alt="Razorpay" /> Razorpay
                         </p>
                     </div>
                 </main>
@@ -284,28 +293,35 @@ export default function PricingPage() {
     );
 }
 
-function PricingCard({ title, price, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled }: any) {
+function PricingCard({ title, price, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled, desc, delay }: any) {
     return (
-        <div className={`p-8 rounded-3xl border flex flex-col relative transition-all duration-300 ${color} ${disabled ? 'opacity-75' : ''}`}>
+        <div className={`p-8 rounded-3xl border flex flex-col relative transition-all duration-500 animate-fade-in-up ${delay} ${color} ${disabled && !highlight ? 'opacity-80' : ''}`}>
             {highlight && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white font-bold px-4 py-1 rounded-full text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/50">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/30">
                     Most Popular
                 </div>
             )}
-            <h3 className="text-lg font-bold text-slate-300 mb-2">{title}</h3>
-            <div className="text-4xl font-extrabold text-white mb-1">
-                {price}
-                <span className="text-base text-slate-500 font-medium ml-1">{subPrice}</span>
+            <div className="mb-6">
+                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <p className="text-sm text-slate-500 mt-1">{desc}</p>
             </div>
-            <div className="flex items-center gap-2 text-cyan-400 font-bold mb-8 bg-cyan-950/30 w-fit px-3 py-1 rounded-lg border border-cyan-400/20">
-                <Zap className="w-4 h-4" />
-                {tokens.replace('Tokens', 'Gems')}
+
+            <div className="text-4xl font-black text-slate-900 mb-2 tracking-tight">
+                {price}
+                <span className="text-lg text-slate-500 font-medium ml-1">{subPrice}</span>
+            </div>
+
+            <div className="flex items-center gap-2 text-indigo-600 font-bold mb-8 bg-indigo-50 w-fit px-3 py-1.5 rounded-lg border border-indigo-100/50">
+                <Zap className="w-4 h-4 fill-current" />
+                {tokens.replace('Tokens', 'Gems')} Included
             </div>
 
             <ul className="space-y-4 mb-8 flex-1">
                 {features.map((f: string, i: number) => (
-                    <li key={i} className="flex items-start gap-3 text-slate-300 text-sm">
-                        <Check className="w-5 h-5 text-indigo-400 shrink-0" />
+                    <li key={i} className="flex items-start gap-3 text-slate-600 text-sm font-medium">
+                        <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${highlight ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'}`}>
+                            <Check className="w-3 h-3 stroke-[3]" />
+                        </div>
                         {f}
                     </li>
                 ))}
@@ -314,7 +330,7 @@ function PricingCard({ title, price, subPrice, tokens, features, highlight, colo
             <button
                 onClick={onBuy}
                 disabled={disabled}
-                className={`w-full py-3.5 rounded-xl font-bold text-sm shadow-md transition-all ${btnColor} ${disabled ? 'cursor-not-allowed opacity-50' : 'hover:-translate-y-1'}`}
+                className={`w-full py-4 rounded-2xl font-bold text-sm shadow-md transition-all ${btnColor} ${disabled ? 'cursor-not-allowed opacity-70' : 'hover:-translate-y-1 active:scale-95'}`}
             >
                 {btnText}
             </button>
