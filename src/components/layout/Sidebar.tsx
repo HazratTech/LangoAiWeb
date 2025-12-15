@@ -64,20 +64,35 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
 
     return (
         <>
-            <div className="mb-8 flex items-center gap-3 px-2">
-                <div className="relative">
-                    <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
-                        <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
-                    </div>
-                    {isPremium && (
-                        <div className="absolute -top-2 -right-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-sm border border-white">
-                            PRO
+            <div className="mb-8 flex flex-col px-2">
+                <div className="flex items-center gap-3 mb-2">
+                    <div className="relative">
+                        <div className="w-10 h-10 bg-gradient-to-tr from-cyan-400 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden">
+                            <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
                         </div>
-                    )}
+                        {isPremium && (
+                            <div className="absolute -top-2 -right-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-sm border border-white">
+                                PRO
+                            </div>
+                        )}
+                    </div>
+                    <span className="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+                        Langos
+                    </span>
                 </div>
-                <span className="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
-                    Langos
-                </span>
+
+                {/* AI Flex Badge */}
+                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-2 py-1.5 w-full border border-white/5">
+                    <Zap className={`w-3 h-3 ${stats?.tier === 'Tier2' || stats?.tier === 'Tier3' ? 'text-cyan-400' :
+                        stats?.tier === 'Tier1' ? 'text-purple-400' : 'text-gray-400'
+                        }`} />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+                        AI Power: <span className="text-white">
+                            {stats?.tier === 'Tier2' || stats?.tier === 'Tier3' ? 'GPT-4o' :
+                                stats?.tier === 'Tier1' ? 'GPT-4 Turbo' : 'GPT-3.5'}
+                        </span>
+                    </span>
+                </div>
             </div>
 
             <nav className="flex-1 space-y-2 overflow-y-auto min-h-0 py-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent hover:scrollbar-thumb-white/40 pr-2">

@@ -17,14 +17,14 @@ import { LANGUAGES } from '@/constants/languages';
 import { useUserStats } from '@/hooks/useUserStats';
 import LanguageDropdown from '@/components/ui/LanguageDropdown';
 
-import { useRewardedAd } from '@/hooks/useRewardedAd';
+import { useRouter } from 'next/navigation';
+
 
 export default function DashboardPage() {
+    const router = useRouter();
     const { getToken } = useAuth();
     const { user } = useUser();
     const { stats, refetch: refreshStats } = useUserStats();
-
-    const { showAd: handleWatchAd, isAdLoading: isWatchingAd } = useRewardedAd(refreshStats);
 
     // Moved hooks to top level
     const [lessons, setLessons] = useState<any[]>([]);
@@ -218,49 +218,21 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                {/* Ad Card */}
-                {stats?.tier === 'Free' && (
-                    <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full translate-x-10 -translate-y-10 group-hover:scale-110 transition-transform" />
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
-                                    <Video className="w-6 h-6" />
-                                </div>
-                                <h3 className="font-bold text-gray-800 text-lg">Watch & Earn</h3>
-                            </div>
-                            <p className="text-gray-500 text-sm mb-6">Watch a short video to earn <span className="text-indigo-600 font-bold">10 Gems</span> instantly.</p>
-
-                            <div className="flex items-center justify-between bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 mb-6">
-                                <span className="text-sm font-medium text-gray-600">Daily Limit</span>
-                                <div className="flex items-center gap-1 font-bold text-indigo-600">
-                                    <span>{stats?.dailyAdCount || 0}</span>
-                                    <span className="text-gray-400">/</span>
-                                    <span>5</span>
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={handleWatchAd}
-                                disabled={isWatchingAd || (stats?.dailyAdCount || 0) >= 5}
-                                className={`w-full py-3 rounded-xl font-bold text-white shadow-md transition-all flex items-center justify-center gap-2
-                                    ${isWatchingAd ? 'bg-gray-400 cursor-wait' :
-                                        (stats?.dailyAdCount || 0) >= 5 ? 'bg-gray-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 hover:scale-[1.02]'
-                                    }`}
-                            >
-                                {isWatchingAd ? (
-                                    <>
-                                        <span className="animate-spin">⏳</span> Watching...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Video className="w-4 h-4" /> Watch Video
-                                    </>
-                                )}
-                            </button>
-                        </div>
+                {/* Leaderboard Card */}
+                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full translate-x-10 -translate-y-10 group-hover:scale-110 transition-transform" />
+                    <div className="relative z-10 flex flex-col items-center text-center">
+                        <span className="text-4xl mb-4 p-3 bg-indigo-50 rounded-2xl">🏆</span>
+                        <h3 className="font-bold text-gray-800 text-lg">Leaderboard</h3>
+                        <p className="text-gray-500 text-sm mb-6 mt-2">Compete with others and show off your streak!</p>
+                        <button
+                            onClick={() => router.push('/leaderboard')}
+                            className="px-6 py-2 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors w-full shadow-lg shadow-indigo-200"
+                        >
+                            View Ranking
+                        </button>
                     </div>
-                )}
+                </div>
             </div>
         </div>
     );

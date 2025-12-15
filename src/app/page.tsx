@@ -118,10 +118,10 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="mt-16 flex items-center justify-center gap-8 text-gray-400 opacity-60 animate-fade-in-up delay-500 grayscale hover:grayscale-0 transition-all duration-500">
-            <span className="text-xl font-bold flex items-center gap-2"><Globe className="w-5 h-5" /> {LANGUAGES.length}+ Languages</span>
-            <span className="text-xl font-bold flex items-center gap-2"><Brain className="w-5 h-5" /> GPT-4 Intelligence</span>
-            <span className="text-xl font-bold flex items-center gap-2"><Sparkles className="w-5 h-5" /> Instant Feedback</span>
+          <div className="mt-16 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-gray-500 opacity-80 animate-fade-in-up delay-500 transition-all duration-500">
+            <span className="text-lg sm:text-xl font-bold flex items-center gap-2"><Globe className="w-5 h-5 text-indigo-500" /> {LANGUAGES.length}+ Languages</span>
+            <span className="text-lg sm:text-xl font-bold flex items-center gap-2"><Brain className="w-5 h-5 text-purple-500" /> GPT-4 Intelligence</span>
+            <span className="text-lg sm:text-xl font-bold flex items-center gap-2"><Sparkles className="w-5 h-5 text-pink-500" /> Instant Feedback</span>
           </div>
         </div>
       </div>
@@ -172,20 +172,20 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-extrabold text-gray-900 mb-8">How It Works</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-6 bg-white rounded-2xl shadow-sm">
-              <span className="text-4xl font-black text-indigo-100 mb-4 block">1</span>
-              <h3 className="font-bold text-lg mb-2">Pick a Language</h3>
-              <p className="text-gray-500 text-sm">Choose from {LANGUAGES.length}+ supported languages including Native scripts.</p>
+            <div className="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <span className="text-5xl font-black text-indigo-200 mb-4 block">1</span>
+              <h3 className="font-bold text-lg mb-2 text-gray-900">Pick a Language</h3>
+              <p className="text-gray-600 text-sm">Choose from {LANGUAGES.length}+ supported languages including Native scripts.</p>
             </div>
-            <div className="p-6 bg-white rounded-2xl shadow-sm">
-              <span className="text-4xl font-black text-purple-100 mb-4 block">2</span>
-              <h3 className="font-bold text-lg mb-2">Chat & Learn</h3>
-              <p className="text-gray-500 text-sm">Engage in realistic conversations with our AI tutor tailored to your level.</p>
+            <div className="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <span className="text-5xl font-black text-purple-200 mb-4 block">2</span>
+              <h3 className="font-bold text-lg mb-2 text-gray-900">Chat & Learn</h3>
+              <p className="text-gray-600 text-sm">Engage in realistic conversations with our AI tutor tailored to your level.</p>
             </div>
-            <div className="p-6 bg-white rounded-2xl shadow-sm">
-              <span className="text-4xl font-black text-pink-100 mb-4 block">3</span>
-              <h3 className="font-bold text-lg mb-2">Master Fluency</h3>
-              <p className="text-gray-500 text-sm">Track progress, earn gems, and gain confidence in real-world speaking.</p>
+            <div className="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <span className="text-5xl font-black text-pink-200 mb-4 block">3</span>
+              <h3 className="font-bold text-lg mb-2 text-gray-900">Master Fluency</h3>
+              <p className="text-gray-600 text-sm">Track progress, earn gems, and gain confidence in real-world speaking.</p>
             </div>
           </div>
         </div>

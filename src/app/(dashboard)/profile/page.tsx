@@ -28,10 +28,6 @@ export default function ProfilePage() {
     const [message, setMessage] = useState('');
     const [copySuccess, setCopySuccess] = useState('');
 
-    const { showAd: handleWatchAd, isAdLoading: watchingAd } = useRewardedAd(async () => {
-        await refreshStats();
-        fetchStats(); // Update local profile
-    });
 
     useEffect(() => {
         if (user) {
@@ -133,10 +129,9 @@ export default function ProfilePage() {
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                     {/* Settings Column */}
-                    {/* Settings Column */}
-                    <div className="md:col-span-2 space-y-6">
+                    <div className="xl:col-span-2 space-y-6">
                         {/* Personal Details */}
                         <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border border-white/50 shadow-sm relative z-20">
                             <div className="flex items-center gap-3 mb-6">
@@ -275,27 +270,6 @@ export default function ProfilePage() {
 
                     {/* Earn Gems Column */}
                     <div className="space-y-6">
-                        {profile.tier === 'Free' && (
-                            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                                    <Zap className="w-24 h-24" />
-                                </div>
-                                <h3 className="text-lg font-bold mb-1">Need more Gems?</h3>
-                                <p className="text-yellow-100 text-sm mb-4">Watch a short ad to recharge your magic.</p>
-                                <button
-                                    onClick={handleWatchAd}
-                                    disabled={watchingAd}
-                                    className="w-full py-3 bg-white/20 backdrop-blur-md rounded-xl font-bold border border-white/30 hover:bg-white/30 transition-all flex items-center justify-center gap-2"
-                                >
-                                    {watchingAd ? (
-                                        <>⏳ Watching...</>
-                                    ) : (
-                                        <>📺  Watch Ad (+5 💎)</>
-                                    )}
-                                </button>
-                            </div>
-                        )}
-
                         <div className="bg-white rounded-2xl p-6 border border-indigo-100 shadow-sm">
                             <h3 className="text-lg font-bold text-gray-800 mb-2">Invite Friends</h3>
                             <p className="text-gray-500 text-sm mb-4">Earn 50 Gems for every wizard who joins!</p>
