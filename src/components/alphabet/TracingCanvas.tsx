@@ -36,7 +36,7 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
     // We remove the annoying hum entirely.
 
     const particlesRef = useRef<Particle[]>([]);
-    const animationFrameRef = useRef<number>();
+    const animationFrameRef = useRef<number | null>(null);
 
     // Particle Animation Loop
     useEffect(() => {
