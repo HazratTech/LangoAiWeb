@@ -72,7 +72,7 @@ export default function ChatLayout({
                             <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
                         </div>
                         <div>
-                            <h1 className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">WiseOwl Tutor</h1>
+                            <h1 className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Langos Tutor</h1>
                             <p className="text-xs text-gray-500 font-medium">Always here to help!</p>
                         </div>
                     </div>

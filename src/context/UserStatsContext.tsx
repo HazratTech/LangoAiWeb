@@ -33,8 +33,18 @@ const UserStatsContext = createContext<UserStatsContextType | undefined>(undefin
 
 export function UserStatsProvider({ children }: { children: React.ReactNode }) {
     const { isLoaded, userId, getToken } = useAuth();
-    const [stats, setStats] = useState<UserStats | null>(null);
-    const [loading, setLoading] = useState(true);
+
+    // Initialize from localStorage if available to prevent flicker
+    const [stats, setStats] = useState<UserStats | null>(() => {
+        if (typeof window !== 'undefined') {
+            const cached = localStorage.getItem('user_stats_cache');
+            return cached ? JSON.parse(cached) : null;
+        }
+        return null;
+    });
+
+    // Loading is only true if we have NO data at all
+    const [loading, setLoading] = useState(!stats);
 
     const refreshStats = useCallback(async () => {
         if (!userId) return;
@@ -46,6 +56,7 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
             if (res.ok) {
                 const data = await res.json();
                 setStats(data);
+                localStorage.setItem('user_stats_cache', JSON.stringify(data));
             }
         } catch (error) {
             console.error('Failed to fetch stats:', error);

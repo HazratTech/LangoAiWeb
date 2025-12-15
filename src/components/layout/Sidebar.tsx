@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignOutButton, UserButton } from '@clerk/nextjs';
-import { LogOut, Home, MessageCircle, Book, Trophy, User, X } from 'lucide-react';
+import { Home, BookOpen, User, Settings, LogOut, Crown, Zap, MessageSquare, Menu, X, Globe, Trophy, Info, Type } from 'lucide-react';
 import { useUserStats } from '@/hooks/useUserStats';
 
 interface SidebarProps {
@@ -12,9 +12,10 @@ interface SidebarProps {
 }
 
 const navItems = [
-    { name: 'Hub', href: '/dashboard', icon: Home },
-    { name: 'AI Tutor', href: '/chat', icon: MessageCircle },
-    { name: 'Lessons', href: '/lessons', icon: Book },
+    { name: 'Dashboard', href: '/dashboard', icon: Home },
+    { name: 'Practice', href: '/chat', icon: MessageSquare }, // Chat is basically practice
+    { name: 'Alphabet', href: '/alphabet', icon: Type },
+    { name: 'Lessons', href: '/lessons', icon: BookOpen },
     { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
     { name: 'Profile', href: '/profile', icon: User },
 ];
