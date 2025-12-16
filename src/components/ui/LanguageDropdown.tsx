@@ -37,13 +37,13 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
     ).sort((a, b) => a.label.localeCompare(b.label));
 
     return (
-        <div className="relative w-full md:w-64" ref={containerRef}>
+        <div className="relative w-full" ref={containerRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`
                     w-full flex items-center justify-between px-4 py-3 rounded-2xl border-2 transition-all
-                    ${isOpen ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-gray-200 hover:border-indigo-200'}
-                    bg-white text-gray-800
+                    ${isOpen ? 'border-indigo-500 ring-2 ring-indigo-100 dark:ring-indigo-500/20' : 'border-gray-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500/50'}
+                    bg-white dark:bg-slate-800 text-gray-800 dark:text-gray-100
                 `}
             >
                 <div className="flex items-center gap-3">
@@ -67,10 +67,10 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-gray-100 shadow-xl z-50 max-h-80 flex flex-col overflow-hidden"
+                        className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-xl z-50 max-h-80 flex flex-col overflow-hidden"
                     >
                         {/* Search Input */}
-                        <div className="p-3 bg-white border-b border-gray-100 sticky top-0 z-10">
+                        <div className="p-3 bg-white dark:bg-slate-800 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-10">
                             <div className="relative">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                 <input
@@ -80,7 +80,7 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                                     onChange={(e) => setSearch(e.target.value)}
                                     // eslint-disable-next-line jsx-a11y/no-autofocus
                                     autoFocus
-                                    className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 outline-none focus:border-indigo-500 focus:bg-white transition-all placeholder:text-gray-400"
+                                    className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition-all placeholder:text-gray-400 dark:placeholder:text-slate-500"
                                     onClick={(e) => e.stopPropagation()}
                                 />
                             </div>
@@ -97,7 +97,7 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                                         }}
                                         className={`
                                         w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors
-                                        ${selectedCode === lang.code ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-gray-50 text-gray-700'}
+                                        ${selectedCode === lang.code ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-300' : 'hover:bg-gray-50 dark:hover:bg-slate-700/50 text-gray-700 dark:text-gray-200'}
                                     `}
                                     >
                                         <div className="flex items-center gap-3">

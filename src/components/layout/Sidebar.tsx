@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignOutButton, UserButton } from '@clerk/nextjs';
-import { Home, BookOpen, User, Settings, LogOut, Crown, Zap, MessageSquare, Menu, X, Globe, Trophy, Info, Type, Sparkles, Flame } from 'lucide-react';
+import { Home, BookOpen, User, Settings, LogOut, Crown, Zap, MessageSquare, Menu, X, Globe, Trophy, Info, Type, Sparkles, Flame, Sun, Moon } from 'lucide-react';
 import { useUserStats } from '@/hooks/useUserStats';
+import { useTheme } from '@/context/ThemeContext';
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -13,8 +14,8 @@ interface SidebarProps {
 
 const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: Home },
-    { name: 'AI Tutor', href: '/chat', icon: MessageSquare }, // Chat is basically practice
     { name: 'Alphabet', href: '/alphabet', icon: Type },
+    { name: 'AI Tutor', href: '/chat', icon: MessageSquare }, // Chat is basically practice
     { name: 'Lessons', href: '/lessons', icon: BookOpen },
     { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
     { name: 'Profile', href: '/profile', icon: User },
@@ -26,7 +27,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     return (
         <>
             {/* Desktop Sidebar - hidden on mobile, fixed on desktop */}
-            <div className="hidden md:flex w-72 h-screen bg-slate-950 text-white flex-col fixed left-0 top-0 z-50 border-r border-slate-800/60 shadow-2xl">
+            {/* Desktop Sidebar - hidden on mobile, fixed on desktop */}
+            {/* Desktop Sidebar - hidden on mobile, fixed on desktop */}
+            <div className="hidden md:flex w-72 h-screen bg-slate-950 text-white flex-col fixed left-0 top-0 z-50 border-r border-slate-800/60 shadow-2xl transition-colors duration-300">
                 <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
                 <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none" />
                 <SidebarContent pathname={pathname} />
@@ -60,6 +63,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
 function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick?: () => void }) {
     const { stats } = useUserStats();
+    const { theme, toggleTheme } = useTheme();
 
     // Check if user is premium (Tier1, Tier2, Tier3, etc.)
     const isPremium = stats?.tier && stats.tier !== 'Free';
@@ -70,20 +74,23 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                 <div className="flex items-center gap-3 mb-4">
                     <div className="relative group cursor-pointer">
                         <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-200" />
-                        <div className="relative w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden">
+                        <div className="relative w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden shadow-sm">
                             <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
                         </div>
                     </div>
                     <div>
-                        <span className="text-xl font-bold text-white tracking-tight block leading-none">
-                            Langos
-                        </span>
-                        <span className="text-[10px] font-medium text-indigo-300 uppercase tracking-widest">
-                            AI Learning Hub
-                        </span>
+                        <div>
+                            <span className="text-xl font-bold text-white tracking-tight block leading-none">
+                                Langos
+                            </span>
+                            <span className="text-[10px] font-medium text-indigo-300 uppercase tracking-widest">
+                                AI Learning Hub
+                            </span>
+                        </div>
                     </div>
                 </div>
 
+                {/* AI Status Badge */}
                 {/* AI Status Badge */}
                 <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2 w-full border border-white/5 backdrop-blur-sm">
                     <div className={`w-2 h-2 rounded-full ${stats?.tier === 'Tier2' || stats?.tier === 'Tier3' ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.5)]'} animate-pulse`} />
@@ -123,7 +130,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
 
             <div className="mt-auto pt-6 flex-shrink-0 space-y-4 px-2 pb-6">
                 {/* Streak Card */}
-                <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-0.5 border border-slate-700/50">
+                <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-0.5 border border-slate-700/50 shadow-none">
                     <div className="bg-slate-950/50 rounded-[10px] p-3 backdrop-blur-sm">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Streak Status</span>
@@ -143,7 +150,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                 {/* Gems Card */}
                 <Link href="/pricing" className="block group">
                     <div className={`
-                        rounded-xl p-0.5 border cursor-pointer transition-all duration-300
+                        rounded-xl p-0.5 border cursor-pointer transition-all duration-300 shadow-sm dark:shadow-none
                         ${(stats?.tokens || 0) < 50
                             ? 'bg-gradient-to-br from-red-900/50 to-red-800/20 border-red-500/30 hover:border-red-400/50'
                             : 'bg-gradient-to-br from-indigo-600 to-purple-600 border-indigo-400/30 hover:shadow-lg hover:shadow-indigo-500/20'}
@@ -161,7 +168,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className={`w-4 h-4 ${(stats?.tokens || 0) < 50 ? 'text-red-400' : 'text-white'}`} />
-                                    <span className="text-white font-bold text-lg">{stats ? stats.tokens : '...'}</span>
+                                    <span className={`font-bold text-lg text-white`}>{stats ? stats.tokens : '...'}</span>
                                 </div>
                                 <div className={`px-2 py-1 rounded text-[10px] font-bold transition-colors ${(stats?.tokens || 0) < 50 ? 'bg-red-500/20 text-red-200' : 'bg-white/20 text-white'}`}>
                                     + ADD
@@ -171,16 +178,31 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                     </div>
                 </Link>
 
-                <div className="border-t border-white/5 pt-4">
+                <div className="border-t border-white/5 pt-4 space-y-2">
+                    {/* Theme Toggle */}
+                    <button
+                        onClick={toggleTheme}
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    >
+                        <div className="p-1.5 rounded-md bg-slate-800 text-indigo-400 group-hover:scale-110 transition-transform">
+                            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                        </div>
+                        <span className="text-sm font-bold group-hover:text-white transition-colors">
+                            {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+                        </span>
+                    </button>
+
                     <div className="flex items-center justify-between gap-2 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer group">
-                        <UserButton afterSignOutUrl="/" appearance={{
-                            elements: {
-                                userButtonBox: "flex flex-row-reverse w-full justify-between gap-3",
-                                userButtonOuterIdentifier: "text-sm font-bold !text-white group-hover:!text-indigo-200 transition-colors",
-                                userButtonTrigger: "w-full focus:shadow-none flex items-center justify-between p-1",
-                                avatarBox: "w-8 h-8 rounded-lg ring-2 ring-indigo-500/20 group-hover:ring-indigo-500/50 transition-all ml-0"
-                            }
-                        }} showName />
+                        <span className="[&_*]:!text-white w-full">
+                            <UserButton afterSignOutUrl="/" appearance={{
+                                elements: {
+                                    userButtonBox: "flex flex-row-reverse w-full justify-between gap-3",
+                                    userButtonOuterIdentifier: "text-sm font-bold !text-white group-hover:text-indigo-200 transition-colors",
+                                    userButtonTrigger: "w-full focus:shadow-none flex items-center justify-between p-1",
+                                    avatarBox: "w-8 h-8 rounded-lg ring-2 ring-indigo-500/20 group-hover:ring-indigo-500/50 transition-all ml-0"
+                                }
+                            }} showName />
+                        </span>
                     </div>
                 </div>
             </div>

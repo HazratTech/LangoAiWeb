@@ -49,31 +49,34 @@ export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="p-4 bg-white/50 border-t border-indigo-50">
-            <div className="relative flex items-end gap-2">
+        <form onSubmit={handleSubmit} className="p-0"> {/* Padding managed by footer container */}
+            <div className="relative flex items-end gap-3 max-w-4xl mx-auto">
                 <textarea
                     ref={textareaRef}
                     value={input}
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
-                    placeholder="Type your message here... (Shift+Enter for new line)"
+                    placeholder="Message AI Tutor..."
                     disabled={isLoading}
                     rows={1}
-                    className="w-full p-4 pl-6 pr-14 rounded-3xl border-2 border-indigo-100 bg-white focus:outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100 transition-all text-gray-700 placeholder-gray-400 text-lg shadow-inner resize-none min-h-[60px] max-h-[200px]"
+                    className="w-full py-4 pl-6 pr-16 rounded-[2rem] border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-lg shadow-xl shadow-slate-200/50 dark:shadow-none resize-none min-h-[64px] max-h-[200px] backdrop-blur-md leading-relaxed"
                 />
                 <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     type="submit"
                     disabled={isLoading || !input.trim()}
-                    className="absolute right-2 bottom-2 p-3 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full text-white shadow-lg disabled:opacity-50 disabled:shadow-none hover:shadow-blue-300/50 transition-all mb-1"
+                    className="absolute right-2 bottom-2 p-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full text-white shadow-lg shadow-indigo-600/20 disabled:opacity-50 disabled:shadow-none hover:shadow-indigo-500/40 transition-all mb-1"
                 >
                     {isLoading ? (
-                        <Sparkles className="w-6 h-6 animate-spin" />
+                        <Sparkles className="w-5 h-5 animate-spin" />
                     ) : (
-                        <Send className="w-6 h-6" />
+                        <Send className="w-5 h-5" />
                     )}
                 </motion.button>
+            </div>
+            <div className="text-center mt-2">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">AI may produce inaccurate information about people, places, or facts.</span>
             </div>
         </form>
     );

@@ -1,7 +1,7 @@
 'use client';
 
 import { UserButton } from '@clerk/nextjs';
-import { Menu } from 'lucide-react';
+import { Menu, Zap } from 'lucide-react';
 import { useState } from 'react';
 
 export default function ChatLayout({
@@ -27,21 +27,22 @@ export default function ChatLayout({
     };
 
     return (
-        <div className="flex h-screen bg-gray-50 overflow-hidden relative">
+        <div className="flex h-screen bg-slate-50 dark:bg-slate-950 overflow-hidden relative font-sans text-slate-800 dark:text-slate-200 transition-colors duration-300">
             {/* Sidebar (Desktop: Static, Mobile: Absolute/Drawer) */}
             {sidebar && (
                 <>
                     {/* Mobile Backdrop */}
                     {showSidebar && (
                         <div
-                            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+                            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 md:hidden"
                             onClick={() => setShowSidebar(false)}
                         />
                     )}
                     <aside className={`
-                        w-64 bg-white border-r border-gray-200 flex flex-col z-50
+                        w-72 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-r border-slate-200 dark:border-slate-800 flex flex-col z-50
                         fixed inset-y-0 left-0 transform transition-transform duration-300 md:relative md:translate-x-0
                         ${showSidebar ? 'translate-x-0' : '-translate-x-full'}
+                        shadow-2xl shadow-indigo-900/5 dark:shadow-indigo-900/20
                     `}>
                         {sidebar}
                     </aside>
@@ -51,40 +52,51 @@ export default function ChatLayout({
             {/* Main Content */}
             <div className="flex-1 flex flex-col min-w-0 relative">
                 {/* Modern AI Vibe Background */}
-                <div className="absolute inset-0 z-0 pointer-events-none">
-                    <div className="absolute -top-20 -left-20 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-                    <div className="absolute top-20 right-20 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+                <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                    <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.03]"></div>
+                    <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-indigo-500/10 rounded-full blur-[120px] animate-pulse-slow"></div>
+                    <div className="absolute top-[20%] right-[10%] w-[40%] h-[40%] bg-cyan-500/10 rounded-full blur-[100px] animate-pulse-slow delay-1000"></div>
                 </div>
 
-                <header className="bg-white/70 backdrop-blur-lg border-b border-white/50 p-4 flex items-center justify-between relative z-10 shadow-sm shrink-0">
-                    <div className="flex items-center gap-3">
+                <header className="bg-white/80 dark:bg-slate-900/50 backdrop-blur-xl border-b border-slate-200 dark:border-white/5 p-4 flex items-center justify-between relative z-10 shadow-sm shrink-0 transition-colors duration-300">
+                    <div className="flex items-center gap-4">
                         {/* Mobile Toggle */}
                         {sidebar && (
-                            <button onClick={() => setShowSidebar(!showSidebar)} className="md:hidden p-2 -ml-2 text-gray-600">
+                            <button onClick={() => setShowSidebar(!showSidebar)} className="md:hidden p-2 -ml-2 text-slate-400 hover:text-white transition-colors">
                                 <Menu className="w-6 h-6" />
                             </button>
                         )}
 
-                        <div className="relative">
-                            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold shadow-lg animate-pulse-slow">
-                                AI
+                        <div className="relative group">
+                            {/* Avatar Container */}
+                            <div className="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center relative overflow-hidden ring-2 ring-indigo-500/10 dark:ring-indigo-500/30 group-hover:ring-indigo-400 transition-all shadow-lg shadow-indigo-500/10 dark:shadow-indigo-500/20">
+                                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-cyan-500 opacity-10 dark:opacity-20 group-hover:opacity-20 dark:group-hover:opacity-30 transition-opacity"></div>
+                                <Zap className="w-5 h-5 text-indigo-500 dark:text-indigo-400 fill-indigo-400/20 animate-pulse" />
                             </div>
-                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+                            {/* Status Dot */}
+                            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center">
+                                <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse"></span>
+                            </div>
                         </div>
+
                         <div>
-                            <h1 className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Langos Tutor</h1>
-                            <p className="text-xs text-gray-500 font-medium">Always here to help!</p>
+                            <h1 className="font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                                AI Tutor <span className="text-[10px] font-mono py-0.5 px-1.5 rounded bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 dark:border-indigo-500/30">ONLINE</span>
+                            </h1>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide">
+                                Neural Link Active • <span className="text-emerald-500 dark:text-emerald-400">Ready</span>
+                            </p>
                         </div>
                     </div>
 
                 </header>
 
-                <main className="flex-1 overflow-y-auto p-4 md:p-6 relative z-10 scroll-smooth">
+                <main className="flex-1 overflow-y-auto p-4 md:p-6 relative z-10 scroll-smooth custom-scrollbar">
                     {children}
                 </main>
 
                 {footer && (
-                    <div className="p-4 bg-white/50 backdrop-blur-md border-t border-white/50 relative z-20 shrink-0">
+                    <div className="p-4 bg-white/80 dark:bg-slate-900/50 backdrop-blur-xl border-t border-slate-200 dark:border-white/5 relative z-20 shrink-0 transition-colors duration-300">
                         {footer}
                     </div>
                 )}

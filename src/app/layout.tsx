@@ -7,6 +7,7 @@ import Script from "next/script";
 import script from "next/script";
 import { UserStatsProvider } from "@/context/UserStatsContext";
 import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { Toaster } from "sonner";
 
 const geistSans = Geist({
@@ -132,9 +133,11 @@ export default function RootLayout({
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
           <UserStatsProvider>
-            <UpgradeModalProvider>
-              {children}
-            </UpgradeModalProvider>
+            <ThemeProvider>
+              <UpgradeModalProvider>
+                {children}
+              </UpgradeModalProvider>
+            </ThemeProvider>
             <CookieBanner />
             <Toaster position="top-center" richColors />
           </UserStatsProvider>
