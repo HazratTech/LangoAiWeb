@@ -7,10 +7,10 @@ export default function DashboardLayoutGroup({ children }: { children: React.Rea
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     return (
-        <div className="flex min-h-screen bg-indigo-50 font-sans">
+        <div className="flex min-h-screen bg-slate-50 font-sans selection:bg-indigo-500 selection:text-white">
             <Sidebar isOpen={isMobileOpen} onClose={() => setIsMobileOpen(false)} />
 
-            <main className="flex-1 md:ml-80 flex flex-col h-screen overflow-hidden">
+            <main className="flex-1 md:ml-72 flex flex-col h-screen overflow-hidden">
                 <div className="md:hidden">
                     <MobileHeader onOpen={() => setIsMobileOpen(true)} />
                 </div>

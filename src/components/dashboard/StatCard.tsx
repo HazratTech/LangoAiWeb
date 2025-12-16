@@ -12,13 +12,26 @@ interface StatCardProps {
 
 export default function StatCard({ label, value, subValue, icon, color }: StatCardProps) {
     return (
-        <div className={`p-4 rounded-2xl border ${color} bg-white transition-transform hover:scale-105`}>
-            <div className="flex items-center gap-3 mb-2">
-                {icon}
-                <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">{label}</span>
+        <div className="group relative p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+            <div className={`absolute top-0 right-0 w-24 h-24 ${color} opacity-10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110`} />
+
+            <div className="relative z-10">
+                <div className="flex items-center gap-3 mb-3">
+                    <div className={`p-2 rounded-lg ${color} text-white shadow-sm`}>
+                        {icon}
+                    </div>
+                    <span className="text-slate-500 font-bold text-xs uppercase tracking-wider">{label}</span>
+                </div>
+                <div className="flex items-baseline gap-1">
+                    <div className="text-3xl font-black text-slate-800 tracking-tight">{value}</div>
+                </div>
+                {subValue && (
+                    <div className="text-xs text-slate-400 font-medium mt-1 flex items-center gap-1">
+                        <div className="w-1 h-1 rounded-full bg-slate-300" />
+                        {subValue}
+                    </div>
+                )}
             </div>
-            <div className="text-2xl font-black text-gray-800">{value}</div>
-            {subValue && <div className="text-xs text-gray-400 font-medium mt-1">{subValue}</div>}
         </div>
     );
 }

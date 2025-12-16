@@ -133,15 +133,13 @@ export default function Home() {
                     <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i * 123}`} alt="User" />
                   </div>
                 ))}
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600">
-                  +10k
-                </div>
+
               </div>
               <div className="flex flex-col items-center md:items-start">
                 <div className="flex text-yellow-500 mb-1">
                   {[1, 2, 3, 4, 5].map((i) => <Star key={i} className="w-4 h-4 fill-current" />)}
                 </div>
-                <p className="text-sm font-semibold text-slate-600">Loved by 10,000+ language learners</p>
+                <span className="text-slate-600 font-medium">Loved by <span className="text-slate-900 font-bold">Learners</span></span>
               </div>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 import { API_URL, API_KEY } from '@/lib/config';
 import { useRouter } from 'next/navigation';
-import { Check, Zap, Loader2, Star, Shield, HelpCircle } from 'lucide-react';
+import { Check, Zap, Loader2, Star, Shield, HelpCircle, Timer, Flame, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import Script from 'next/script';
@@ -24,11 +24,29 @@ export default function PricingPage() {
     const [pricing, setPricing] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
+    const [timeLeft, setTimeLeft] = useState({ hours: 11, minutes: 59, seconds: 59 });
 
     const router = useRouter();
 
     useEffect(() => {
         fetchPricing();
+
+        // Fake Countdown Timer logic (resets every 12 hours)
+        const timer = setInterval(() => {
+            const now = new Date();
+            const end = new Date();
+            end.setHours(23, 59, 59, 999); // End of day
+
+            // Or just a simple countdown for demo effect
+            setTimeLeft(prev => {
+                if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
+                if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
+                if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
+                return { hours: 12, minutes: 0, seconds: 0 }; // Reset
+            });
+        }, 1000);
+
+        return () => clearInterval(timer);
     }, []);
 
     const fetchPricing = async () => {
@@ -190,15 +208,32 @@ export default function PricingPage() {
                 </div>
             ) : (
                 <main className="max-w-7xl mx-auto px-6 pt-32 pb-16">
-                    <div className="text-center space-y-6 mb-20">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 border border-indigo-100 rounded-full mb-4 animate-fade-in-up">
-                            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wide">Simple, Transparent Pricing</span>
+                    {/* Urgency Banner */}
+                    <div className="max-w-lg mx-auto mb-12 animate-fade-in-up">
+                        <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-2xl p-1 shadow-lg shadow-red-500/30">
+                            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Timer className="w-5 h-5 animate-pulse" />
+                                    <span className="font-bold text-sm uppercase tracking-wide">Sale Ends Soon</span>
+                                </div>
+                                <div className="font-mono font-black text-xl tracking-widest">
+                                    {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:{String(timeLeft.seconds).padStart(2, '0')}
+                                </div>
+                            </div>
                         </div>
-                        <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight animate-fade-in-up delay-100">
-                            Invest in your <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500">fluency.</span>
+                    </div>
+
+                    <div className="text-center space-y-6 mb-16">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-50 border border-red-100 text-red-600 rounded-full mb-4 animate-fade-in-up">
+                            <Flame className="w-4 h-4 fill-current animate-bounce" />
+                            <span className="text-xs font-bold uppercase tracking-wide">Winter Flash Sale • Extended</span>
+                        </div>
+
+                        <h1 className="text-4xl md:text-7xl font-extrabold text-slate-900 tracking-tight animate-fade-in-up delay-100">
+                            Lock in your <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-orange-600 to-amber-500">Language Fluency.</span>
                         </h1>
                         <p className="text-xl text-slate-500 max-w-2xl mx-auto animate-fade-in-up delay-200">
-                            Choose the plan that fits your goals. Upgrade anytime as you master new languages.
+                            Prices are going up soon. Grab the limited-time <strong>60% discount</strong> while it lasts.
                             <br />
                             <span className="text-sm mt-4 block text-slate-400 font-medium">
                                 Pricing for <span className="text-slate-700 font-bold">{pricing?.region || 'Global'}</span>
@@ -236,11 +271,19 @@ export default function PricingPage() {
 
                             const isPro = plan.id === 'pro';
 
+                            // Fake Urgency Math
+                            const realPrice = plan.amount / 100;
+                            const fakeMultiplier = 2.5; // 2.5x markup
+                            const fakeOriginal = (realPrice * fakeMultiplier).toFixed(2);
+                            const discountPercent = Math.round((1 - (1 / fakeMultiplier)) * 100);
+
                             return (
                                 <PricingCard
                                     key={plan.id}
                                     title={plan.name}
-                                    price={`${pricing.symbol}${(plan.amount / 100).toFixed(2)}`}
+                                    price={`${pricing.symbol}${realPrice.toFixed(2)}`}
+                                    originalPrice={`${pricing.symbol}${fakeOriginal}`}
+                                    discount={`${discountPercent}% OFF`}
                                     subPrice={pricing.currency === 'INR' ? '/mo' : ''}
                                     tokens={`${plan.tokens} Gems`}
                                     desc={isPro ? "For serious learners." : "Everything in Free, plus:"}
@@ -257,12 +300,12 @@ export default function PricingPage() {
                                     ]}
                                     highlight={isPro}
                                     color={isPro
-                                        ? "bg-white border-indigo-100 shadow-2xl shadow-indigo-500/10 scale-105 md:-translate-y-4 z-10 ring-1 ring-indigo-50"
+                                        ? "bg-white border-red-100 shadow-2xl shadow-red-500/10 scale-105 md:-translate-y-4 z-10 ring-1 ring-red-100"
                                         : "bg-white border-slate-200 hover:border-indigo-100"}
                                     btnColor={isCurrentPlan
                                         ? "bg-green-100 text-green-700 border border-green-200 cursor-default"
                                         : (isPro
-                                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 hover:shadow-lg hover:shadow-indigo-500/30 text-white"
+                                            ? "bg-gradient-to-r from-red-600 to-orange-600 hover:shadow-lg hover:shadow-red-500/30 text-white"
                                             : "bg-slate-900 hover:bg-slate-800 text-white")}
                                     btnText={
                                         processing ? "Processing..." :
@@ -293,22 +336,37 @@ export default function PricingPage() {
     );
 }
 
-function PricingCard({ title, price, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled, desc, delay }: any) {
+function PricingCard({ title, price, originalPrice, discount, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled, desc, delay }: any) {
     return (
         <div className={`p-8 rounded-3xl border flex flex-col relative transition-all duration-500 animate-fade-in-up ${delay} ${color} ${disabled && !highlight ? 'opacity-80' : ''}`}>
             {highlight && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/30">
-                    Most Popular
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-widest shadow-lg shadow-red-500/30 flex items-center gap-1">
+                    <Flame className="w-3 h-3 fill-white animate-pulse" /> Most Popular
                 </div>
             )}
+            {discount && (
+                <div className="absolute top-4 right-4 bg-red-100 text-red-600 font-black text-xs px-2 py-1 rounded-md transform rotate-3">
+                    {discount}
+                </div>
+            )}
+
             <div className="mb-6">
                 <h3 className="text-lg font-bold text-slate-900">{title}</h3>
                 <p className="text-sm text-slate-500 mt-1">{desc}</p>
             </div>
 
-            <div className="text-4xl font-black text-slate-900 mb-2 tracking-tight">
-                {price}
-                <span className="text-lg text-slate-500 font-medium ml-1">{subPrice}</span>
+            <div className="mb-2">
+                {originalPrice && (
+                    <div className="text-slate-400 text-sm font-bold line-through ml-1 mb-1">
+                        {originalPrice}
+                    </div>
+                )}
+                <div className="flex items-baseline">
+                    <div className="text-4xl font-black text-slate-900 tracking-tight">
+                        {price}
+                    </div>
+                    <span className="text-lg text-slate-500 font-medium ml-1">{subPrice}</span>
+                </div>
             </div>
 
             <div className="flex items-center gap-2 text-indigo-600 font-bold mb-8 bg-indigo-50 w-fit px-3 py-1.5 rounded-lg border border-indigo-100/50">
@@ -334,6 +392,8 @@ function PricingCard({ title, price, subPrice, tokens, features, highlight, colo
             >
                 {btnText}
             </button>
+
+
         </div>
     );
 }
