@@ -68,30 +68,50 @@ export default function VocabularyPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {filteredVocab.map((vocab) => (
-                            <div key={vocab._id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
-                                <div className="flex justify-between items-start">
-                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">{vocab.word}</h3>
-                                    <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${vocab.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
-                                        {vocab.difficulty}
-                                    </span>
-                                </div>
-                                <p className="text-slate-500 dark:text-slate-400 font-medium">{vocab.translation}</p>
+                        {filteredVocab.map((vocab) => {
+                            // Extract main word and pronunciation (if any)
+                            const mainWord = vocab.word.replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
+                            const pronunciationMatch = vocab.word.match(/[\(\[](.*?)[\)\]]/);
+                            const pronunciation = pronunciationMatch ? pronunciationMatch[1] : '';
 
-                                <div className="mt-4 flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <TTSButton text={vocab.word} language={language} />
-                                        <span className="text-xs font-bold text-indigo-500 uppercase tracking-wider">Listen</span>
-                                    </div>
-
-                                    {vocab.exampleSentence && (
-                                        <div className="text-xs text-slate-400 italic max-w-[150px] truncate" title={vocab.exampleSentence}>
-                                            "{vocab.exampleSentence}"
+                            return (
+                                <div key={vocab._id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{mainWord}</h3>
+                                            {pronunciation && (
+                                                <span className="text-xs font-mono text-slate-400 block">{pronunciation}</span>
+                                            )}
                                         </div>
-                                    )}
+                                        <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${vocab.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                                            {vocab.difficulty}
+                                        </span>
+                                    </div>
+                                    <p className="text-slate-500 dark:text-slate-400 font-medium">{vocab.translation}</p>
+
+                                    <div className="mt-4 flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            {/* Pass original vocab.word to TTS so it can strip/handle as needed (AudioCache uses full string if not sanitized? No we verified audioController sanitizes) */}
+                                            {/* Actually, if we pass sanitized word, we might miss cache hit if cache stored full string? */}
+                                            {/* Verification showed AudioCache uses sanitized text? No wait. */}
+                                            {/* Re-reading audioController.ts Step 8524: */}
+                                            {/* const originalText = text; text = sanitizeForTTS(text, language); ... AudioCache.findOne({ text ... }) */}
+                                            {/* So AudioCache stores the CLEAN text. */}
+                                            {/* So whether we pass "Salam (S)" or "Salam", audioController sanitizes it to "Salam". */}
+                                            {/* Ideally pass "mainWord" to save server CPU? But let's pass mainWord to be safe. */}
+                                            <TTSButton text={mainWord} language={language} />
+                                            <span className="text-xs font-bold text-indigo-500 uppercase tracking-wider">Listen</span>
+                                        </div>
+
+                                        {vocab.exampleSentence && (
+                                            <div className="text-xs text-slate-400 italic max-w-[150px] truncate" title={vocab.exampleSentence}>
+                                                "{vocab.exampleSentence}"
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>
