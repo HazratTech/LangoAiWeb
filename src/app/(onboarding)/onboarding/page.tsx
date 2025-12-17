@@ -7,9 +7,10 @@ import { useAuth, useUser } from '@clerk/nextjs';
 import { ArrowRight, Check, Sparkles, Globe, User } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
-import Image from 'next/image';
-import LanguageDropdown from '@/components/ui/LanguageDropdown';
+import { useUserStatsContext } from '@/context/UserStatsContext';
 import { API_URL, API_KEY } from '@/lib/config';
+import LanguageDropdown from '@/components/ui/LanguageDropdown';
+import Image from 'next/image';
 
 // Steps: 0=Welcome, 1=Name, 2=NativeLang, 3=TargetLang, 4=Motivation
 const TOTAL_STEPS = 5;
@@ -18,6 +19,7 @@ export default function OnboardingPage() {
     const router = useRouter();
     const { getToken } = useAuth();
     const { user } = useUser();
+    const { refreshStats } = useUserStatsContext();
     const [step, setStep] = useState(0);
     const [loading, setLoading] = useState(false);
 
@@ -39,6 +41,7 @@ export default function OnboardingPage() {
                 },
                 body: JSON.stringify({ onboardingCompleted: true })
             });
+            await refreshStats(); // Determine new state before redirect
             router.push('/dashboard');
         } catch (e) {
             console.error(e);
@@ -84,6 +87,7 @@ export default function OnboardingPage() {
                 // Trigger global confetti manually or via library if available globally
                 // For now just redirect
                 toast.success("Welcome aboard! 🚀");
+                await refreshStats(); // VITAL: Update context so Dashboard doesn't redirect back
                 router.push('/dashboard');
             } else {
                 toast.error("Something went wrong.");
@@ -100,9 +104,14 @@ export default function OnboardingPage() {
     const [hasInitializedName, setHasInitializedName] = useState(false);
 
     useEffect(() => {
-        if (user?.firstName && !hasInitializedName) {
-            setDisplayName(user.firstName);
-            setHasInitializedName(true);
+        if (user && !hasInitializedName) {
+            const nameToUse = user.firstName || user.fullName || '';
+            console.log("Onboarding: Found user data", { firstName: user.firstName, fullName: user.fullName });
+
+            if (nameToUse) {
+                setDisplayName(nameToUse);
+                setHasInitializedName(true);
+            }
         }
     }, [user, hasInitializedName]);
 

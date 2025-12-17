@@ -29,7 +29,7 @@ export default function MobileHeader({ onOpen }: { onOpen: () => void }) {
                 <Link href="/pricing">
                     <div className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/10 rounded-full border border-indigo-500/20 active:scale-95 transition-transform">
                         <span className="text-xs">💎</span>
-                        <span className="font-bold text-xs tracking-wide text-indigo-200">{stats?.tokens || 0}</span>
+                        <span className="font-bold text-xs tracking-wide text-indigo-200">{Number(stats?.tokens || 0).toFixed(2)}</span>
                     </div>
                 </Link>
                 <button

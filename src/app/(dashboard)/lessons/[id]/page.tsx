@@ -3,12 +3,13 @@
 import { API_URL, API_KEY } from '@/lib/config';
 
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 
 import ReactMarkdown from 'react-markdown';
 import Flashcard from '@/components/lessons/Flashcard';
 import QuizComponent from '@/components/lessons/QuizComponent';
+import TTSButton from '@/components/common/TTSButton';
 import { Book, LayoutGrid, ChevronLeft, ChevronRight, GraduationCap, Play, CheckCircle2, Award, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
@@ -47,9 +48,10 @@ export default function LessonDetailPage() {
     const router = useRouter();
     const { id } = useParams();
     const { getToken } = useAuth();
-    const { refetch: refreshStats } = useUserStats();
+    const { stats, refetch: refreshStats } = useUserStats();
     const { openUpgradeModal } = useUpgradeModal();
     const [lesson, setLesson] = useState<LessonDetail | null>(null);
+    const audioCache = useRef<Map<string, string>>(new Map()); // Cache for TTS Blobs
     const [allLessons, setAllLessons] = useState<LessonDetail[]>([]);
     const [activeTab, setActiveTab] = useState<'content' | 'vocab'>('content');
     const [isGenerating, setIsGenerating] = useState(false);
@@ -255,10 +257,31 @@ export default function LessonDetailPage() {
                                             <ReactMarkdown
                                                 components={{
                                                     h1: ({ node, ...props }) => <h1 className="text-3xl font-black tracking-tight mb-6 text-slate-900 dark:text-white" {...props} />,
-                                                    h2: ({ node, ...props }) => <h2 className="text-2xl font-bold tracking-tight mt-8 mb-4 text-slate-800 dark:text-slate-100" {...props} />,
-                                                    p: ({ node, ...props }) => <p className="mb-4 text-slate-600 dark:text-slate-300 leading-7" {...props} />,
-                                                    li: ({ node, ...props }) => <li className="text-slate-600 dark:text-slate-300" {...props} />,
-                                                    strong: ({ node, ...props }) => <strong className="font-bold text-indigo-600 dark:text-indigo-400" {...props} />
+                                                    h2: ({ node, ...props }) => <h2 className="text-2xl font-bold tracking-tight mt-8 mb-4 text-slate-800 dark:text-slate-100 flex items-center gap-2" {...props} />,
+                                                    p: ({ node, ...props }) => <p className="mb-4 text-slate-600 dark:text-slate-300 leading-7 text-lg" {...props} />,
+                                                    li: ({ node, ...props }) => <li className="text-slate-600 dark:text-slate-300 mb-2" {...props} />,
+                                                    // INTERACTIVE WORD COMPONENT (Bold text)
+                                                    strong: ({ node, ...props }) => {
+                                                        const text = String(props.children);
+
+                                                        // BUG FIX: Ignore Speaker names (usually end in :)
+                                                        if (text.trim().endsWith(':')) {
+                                                            return <strong className="font-bold text-slate-800 dark:text-slate-100">{text}</strong>;
+                                                        }
+
+                                                        return (
+                                                            <span className="inline-flex items-center mx-1 gap-1 align-bottom">
+                                                                <strong className="text-xl font-bold text-slate-900 dark:text-white leading-none">
+                                                                    {text}
+                                                                </strong>
+                                                                <TTSButton
+                                                                    text={text}
+                                                                    language={lesson.language || 'English'}
+                                                                    className="p-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-200 dark:hover:bg-indigo-500/30 transition-all cursor-pointer scale-90"
+                                                                />
+                                                            </span>
+                                                        );
+                                                    }
                                                 }}
                                             >
                                                 {lesson.content}

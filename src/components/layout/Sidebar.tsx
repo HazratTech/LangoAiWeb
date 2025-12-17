@@ -15,6 +15,7 @@ interface SidebarProps {
 const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: Home },
     { name: 'Alphabet', href: '/alphabet', icon: Type },
+    { name: 'Vocabulary', href: '/vocabulary', icon: Globe }, // New Global Dictionary
     { name: 'AI Tutor', href: '/chat', icon: MessageSquare }, // Chat is basically practice
     { name: 'Lessons', href: '/lessons', icon: BookOpen },
     { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
@@ -168,7 +169,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className={`w-4 h-4 ${(stats?.tokens || 0) < 50 ? 'text-red-400' : 'text-white'}`} />
-                                    <span className={`font-bold text-lg text-white`}>{stats ? stats.tokens : '...'}</span>
+                                    <span className={`font-bold text-lg text-white`}>{stats ? Number(stats.tokens).toFixed(2) : '...'}</span>
                                 </div>
                                 <div className={`px-2 py-1 rounded text-[10px] font-bold transition-colors ${(stats?.tokens || 0) < 50 ? 'bg-red-500/20 text-red-200' : 'bg-white/20 text-white'}`}>
                                     + ADD

@@ -12,12 +12,33 @@ export default function DashboardLayout({ children, noPadding = false }: { child
     const router = useRouter();
 
     useEffect(() => {
+        console.log('DashboardLayout check:', { loading, statsOnboarding: stats?.onboardingCompleted });
         if (!loading && stats && stats.onboardingCompleted === false) {
             router.push('/onboarding');
         }
     }, [loading, stats, router]);
 
-    if (loading) return null; // Or a spinner
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-indigo-50 flex items-center justify-center">
+                <div className="animate-spin w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full" />
+            </div>
+        );
+    }
+
+    if (!stats) {
+        return (
+            <div className="min-h-screen bg-indigo-50 flex flex-col items-center justify-center p-4">
+                <p className="text-slate-600 mb-4">Failed to load agent profile.</p>
+                <button
+                    onClick={() => window.location.reload()}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+                >
+                    Retry Connection
+                </button>
+            </div>
+        );
+    }
 
 
     return (

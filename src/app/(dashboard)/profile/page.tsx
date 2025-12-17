@@ -124,7 +124,7 @@ export default function ProfilePage() {
                             <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-4 rounded-2xl">
                                 <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Resource Balance</p>
                                 <p className="text-3xl font-black text-white flex items-center justify-end gap-2">
-                                    <span className="text-indigo-400 text-xl">💎</span> {profile.tokens}
+                                    <span className="text-indigo-400 text-xl">💎</span> {Number(profile.tokens).toFixed(2)}
                                 </p>
                             </div>
                         </div>

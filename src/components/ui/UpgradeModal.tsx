@@ -91,6 +91,17 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                                             <p className="text-sm text-gray-500">Master languages faster with AI.</p>
                                         </div>
                                     </div>
+
+                                    {/* NEW FEATURE HIGHLIGHT */}
+                                    <div className="flex items-center gap-4 p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                                        <div className="bg-rose-100 p-2 rounded-xl text-rose-600">
+                                            <span className="text-xl">🎙️</span>
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-gray-900">Ultra-Realistic Voices</h3>
+                                            <p className="text-sm text-gray-500">Powered by ElevenLabs AI.</p>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <button

@@ -65,9 +65,16 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
         }
     }, [userId, getToken]);
 
+    // Force refresh and clear cache if userId changes (simple approach: refreshStats handles setStats)
+    // But we should probably clear stats if we suspect user saw old data
     useEffect(() => {
         if (isLoaded && userId) {
+            // Optional: Check if we should clear stats? 
+            // Better: Just fetch. The flicker is acceptable if it corrects data.
             refreshStats();
+        } else if (!userId) {
+            setStats(null);
+            localStorage.removeItem('user_stats_cache');
         }
     }, [isLoaded, userId, refreshStats]);
 
