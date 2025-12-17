@@ -22,12 +22,12 @@ export default function TTSButton({ text, language, children, className }: TTSBu
     const { stats } = useUserStats();
 
     // Logic Variables
-    const isPaidUser = stats?.tier && stats.tier !== 'Free';
-
-    // Languages that sound bad on Browser TTS and need OpenAI
-    const HIGH_FIDELITY_LANGS = ['Arabic', 'Urdu', 'Bengali', 'Hindi', 'Farsi', 'Japanese'];
-    const needsHighFidelity = HIGH_FIDELITY_LANGS.includes(language || '');
-    const shouldUseAPI = isPaidUser && needsHighFidelity;
+    const hasProAudio = stats?.tier === 'Tier2'; // Pro Power only
+    // We now attempt to use the API for ALL languages because:
+    // 1. Pro users want ElevenLabs for everything (French, Spanish, etc.)
+    // 2. Free users should benefit from Shared Cache (if a Pro user generated it)
+    // The Server handles the fallback (returns 404 if not found & not Pro), which triggers playBrowserTTS()
+    const shouldUseAPI = true;
 
     const handleClick = async (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -91,6 +91,7 @@ export default function TTSButton({ text, language, children, className }: TTSBu
                     body: JSON.stringify({ text, language: language })
                 }).then(async (res) => {
                     if (res.status === 403) throw new Error('UPGRADE_REQUIRED');
+                    if (res.status === 404) throw new Error('FALLBACK'); // Clean fallback
                     if (!res.ok) throw new Error('TTS Failed');
 
                     const blob = await res.blob();
@@ -103,10 +104,14 @@ export default function TTSButton({ text, language, children, className }: TTSBu
                     return 'Playing HD...';
                 }),
                 {
-                    loading: 'Loading HD Audio...',
+                    loading: 'Loading Audio...',
                     success: '🔊 Playing HD...',
                     error: (err) => {
-                        playBrowserTTS(); // Fallback
+                        playBrowserTTS(); // Always fallback
+
+                        // If it's just a 404 (Not Found in Cache & Not Pro), don't show scary error
+                        if (err.message === 'FALLBACK') return 'Playing Standard Audio';
+
                         if (err.message === 'UPGRADE_REQUIRED') return 'HD Audio is for Premium Users';
                         return 'HD Failed, playing Standard';
                     }
@@ -122,7 +127,7 @@ export default function TTSButton({ text, language, children, className }: TTSBu
         <button
             onClick={handleClick}
             className={className || "p-2 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 hover:scale-105 transition-all cursor-pointer group"}
-            title={needsHighFidelity && !isPaidUser ? "Upgrade for HD Audio" : "Click to pronounce"}
+            title={!hasProAudio ? "Upgrade for HD Audio" : "Click to pronounce"}
             aria-label="Pronounce word"
         >
             {children || (

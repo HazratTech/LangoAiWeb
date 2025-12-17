@@ -57,6 +57,10 @@ const FAQS = [
             {
                 q: "How accurate are the corrections?",
                 a: "Our AI is trained specifically on linguistic data. It catches subtle errors in grammar, tone, and pronunciation with >98% accuracy."
+            },
+            {
+                q: "Why do some words sound better than others?",
+                a: "We use a unique **Shared Audio Cache**. Pro members generate 'Ultra-Realistic' AI audio for every word they click. Free members normally use standard device voices, but if a Pro member has already listened to a word, you get to hear the **Premium Audio** for free! 🎁"
             }
         ]
     }

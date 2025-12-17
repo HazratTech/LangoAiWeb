@@ -249,10 +249,10 @@ export default function PricingPage() {
                             tokens="25 Gems"
                             desc="Perfect for getting started."
                             features={[
-                                "Access to AI Tutor",
-                                "Basic Lesson Generation",
-                                "Daily Rewards",
-                                "Limited History"
+                                "25 Gems / Month",
+                                "Basic AI Voices",
+                                "Daily Streak Rewards",
+                                "Ad-Supported"
                             ]}
                             color="bg-white border-slate-200 hover:border-slate-300"
                             btnColor="bg-slate-100 hover:bg-slate-200 text-slate-900"
@@ -265,9 +265,9 @@ export default function PricingPage() {
                         {pricing?.plans.map((plan: any, index: number) => {
                             // Fix: Ensure user is logged in before checking tier
                             let isCurrentPlan = false;
-                            // Tier 1 = Pro, Tier 2 = Standard
-                            if (userId && stats?.tier === 'Tier1' && plan.id === 'pro') isCurrentPlan = true;
-                            if (userId && stats?.tier === 'Tier2' && plan.id === 'standard') isCurrentPlan = true;
+                            // Correct Mapping: Tier1 = Standard, Tier2 = Pro
+                            if (userId && stats?.tier === 'Tier1' && plan.id === 'standard') isCurrentPlan = true;
+                            if (userId && stats?.tier === 'Tier2' && plan.id === 'pro') isCurrentPlan = true;
 
                             const isPro = plan.id === 'pro';
 
@@ -288,15 +288,15 @@ export default function PricingPage() {
                                     tokens={`${plan.tokens} Gems`}
                                     desc={isPro ? "For serious learners." : "Everything in Free, plus:"}
                                     features={isPro ? [
-                                        "1,500 AI Interactions",
-                                        "Pro Voice Mode",
-                                        "Roleplay Scenarios",
+                                        "1,500 Gems / Month",
+                                        "Ultra-Realistic AI Voices",
+                                        "Unlimited Speaking Practice",
                                         "Early Access Features"
                                     ] : [
-                                        "300 AI Interactions",
-                                        "Advanced Lessons",
-                                        "Priority Support",
-                                        "No Ads"
+                                        "300 Gems / Month",
+                                        "Ad-Free Experience",
+                                        "Standard AI Voices",
+                                        "Advanced Progress Stats"
                                     ]}
                                     highlight={isPro}
                                     color={isPro

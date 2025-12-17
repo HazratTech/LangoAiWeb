@@ -15,4 +15,6 @@ export const LANGUAGES = [
     { code: 'Urdu', label: 'Urdu', imagePath: '/flags/pk.svg' },
     { code: 'Tamil', label: 'Tamil', imagePath: '/flags/in.svg' },
     { code: 'Telugu', label: 'Telugu', imagePath: '/flags/in.svg' },
+    { code: 'Korean', label: 'Korean', imagePath: '/flags/kr.svg' },
+    { code: 'Indonesian', label: 'Indonesian', imagePath: '/flags/id.svg' },
 ];
