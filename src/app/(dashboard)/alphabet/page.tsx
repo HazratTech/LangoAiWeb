@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, X, Pencil, ArrowRight, Loader2, Cpu, Database, Play } from 'lucide-react';
+import { Volume2, X, Pencil, ArrowRight, Loader2, Cpu, Database, Play, LayoutGrid, List } from 'lucide-react';
 import { useUserStatsContext } from '@/context/UserStatsContext';
 import { useAuth } from '@clerk/nextjs';
 import { API_URL, API_KEY } from '@/lib/config';
@@ -23,6 +23,7 @@ export default function AlphabetPage() {
     const [isTracing, setIsTracing] = useState(false);
     const [aiData, setAiData] = useState<any>(null);
     const [isLoadingAI, setIsLoadingAI] = useState(false);
+    const [viewMode, setViewMode] = useState<'default' | 'grouped'>('grouped');
 
     // Dynamic List State
     const [alphabetList, setAlphabetList] = useState<Alphabet[]>([]);
@@ -144,17 +145,37 @@ export default function AlphabetPage() {
                 <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10 pointer-events-none" />
                 <div className="absolute -top-10 -right-10 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10">
-                    <div className="flex items-center gap-2 mb-2 text-cyan-400 font-bold uppercase tracking-wider text-xs">
-                        <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                        Linguistics Lab
+                <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                        <div className="flex items-center gap-2 mb-2 text-cyan-400 font-bold uppercase tracking-wider text-xs">
+                            <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                            Linguistics Lab
+                        </div>
+                        <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
+                            Character Mastery
+                        </h1>
+                        <p className="text-slate-500 dark:text-slate-400 max-w-xl text-lg">
+                            Decrypt the <span className="text-slate-900 dark:text-white font-bold">{currentLang}</span> script. Tap a data chip to analyze character properties and sync neural paths.
+                        </p>
                     </div>
-                    <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
-                        Character Mastery
-                    </h1>
-                    <p className="text-slate-500 dark:text-slate-400 max-w-xl text-lg">
-                        Decrypt the <span className="text-slate-900 dark:text-white font-bold">{currentLang}</span> script. Tap a data chip to analyze character properties and sync neural paths.
-                    </p>
+
+                    {/* View Toggle */}
+                    <div className="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex items-center shadow-inner">
+                        <button
+                            onClick={() => setViewMode('grouped')}
+                            className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'grouped' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+                        >
+                            <List className="w-4 h-4" />
+                            Grouped
+                        </button>
+                        <button
+                            onClick={() => setViewMode('default')}
+                            className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'default' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+                        >
+                            <LayoutGrid className="w-4 h-4" />
+                            All
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -223,6 +244,12 @@ export default function AlphabetPage() {
                     </section>
                 );
 
+                // Default View: Show all in one grid
+                if (viewMode === 'default') {
+                    return renderSection("All Characters", alphabetList, <LayoutGrid className="w-5 h-5" />);
+                }
+
+                // Grouped View: Vowels/Consonants
                 if (vowels.length > 0) {
                     return (
                         <div className="space-y-12">
