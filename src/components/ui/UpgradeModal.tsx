@@ -8,15 +8,22 @@ import { useRouter } from 'next/navigation';
 interface UpgradeModalProps {
     isOpen: boolean;
     onClose: () => void;
+    title?: string;
+    subtitle?: string;
 }
 
-export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
+export default function UpgradeModal({ isOpen, onClose, title, subtitle }: UpgradeModalProps) {
     const router = useRouter();
 
     const handleUpgrade = () => {
         onClose();
         router.push('/pricing');
     };
+
+    // Defaults
+    const displayTitle = title || "Out of Gems?";
+    const displaySubtitle = subtitle || "Don't let your learning streak stop here!";
+    const isVoicePromo = title?.toLowerCase().includes('voice');
 
     return (
         <AnimatePresence>
@@ -47,7 +54,12 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                             </button>
 
                             {/* Header / Hero */}
-                            <div className="bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-800 p-8 text-center relative overflow-hidden">
+                            <div className={`
+                                p-8 text-center relative overflow-hidden
+                                ${isVoicePromo
+                                    ? 'bg-gradient-to-br from-rose-900 via-purple-900 to-rose-800'
+                                    : 'bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-800'}
+                            `}>
                                 {/* Decorative elements */}
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-purple-500/20 blur-3xl rounded-full pointer-events-none"></div>
                                 <div className="absolute bottom-0 right-0 w-32 h-32 bg-cyan-500/20 blur-2xl rounded-full pointer-events-none"></div>
@@ -56,16 +68,25 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                                     initial={{ scale: 0.5, rotate: -10 }}
                                     animate={{ scale: 1, rotate: 0 }}
                                     transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                                    className="w-20 h-20 bg-gradient-to-br from-yellow-300 to-orange-500 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg shadow-orange-500/30 transform -rotate-6"
+                                    className={`
+                                        w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg transform -rotate-6
+                                        ${isVoicePromo
+                                            ? 'bg-gradient-to-br from-rose-400 to-red-600 shadow-rose-500/30'
+                                            : 'bg-gradient-to-br from-yellow-300 to-orange-500 shadow-orange-500/30'}
+                                    `}
                                 >
-                                    <Gem className="w-10 h-10 text-white" />
+                                    {isVoicePromo ? (
+                                        <span className="text-4xl">🎙️</span>
+                                    ) : (
+                                        <Gem className="w-10 h-10 text-white" />
+                                    )}
                                 </motion.div>
 
                                 <h2 className="text-3xl font-black text-white mb-2 leading-tight">
-                                    Out of Gems?
+                                    {displayTitle}
                                 </h2>
                                 <p className="text-indigo-200 font-medium">
-                                    Don't let your learning streak stop here!
+                                    {displaySubtitle}
                                 </p>
                             </div>
 
@@ -98,8 +119,8 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
                                             <span className="text-xl">🎙️</span>
                                         </div>
                                         <div>
-                                            <h3 className="font-bold text-gray-900">Ultra-Realistic Voices</h3>
-                                            <p className="text-sm text-gray-500">Powered by ElevenLabs AI.</p>
+                                            <h3 className="font-bold text-gray-900">Real-Time Voice Coaching</h3>
+                                            <p className="text-sm text-gray-500">AI corrects your pronunciation instantly.</p>
                                         </div>
                                     </div>
                                 </div>

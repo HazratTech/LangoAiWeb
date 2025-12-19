@@ -12,8 +12,8 @@ import { API_URL, API_KEY } from '@/lib/config';
 import LanguageDropdown from '@/components/ui/LanguageDropdown';
 import Image from 'next/image';
 
-// Steps: 0=Welcome, 1=Name, 2=NativeLang, 3=TargetLang, 4=Motivation
-const TOTAL_STEPS = 5;
+// Steps: 0=Welcome, 1=Name, 2=NativeLang, 3=TargetLang, 4=Motivation, 5=Age
+const TOTAL_STEPS = 6;
 
 export default function OnboardingPage() {
     const router = useRouter();
@@ -28,6 +28,7 @@ export default function OnboardingPage() {
     const [nativeLang, setNativeLang] = useState('English');
     const [targetLang, setTargetLang] = useState('Spanish');
     const [motivation, setMotivation] = useState('');
+    const [ageGroup, setAgeGroup] = useState('');
 
     const handleSkip = async () => {
         try {
@@ -67,8 +68,9 @@ export default function OnboardingPage() {
                     displayName,
                     nativeLanguage: nativeLang,
                     targetLanguage: targetLang,
-                    onboardingCompleted: true
-                    // Motivation is currently just for UX, can be saved to a 'goal' field if added later
+                    onboardingCompleted: true,
+                    learningGoal: motivation,
+                    ageGroup: ageGroup
                 })
             });
 
@@ -294,8 +296,52 @@ export default function OnboardingPage() {
                             <div className="flex gap-4 justify-center pt-8">
                                 <button onClick={prevStep} className="px-6 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl">Back</button>
                                 <button
-                                    onClick={handleComplete}
+                                    onClick={nextStep}
                                     disabled={loading || !motivation}
+                                    className="px-10 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                >
+                                    Continue
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {/* STEP 5: AGE GROUP */}
+                    {step === 5 && (
+                        <motion.div
+                            key="step5"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="w-full space-y-8"
+                        >
+                            <div className="space-y-2">
+                                <h2 className="text-3xl font-bold text-gray-900">How old are you?</h2>
+                                <p className="text-gray-500">This helps us adjust the content difficulty.</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                                {['14-18', '19-24', '25-34', '35+'].map(age => (
+                                    <button
+                                        key={age}
+                                        onClick={() => setAgeGroup(age)}
+                                        className={`p-6 rounded-2xl border-2 transition-all text-center
+                                            ${ageGroup === age
+                                                ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                                                : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
+                                            }
+                                        `}
+                                    >
+                                        <span className="text-xl font-bold text-gray-900">{age}</span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="flex gap-4 justify-center pt-8">
+                                <button onClick={prevStep} className="px-6 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl">Back</button>
+                                <button
+                                    onClick={handleComplete}
+                                    disabled={loading || !ageGroup}
                                     className="px-10 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                 >
                                     {loading ? 'Creating Profile...' : 'Complete Profile'}

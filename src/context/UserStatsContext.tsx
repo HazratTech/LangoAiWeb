@@ -34,14 +34,23 @@ const UserStatsContext = createContext<UserStatsContextType | undefined>(undefin
 export function UserStatsProvider({ children }: { children: React.ReactNode }) {
     const { isLoaded, userId, getToken } = useAuth();
 
-    // Initialize from localStorage if available to prevent flicker
-    const [stats, setStats] = useState<UserStats | null>(() => {
+    // Initialize as null to match Server (avoids Hydration Mismatch)
+    const [stats, setStats] = useState<UserStats | null>(null);
+
+    // Initial Cache Load (Client Only)
+    useEffect(() => {
         if (typeof window !== 'undefined') {
-            const cached = localStorage.getItem('user_stats_cache');
-            return cached ? JSON.parse(cached) : null;
+            const cached = localStorage.getItem('user_stats_v2');
+            if (cached) {
+                try {
+                    setStats(JSON.parse(cached));
+                    setLoading(false); // If cache exists, stop loading immediately
+                } catch (e) {
+                    console.error("Cache Parse Error", e);
+                }
+            }
         }
-        return null;
-    });
+    }, []);
 
     // Loading is only true if we have NO data at all
     const [loading, setLoading] = useState(!stats);
@@ -56,7 +65,7 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
             if (res.ok) {
                 const data = await res.json();
                 setStats(data);
-                localStorage.setItem('user_stats_cache', JSON.stringify(data));
+                localStorage.setItem('user_stats_v2', JSON.stringify(data));
             }
         } catch (error) {
             console.error('Failed to fetch stats:', error);

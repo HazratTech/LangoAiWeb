@@ -16,16 +16,19 @@ import NewChatModal from '@/components/chat/NewChatModal';
 
 
 
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
+
 export default function ChatPage() {
     const { messages, sendMessage, isLoading, activeLanguage, activeNativeLanguage, conversations, startNewChat, deleteChat } = useChat();
     const { stats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal(); // Use Context
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     const handleNewChat = (lang: string, native?: string) => {
         startNewChat(lang, native || stats?.nativeLanguage);
         setIsModalOpen(false);
-        setIsSidebarOpen(false); // Also close sidebar if on mobile
+        setIsSidebarOpen(false);
     };
 
     return (
@@ -44,10 +47,20 @@ export default function ChatPage() {
                         onClose={() => setIsSidebarOpen(false)}
                     />
                 }
-                footer={<ChatInput onSend={sendMessage} isLoading={isLoading} />}
+                footer={<ChatInput
+                    onSend={sendMessage}
+                    isLoading={isLoading}
+                    userTier={stats?.tier || 'Free'}
+                    onUpgradeNeeded={openUpgradeModal}
+                    activeLanguage={activeLanguage}
+                />}
             >
                 <div className="relative">
-                    <MessageList messages={messages} isLoading={isLoading} />
+                    <MessageList
+                        messages={messages}
+                        isLoading={isLoading}
+                        activeLanguage={activeLanguage}
+                    />
                 </div>
 
                 {/* New Chat Modal */}

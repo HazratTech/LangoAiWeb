@@ -31,19 +31,27 @@ export const useChat = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isSwitching, setIsSwitching] = useState(false);
 
-    // 0. Sync default language from user profile
+    // 0. Sync default language (Priority: LocalStorage > User Profile)
     useEffect(() => {
         if (isLoaded && user) {
-            const target = user.publicMetadata?.targetLanguage as string;
-            const native = user.publicMetadata?.nativeLanguage as string || 'English'; // Default
+            const storedLang = typeof window !== 'undefined' ? localStorage.getItem('last_active_lang') : null;
+            const storedNative = typeof window !== 'undefined' ? localStorage.getItem('last_active_native') : null;
 
-            // Only set if activeLanguage is empty (initial load)
+            const target = user.publicMetadata?.targetLanguage as string;
+            const native = user.publicMetadata?.nativeLanguage as string || 'English';
+
+            // Initialize: Use stored if available, else user default
             if (!activeLanguage) {
-                setActiveLanguage(target || 'General');
-                setActiveNativeLanguage(native);
+                if (storedLang) {
+                    setActiveLanguage(storedLang);
+                    setActiveNativeLanguage(storedNative || native);
+                } else {
+                    setActiveLanguage(target || 'General');
+                    setActiveNativeLanguage(native);
+                }
             }
         }
-    }, [isLoaded, user, activeLanguage]);
+    }, [isLoaded, user]);
 
     // 1. Fetch List of Conversations
     const fetchConversations = useCallback(async () => {
@@ -144,8 +152,16 @@ export const useChat = () => {
 
     const startNewChat = (language: string, nativeLanguage?: string) => {
         if (language === activeLanguage && (!nativeLanguage || nativeLanguage === activeNativeLanguage)) return;
+
         setActiveLanguage(language);
         if (nativeLanguage) setActiveNativeLanguage(nativeLanguage);
+
+        // Persist
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('last_active_lang', language);
+            if (nativeLanguage) localStorage.setItem('last_active_native', nativeLanguage);
+        }
+
         setMessages([]); // Clear view while loading
     };
 

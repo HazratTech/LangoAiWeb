@@ -3,13 +3,17 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import VoiceInput from './VoiceInput';
 
 interface ChatInputProps {
     onSend: (message: string) => void;
     isLoading: boolean;
+    userTier: string;
+    onUpgradeNeeded: (props?: { title?: string; subtitle?: string }) => void;
+    activeLanguage: string;
 }
 
-export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
+export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded, activeLanguage }: ChatInputProps) {
     const [input, setInput] = useState('');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -61,6 +65,15 @@ export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
                     rows={1}
                     className="w-full py-4 pl-6 pr-16 rounded-[2rem] border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-lg shadow-xl shadow-slate-200/50 dark:shadow-none resize-none min-h-[64px] max-h-[200px] backdrop-blur-md leading-relaxed"
                 />
+                <div className="absolute right-14 bottom-2 mb-1 z-10">
+                    <VoiceInput
+                        onTranscribed={(text) => onSend(text)}
+                        userTier={userTier}
+                        onUpgradeNeeded={onUpgradeNeeded}
+                        isDisabled={isLoading}
+                        activeLanguage={activeLanguage}
+                    />
+                </div>
                 <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}

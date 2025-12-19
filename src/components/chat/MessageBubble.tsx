@@ -1,16 +1,22 @@
 'use client';
 
 import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
 import { motion } from 'framer-motion';
 import { User, Sparkles } from 'lucide-react';
+import TTSButton from '../common/TTSButton';
 
 interface MessageBubbleProps {
     role: 'user' | 'system' | 'assistant';
     content: string;
+    language?: string; // Add Language Prop
 }
 
-export default function MessageBubble({ role, content }: MessageBubbleProps) {
+export default function MessageBubble({ role, content, language = 'English' }: MessageBubbleProps) {
     const isUser = role === 'user';
+
+    // Extract target language (e.g. "English -> Japanese" => "Japanese" or just "Japanese")
+    const targetLang = language.includes('→') ? language.split('→')[1].trim() : language;
 
     return (
         <motion.div
@@ -32,7 +38,36 @@ export default function MessageBubble({ role, content }: MessageBubbleProps) {
                     }`}
             >
                 <div className={`prose max-w-none ${isUser ? 'prose-invert prose-p:text-white' : 'dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-strong:text-slate-900 dark:prose-strong:text-white prose-a:text-cyan-600 dark:prose-a:text-cyan-400'}`}>
-                    <ReactMarkdown>{content}</ReactMarkdown>
+                    <ReactMarkdown
+                        rehypePlugins={[rehypeRaw]}
+                        components={{
+                            // Use <em> for Green Glow Corrections (Clean, No Underline) + TTS
+                            em: ({ node, ...props }) => {
+                                const text = String(props.children);
+                                return (
+                                    <span className="inline-flex items-center gap-2 flex-wrap align-middle">
+                                        <span className="not-italic font-bold text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" {...props} />
+                                        {!isUser && (
+                                            <TTSButton
+                                                text={text}
+                                                language={targetLang}
+                                            />
+                                        )}
+                                    </span>
+                                );
+                            },
+                            // Use <strong> for Headers (HTML)
+                            strong: ({ node, ...props }) => (
+                                <span className="font-extrabold text-slate-800 dark:text-slate-100" {...props} />
+                            ),
+                            // Use <del> for Mistakes (Simple Strikethrough)
+                            del: ({ node, ...props }) => (
+                                <span className="font-medium text-rose-500 line-through decoration-2 decoration-rose-500/80 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]" {...props} />
+                            )
+                        }}
+                    >
+                        {content}
+                    </ReactMarkdown>
                 </div>
             </div>
         </motion.div>

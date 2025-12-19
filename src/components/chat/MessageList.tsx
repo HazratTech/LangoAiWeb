@@ -12,9 +12,10 @@ interface Message {
 interface MessageListProps {
     messages: Message[];
     isLoading: boolean;
+    activeLanguage: string;
 }
 
-export default function MessageList({ messages, isLoading }: MessageListProps) {
+export default function MessageList({ messages, isLoading, activeLanguage }: MessageListProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -37,7 +38,12 @@ export default function MessageList({ messages, isLoading }: MessageListProps) {
             )}
 
             {messages.map((msg, index) => (
-                <MessageBubble key={index} role={msg.role} content={msg.content} />
+                <MessageBubble
+                    key={index}
+                    role={msg.role}
+                    content={msg.content}
+                    language={activeLanguage}
+                />
             ))}
 
             {isLoading && (

@@ -3,8 +3,13 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import UpgradeModal from '@/components/ui/UpgradeModal';
 
+interface UpgradeModalProps {
+    title?: string;
+    subtitle?: string;
+}
+
 interface UpgradeModalContextType {
-    openUpgradeModal: () => void;
+    openUpgradeModal: (props?: UpgradeModalProps) => void;
     closeUpgradeModal: () => void;
 }
 
@@ -12,14 +17,27 @@ const UpgradeModalContext = createContext<UpgradeModalContextType | undefined>(u
 
 export function UpgradeModalProvider({ children }: { children: ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [modalProps, setModalProps] = useState<UpgradeModalProps>({});
 
-    const openUpgradeModal = () => setIsOpen(true);
-    const closeUpgradeModal = () => setIsOpen(false);
+    const openUpgradeModal = (props?: UpgradeModalProps) => {
+        setModalProps(props || {});
+        setIsOpen(true);
+    };
+
+    const closeUpgradeModal = () => {
+        setIsOpen(false);
+        setModalProps({}); // Reset on close
+    };
 
     return (
         <UpgradeModalContext.Provider value={{ openUpgradeModal, closeUpgradeModal }}>
             {children}
-            <UpgradeModal isOpen={isOpen} onClose={closeUpgradeModal} />
+            <UpgradeModal
+                isOpen={isOpen}
+                onClose={closeUpgradeModal}
+                title={modalProps.title}
+                subtitle={modalProps.subtitle}
+            />
         </UpgradeModalContext.Provider>
     );
 }
