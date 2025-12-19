@@ -2,7 +2,7 @@
 
 import { API_URL, API_KEY } from '@/lib/config';
 import { useRouter } from 'next/navigation';
-import { Check, Zap, Loader2, Star, Shield, HelpCircle, Timer, Flame, TrendingUp } from 'lucide-react';
+import { Check, Zap, Loader2, Star, Shield, HelpCircle, Timer, Flame, TrendingUp, Calendar, Globe } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import Script from 'next/script';
@@ -17,6 +17,50 @@ declare global {
     }
 }
 
+// Global Sales Calendar Configuration
+// Note: Intentionally excluding specific themes as per user request.
+const SALE_EVENTS = [
+    { name: "New Year's Kickoff", startMonth: 0, startDay: 1, endMonth: 0, endDay: 31, discount: 60, type: 'holiday' },
+    { name: "Valentine's Special", startMonth: 1, startDay: 1, endMonth: 1, endDay: 15, discount: 55, type: 'holiday' },
+    { name: "Spring Learning Drive", startMonth: 2, startDay: 1, endMonth: 4, endDay: 30, discount: 50, type: 'seasonal' },
+    { name: "Summer Fluency Sale", startMonth: 5, startDay: 1, endMonth: 7, endDay: 31, discount: 55, type: 'seasonal' },
+    { name: "Back to School", startMonth: 8, startDay: 1, endMonth: 9, endDay: 15, discount: 50, type: 'seasonal' },
+    { name: "Halloween Spooktacular", startMonth: 9, startDay: 20, endMonth: 9, endDay: 31, discount: 60, type: 'holiday' },
+    { name: "Black Friday Cyber Month", startMonth: 10, startDay: 1, endMonth: 10, endDay: 30, discount: 70, type: 'holiday' },
+    { name: "Winter Holiday Special", startMonth: 11, startDay: 1, endMonth: 11, endDay: 31, discount: 60, type: 'holiday' },
+];
+
+const getSaleEvent = () => {
+    const now = new Date();
+    const month = now.getMonth();
+    const day = now.getDate();
+
+    // Default Fallback
+    let event = {
+        name: "Global Market Flash Sale",
+        endDate: new Date(now.getFullYear(), month, day + 2), // Ends in 2 days
+        discount: 50,
+        type: 'flash'
+    };
+
+    // Find matching Holiday/Season
+    const match = SALE_EVENTS.find(e =>
+        (month > e.startMonth || (month === e.startMonth && day >= e.startDay)) &&
+        (month < e.endMonth || (month === e.endMonth && day <= e.endDay))
+    );
+
+    if (match) {
+        event = {
+            name: match.name,
+            endDate: new Date(now.getFullYear(), match.endMonth, match.endDay, 23, 59, 59),
+            discount: match.discount,
+            type: match.type
+        };
+    }
+
+    return event;
+};
+
 export default function PricingPage() {
     const { getToken, userId } = useAuth();
     const { user } = useUser();
@@ -24,27 +68,37 @@ export default function PricingPage() {
     const [pricing, setPricing] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
-    const [timeLeft, setTimeLeft] = useState({ hours: 11, minutes: 59, seconds: 59 });
+    const [timeLeft, setTimeLeft] = useState<{ days: number, hours: number, minutes: number, seconds: number } | null>(null);
+    const [currentSale, setCurrentSale] = useState<any>(null);
+    const [downgradeWarning, setDowngradeWarning] = useState(false);
 
     const router = useRouter();
 
     useEffect(() => {
-        fetchPricing();
+        fetchPricing(); // This gets the Base Price from the backend
 
-        // Fake Countdown Timer logic (resets every 12 hours)
-        const timer = setInterval(() => {
+        // Initialize Sale Event
+        const sale = getSaleEvent();
+        setCurrentSale(sale);
+
+        // Countdown Logic
+        const calculateTimeLeft = () => {
             const now = new Date();
-            const end = new Date();
-            end.setHours(23, 59, 59, 999); // End of day
+            const diff = sale.endDate.getTime() - now.getTime();
 
-            // Or just a simple countdown for demo effect
-            setTimeLeft(prev => {
-                if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-                if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-                if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
-                return { hours: 12, minutes: 0, seconds: 0 }; // Reset
-            });
-        }, 1000);
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / 1000 / 60) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+                setTimeLeft({ days, hours, minutes, seconds });
+            } else {
+                setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+            }
+        };
+
+        calculateTimeLeft();
+        const timer = setInterval(calculateTimeLeft, 1000);
 
         return () => clearInterval(timer);
     }, []);
@@ -65,7 +119,7 @@ export default function PricingPage() {
         }
     };
 
-    const handlePurchase = async (plan: any) => {
+    const handlePurchase = async (plan: any, force: boolean = false) => {
         if (!userId) {
             router.push('/sign-up');
             return;
@@ -75,9 +129,16 @@ export default function PricingPage() {
         setProcessing(true);
 
         try {
+            // Downgrade Protection
+            if (!force && stats?.tier === 'Tier2' && plan.id === 'standard') {
+                setDowngradeWarning(true);
+                setProcessing(false);
+                return;
+            }
+
             const token = await getToken();
 
-            // 1. Create Order
+            // 1. Create Order / Subscription
             const orderRes = await fetch(`${API_URL}/api/payment/create-order`, {
                 method: 'POST',
                 headers: {
@@ -123,13 +184,13 @@ export default function PricingPage() {
                 return;
             }
 
-            const options = {
+            // Detect Subscription vs One-Time
+            const options: any = {
                 key: keyId,
-                amount: order.amount,
-                currency: order.currency,
                 name: "Langos AI",
-                description: `Upgrade to ${plan.name}`,
-                order_id: order.id,
+                description: order.actionType === 'queue'
+                    ? `Scheduled: Starts ${new Date(order.startAt).toLocaleDateString()}`
+                    : `Upgrade to ${plan.name}`,
                 handler: async function (response: any) {
                     try {
                         const verifyRes = await fetch(`${API_URL}/api/payment/verify`, {
@@ -143,6 +204,7 @@ export default function PricingPage() {
                                 razorpay_order_id: response.razorpay_order_id,
                                 razorpay_payment_id: response.razorpay_payment_id,
                                 razorpay_signature: response.razorpay_signature,
+                                razorpay_subscription_id: response.razorpay_subscription_id, // NEW
                                 planTokens: plan.tokens,
                                 planName: plan.name
                             })
@@ -167,6 +229,15 @@ export default function PricingPage() {
                     color: "#4f46e5"
                 }
             };
+
+            if (order.isSubscription) {
+                options.subscription_id = order.id;
+                // No 'amount' or 'order_id' for subscriptions
+            } else {
+                options.order_id = order.id;
+                options.amount = order.amount;
+                options.currency = order.currency;
+            }
 
             const rzp = new window.Razorpay(options);
             rzp.open();
@@ -193,12 +264,14 @@ export default function PricingPage() {
                         </div>
                         <span className="font-black text-xl tracking-tight text-slate-900">Langos</span>
                     </div>
-                    <button
-                        onClick={() => router.push('/dashboard')}
-                        className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-2"
-                    >
-                        &larr; Back to Dashboard
-                    </button>
+                    {userId && (
+                        <button
+                            onClick={() => router.push('/dashboard')}
+                            className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors flex items-center gap-2"
+                        >
+                            &larr; Back to Dashboard
+                        </button>
+                    )}
                 </div>
             </nav>
 
@@ -210,33 +283,50 @@ export default function PricingPage() {
                 <main className="max-w-7xl mx-auto px-6 pt-32 pb-16">
                     {/* Urgency Banner */}
                     <div className="max-w-lg mx-auto mb-12 animate-fade-in-up">
-                        <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-2xl p-1 shadow-lg shadow-red-500/30">
+                        <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-2xl p-1 shadow-lg shadow-red-500/30">
                             <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <Timer className="w-5 h-5 animate-pulse" />
-                                    <span className="font-bold text-sm uppercase tracking-wide">Sale Ends Soon</span>
+                                    <Globe className="w-5 h-5 animate-pulse text-white" />
+                                    <span className="font-bold text-sm uppercase tracking-wide">
+                                        {currentSale?.name || "Flash Sale"}
+                                    </span>
                                 </div>
-                                <div className="font-mono font-black text-xl tracking-widest">
-                                    {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:{String(timeLeft.seconds).padStart(2, '0')}
+                                <div className="font-mono font-black text-xl tracking-widest tabular-nums flex items-center gap-1">
+                                    <span className="text-xs font-medium opacity-70 mr-2 uppercase tracking-tight">Ends in:</span>
+                                    {timeLeft && (
+                                        <>
+                                            {timeLeft.days > 0 && <span>{timeLeft.days}d </span>}
+                                            {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:{String(timeLeft.seconds).padStart(2, '0')}
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div className="text-center space-y-6 mb-16">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-50 border border-red-100 text-red-600 rounded-full mb-4 animate-fade-in-up">
-                            <Flame className="w-4 h-4 fill-current animate-bounce" />
-                            <span className="text-xs font-bold uppercase tracking-wide">Winter Flash Sale • Extended</span>
+                        <div className="flex flex-col items-center gap-3 animate-fade-in-up">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-50 border border-red-100 text-red-600 rounded-full">
+                                <Flame className="w-4 h-4 fill-current animate-bounce" />
+                                <span className="text-xs font-bold uppercase tracking-wide">
+                                    Global Market Event • {currentSale?.discount}% OFF
+                                </span>
+                            </div>
+                            {/* NEW: Cancel Anytime Badge - Enhanced Visibility - PRESERVED */}
+                            <div className="inline-flex items-center gap-2 px-6 py-2 bg-emerald-100 border border-emerald-200 text-emerald-800 rounded-full shadow-sm shadow-emerald-500/10 hover:scale-105 transition-transform cursor-default">
+                                <Calendar className="w-4 h-4" />
+                                <span className="text-xs font-black uppercase tracking-wider">No Commitment — Cancel Anytime</span>
+                            </div>
                         </div>
 
                         <h1 className="text-4xl md:text-7xl font-extrabold text-slate-900 tracking-tight animate-fade-in-up delay-100">
                             Lock in your <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-orange-600 to-amber-500">Language Fluency.</span>
                         </h1>
                         <p className="text-xl text-slate-500 max-w-2xl mx-auto animate-fade-in-up delay-200">
-                            Prices are going up soon. Grab the limited-time <strong>60% discount</strong> while it lasts.
+                            Global prices rising soon. Secure the <strong>{currentSale?.discount}% discount</strong> during our {currentSale?.name}.
                             <br />
                             <span className="text-sm mt-4 block text-slate-400 font-medium">
-                                Pricing for <span className="text-slate-700 font-bold">{pricing?.region || 'Global'}</span>
+                                Regional Pricing for <span className="text-slate-700 font-bold">{pricing?.region || 'Global Market'}</span>
                             </span>
                         </p>
                     </div>
@@ -265,26 +355,37 @@ export default function PricingPage() {
                         {pricing?.plans.map((plan: any, index: number) => {
                             // Fix: Ensure user is logged in before checking tier
                             let isCurrentPlan = false;
+                            // Check if subscription is ACTUALLY active (not cancelled)
+                            const isSubActive = stats?.subscriptionStatus === 'active';
+
                             // Correct Mapping: Tier1 = Standard, Tier2 = Pro
-                            if (userId && stats?.tier === 'Tier1' && plan.id === 'standard') isCurrentPlan = true;
-                            if (userId && stats?.tier === 'Tier2' && plan.id === 'pro') isCurrentPlan = true;
+                            if (userId && stats?.tier === 'Tier1' && plan.id === 'standard' && isSubActive) isCurrentPlan = true;
+                            if (userId && stats?.tier === 'Tier2' && plan.id === 'pro' && isSubActive) isCurrentPlan = true;
 
                             const isPro = plan.id === 'pro';
 
-                            // Fake Urgency Math
-                            const realPrice = plan.amount / 100;
-                            const fakeMultiplier = 2.5; // 2.5x markup
-                            const fakeOriginal = (realPrice * fakeMultiplier).toFixed(2);
-                            const discountPercent = Math.round((1 - (1 / fakeMultiplier)) * 100);
+                            // Dynamic Discount Logic
+                            // Use displayAmount for UI if available, else fallback to standard amount
+                            const displayAmount = plan.displayAmount || (plan.amount / 100).toFixed(2);
+                            const displaySymbol = pricing.symbol;
+
+                            // Calculate "Fake Original" based on the DISPLAY amount for consistency
+                            // e.g. if Price is $7.17, make Original $14.34
+                            const discountMultiplier = currentSale?.discount ? (100 / (100 - currentSale.discount)) : 2;
+                            const fakeOriginal = (parseFloat(displayAmount) * discountMultiplier).toFixed(2);
+                            const discountLabel = `${currentSale?.discount || 50}% OFF`;
+
+                            // Pending Switch Logic
+                            const hasPendingSwitch = !!stats?.queuedSubscriptionId;
 
                             return (
                                 <PricingCard
                                     key={plan.id}
                                     title={plan.name}
-                                    price={`${pricing.symbol}${realPrice.toFixed(2)}`}
-                                    originalPrice={`${pricing.symbol}${fakeOriginal}`}
-                                    discount={`${discountPercent}% OFF`}
-                                    subPrice={pricing.currency === 'INR' ? '/mo' : ''}
+                                    price={`${displaySymbol}${displayAmount}`}
+                                    originalPrice={`${displaySymbol}${fakeOriginal}`}
+                                    discount={discountLabel}
+                                    subPrice={'/mo'} // Removed conditional INR check, just use /mo
                                     tokens={`${plan.tokens} Gems`}
                                     desc={isPro ? "For serious learners." : "Everything in Free, plus:"}
                                     features={isPro ? [
@@ -302,19 +403,35 @@ export default function PricingPage() {
                                     color={isPro
                                         ? "bg-white border-red-100 shadow-2xl shadow-red-500/10 scale-105 md:-translate-y-4 z-10 ring-1 ring-red-100"
                                         : "bg-white border-slate-200 hover:border-indigo-100"}
-                                    btnColor={isCurrentPlan
-                                        ? "bg-green-100 text-green-700 border border-green-200 cursor-default"
-                                        : (isPro
-                                            ? "bg-gradient-to-r from-red-600 to-orange-600 hover:shadow-lg hover:shadow-red-500/30 text-white"
-                                            : "bg-slate-900 hover:bg-slate-800 text-white")}
+                                    btnColor={
+                                        hasPendingSwitch
+                                            ? "bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed"
+                                            : (isCurrentPlan
+                                                ? "bg-green-100 text-green-700 border border-green-200 cursor-default"
+                                                : (isPro
+                                                    ? "bg-gradient-to-r from-red-600 to-orange-600 hover:shadow-lg hover:shadow-red-500/30 text-white"
+                                                    : "bg-slate-900 hover:bg-slate-800 text-white"))
+                                    }
                                     btnText={
                                         processing ? "Processing..." :
-                                            (!userId ? "Get Started" :
-                                                (isCurrentPlan ? "Active Plan" : (plan.id === 'standard' && stats?.tier !== 'Tier1' ? "Upgrade Now" : "Go Pro")))
+                                            (hasPendingSwitch ? "Pending Switch" :
+                                                (!userId ? "Get Started" :
+                                                    (isCurrentPlan ? "Active Plan" :
+                                                        (userId && !isSubActive && ((plan.id === 'pro' && stats?.tier === 'Tier2') || (plan.id === 'standard' && stats?.tier === 'Tier1'))
+                                                            ? "Renew Subscription"
+                                                            : (plan.id === 'standard' && stats?.tier !== 'Tier1' ? "Upgrade Now" : "Go Pro")))))
                                     }
-                                    onBuy={() => !isCurrentPlan && handlePurchase(plan)}
-                                    disabled={processing || isCurrentPlan}
+                                    onBuy={() => {
+                                        if (hasPendingSwitch) {
+                                            toast.error("You have a pending plan change. Please cancel it in your Profile first.");
+                                            router.push('/profile');
+                                            return;
+                                        }
+                                        if (!isCurrentPlan) handlePurchase(plan);
+                                    }}
+                                    disabled={processing || (isCurrentPlan && !hasPendingSwitch)}
                                     delay={isPro ? "delay-500" : "delay-400"}
+                                    showCancelAnytime={true}
                                 />
                             );
                         })}
@@ -331,12 +448,104 @@ export default function PricingPage() {
                     </div>
                 </main>
             )}
+
+            {/* Downgrade Warning Modal */}
+            {downgradeWarning && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center gap-3 mb-4 text-amber-600">
+                            <div className="bg-amber-100 p-2 rounded-full">
+                                <HelpCircle className="w-6 h-6 stroke-[2.5]" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900">Downgrade to Standard?</h3>
+                        </div>
+
+                        {stats?.subscriptionStatus === 'cancelled' ? (
+                            <>
+                                <p className="text-slate-600 mb-6 leading-relaxed">
+                                    You have already cancelled your <strong className="text-indigo-600">Pro Plan</strong>, but it is active until the cycle ends.
+                                    We can <strong>queue the Standard Plan</strong> to start automatically after that.
+                                </p>
+                                <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6 space-y-3">
+                                    <h4 className="font-bold text-amber-800 text-sm uppercase tracking-wide">Queue Summary:</h4>
+                                    <ul className="space-y-2 text-sm text-amber-700 font-medium">
+                                        <li className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                            Pro remains active until expiry.
+                                        </li>
+                                        <li className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                            Standard plan starts automatically after.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-slate-600 mb-6 leading-relaxed">
+                                    You are currently on the <strong className="text-indigo-600">Pro Plan</strong> with active benefits.
+                                    Downgrading now is <strong>not recommended</strong>.
+                                </p>
+                                <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6 space-y-3">
+                                    <h4 className="font-bold text-amber-800 text-sm uppercase tracking-wide">What you will lose immediately:</h4>
+                                    <ul className="space-y-2 text-sm text-amber-700 font-medium">
+                                        <li className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                            1,500 Gems Limit (Drops to 300)
+                                        </li>
+                                        <li className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                            Ultra-Realistic AI Voices
+                                        </li>
+                                    </ul>
+                                </div>
+                            </>
+                        )}
+
+                        <div className="space-y-4">
+                            {stats?.subscriptionStatus === 'active' && (
+                                <div className="text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                    <strong>⚠️ Important:</strong> To avoid being charged for both plans at once, please cancel your Pro subscription first.
+                                </div>
+                            )}
+
+                            {stats?.subscriptionStatus === 'cancelled' ? (
+                                <button
+                                    onClick={() => {
+                                        setDowngradeWarning(false);
+                                        const standardPlan = pricing?.plans.find((p: any) => p.id === 'standard');
+                                        if (standardPlan) handlePurchase(standardPlan, true);
+                                    }}
+                                    className="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg shadow-slate-200"
+                                >
+                                    Schedule Switch
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => router.push('/profile')}
+                                    className="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg shadow-slate-200"
+                                >
+                                    Go to Profile to Cancel
+                                </button>
+                            )}
+
+                            <button
+                                onClick={() => setDowngradeWarning(false)}
+                                className="w-full py-3 text-slate-500 font-bold hover:text-slate-700 transition"
+                            >
+                                Stay on Pro Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <Script src="https://checkout.razorpay.com/v1/checkout.js" />
         </div >
     );
 }
 
-function PricingCard({ title, price, originalPrice, discount, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled, desc, delay }: any) {
+function PricingCard({ title, price, originalPrice, discount, subPrice, tokens, features, highlight, color, btnColor, btnText, onBuy, disabled, desc, delay, showCancelAnytime }: any) {
     return (
         <div className={`p-8 rounded-3xl border flex flex-col relative transition-all duration-500 animate-fade-in-up ${delay} ${color} ${disabled && !highlight ? 'opacity-80' : ''}`}>
             {highlight && (
@@ -392,7 +601,14 @@ function PricingCard({ title, price, originalPrice, discount, subPrice, tokens, 
             >
                 {btnText}
             </button>
-
+            {showCancelAnytime && !disabled && (
+                <div className="flex items-center justify-center gap-1.5 mt-3 group cursor-default">
+                    <Shield className="w-3.5 h-3.5 text-slate-400 group-hover:text-green-500 transition-colors" />
+                    <p className="text-xs text-center text-slate-400 font-semibold group-hover:text-slate-600 transition-colors">
+                        No commitment. Cancel anytime.
+                    </p>
+                </div>
+            )}
 
         </div>
     );

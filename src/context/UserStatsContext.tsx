@@ -9,6 +9,7 @@ interface UserStats {
     tier: 'Free' | 'Tier1' | 'Tier2' | 'Tier3';
     streak: number;
     subscriptionEndDate?: string;
+    subscriptionStatus?: 'active' | 'cancelled' | 'expired' | 'past_due';
     autoRenew?: boolean;
     nativeLanguage?: string;
     targetLanguage?: string;
@@ -21,6 +22,7 @@ interface UserStats {
     referralCount?: number;
     dailyAdCount?: number;
     onboardingCompleted?: boolean;
+    queuedSubscriptionId?: string;
 }
 
 interface UserStatsContextType {
@@ -66,9 +68,18 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
                 const data = await res.json();
                 setStats(data);
                 localStorage.setItem('user_stats_v2', JSON.stringify(data));
+            } else {
+                console.error("Stats API Error:", res.status, res.statusText);
+                // If unauthorized, clear cache/stats
+                if (res.status === 401) {
+                    setStats(null);
+                    localStorage.removeItem('user_stats_v2');
+                }
+                // If 500, keep existing cache (fallback) if any
             }
         } catch (error) {
             console.error('Failed to fetch stats:', error);
+            // Keep stats if we have them from cache
         } finally {
             setLoading(false);
         }

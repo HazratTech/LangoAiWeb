@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import { User, Save, Zap, Globe, MessageSquare } from 'lucide-react';
+import { User, Save, Zap, Globe, MessageSquare, Timer } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSelector from '@/components/profile/LanguageSelector';
 
 import SubscriptionCancelModal from '@/components/ui/SubscriptionCancelModal';
+import CancelSwitchModal from '@/components/ui/CancelSwitchModal';
 import { API_URL, API_KEY } from '@/lib/config';
 
 import { useRewardedAd } from '@/hooks/useRewardedAd';
@@ -23,6 +24,7 @@ export default function ProfilePage() {
     const [displayName, setDisplayName] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+    const [isSwitchCancelModalOpen, setIsSwitchCancelModalOpen] = useState(false);
     const [message, setMessage] = useState('');
     const [copySuccess, setCopySuccess] = useState('');
 
@@ -110,7 +112,7 @@ export default function ProfilePage() {
                                     ? 'bg-slate-800 border-slate-700 text-slate-400'
                                     : 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300 shadow-[0_0_15px_rgba(99,102,241,0.3)]'
                                     }`}>
-                                    {profile.tier === 'Free' ? 'Free Plan' : (profile.tier === 'Tier1' ? 'Pro Plan' : 'Standard Plan')}
+                                    {profile.tier === 'Free' ? 'Free Plan' : (profile.tier === 'Tier1' ? 'Standard Plan' : 'Pro Plan')}
                                 </span>
                                 <span className="px-4 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
                                     <Zap className="w-3 h-3" />
@@ -243,7 +245,7 @@ export default function ProfilePage() {
                                     <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest mb-2">Current Tier</p>
                                     <div className="flex items-center gap-3 mb-2">
                                         <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                                            {profile.tier === 'Free' ? 'Free Plan' : (profile.tier === 'Tier1' ? 'Pro Plan' : 'Standard Plan')}
+                                            {profile.tier === 'Free' ? 'Free Plan' : (profile.tier === 'Tier1' ? 'Standard Plan' : 'Pro Plan')}
                                         </h3>
                                         {profile.tier !== 'Free' && (
                                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${profile.autoRenew ? 'bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300' : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-300'}`}>
@@ -297,6 +299,31 @@ export default function ProfilePage() {
                                     )}
                                 </div>
                             </div>
+
+                            {/* Scheduled Change UI */}
+                            {profile.queuedSubscriptionId && (
+                                <div className="mt-6 bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-lg">
+                                            <Timer className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
+                                                Scheduled Switch
+                                            </h4>
+                                            <p className="text-xs text-amber-700 dark:text-amber-400">
+                                                Switch to <strong>{profile.queuedPlanId === 'tier2' ? 'Pro Plan' : 'Standard Plan'}</strong> on {new Date(profile.queuedStartDate).toLocaleDateString()}.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setIsSwitchCancelModalOpen(true)}
+                                        className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 underline decoration-2 underline-offset-2 transition-colors"
+                                    >
+                                        Cancel Switch
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -341,6 +368,31 @@ export default function ProfilePage() {
                     }
                 }}
                 expiryDate={profile.subscriptionEndDate}
+            />
+
+            <CancelSwitchModal
+                isOpen={isSwitchCancelModalOpen}
+                onClose={() => setIsSwitchCancelModalOpen(false)}
+                currentPlanName={profile.tier === 'Tier2' ? 'Pro Plan' : (profile.tier === 'Tier1' ? 'Standard Plan' : 'Free Plan')}
+                targetPlanName={profile.queuedPlanId === 'tier2' ? 'Pro Plan' : 'Standard Plan'}
+                date={new Date(profile.queuedStartDate).toLocaleDateString()}
+                onConfirm={async () => {
+                    try {
+                        const token = await getToken();
+                        const res = await fetch(`${API_URL}/api/payment/cancel-queued`, {
+                            method: 'POST',
+                            headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
+                        });
+                        if (res.ok) {
+                            toast.success("Scheduled change cancelled.");
+                            fetchStats();
+                        } else {
+                            toast.error("Failed to cancel schedule.");
+                        }
+                    } catch (e) {
+                        toast.error("Error cancelling schedule.");
+                    }
+                }}
             />
         </div>
     );
