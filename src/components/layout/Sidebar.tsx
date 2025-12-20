@@ -6,6 +6,7 @@ import { SignOutButton, UserButton } from '@clerk/nextjs';
 import { Home, BookOpen, User, Settings, LogOut, Crown, Zap, MessageSquare, Menu, X, Globe, Trophy, Info, Type, Sparkles, Flame, Sun, Moon } from 'lucide-react';
 import { useUserStats } from '@/hooks/useUserStats';
 import { useTheme } from '@/context/ThemeContext';
+import MoreMenu from './MoreMenu';
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -127,6 +128,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                         </Link>
                     );
                 })}
+                <MoreMenu />
             </nav>
 
             <div className="mt-auto pt-6 flex-shrink-0 space-y-4 px-2 pb-6">

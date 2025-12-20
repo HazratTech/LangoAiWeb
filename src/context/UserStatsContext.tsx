@@ -23,6 +23,17 @@ interface UserStats {
     dailyAdCount?: number;
     onboardingCompleted?: boolean;
     queuedSubscriptionId?: string;
+    queuedPlanId?: string;
+    queuedStartDate?: string;
+    displayName?: string;
+    isPublic?: boolean;
+    preferences?: {
+        notifications?: {
+            marketing?: boolean;
+            reminders?: boolean;
+            weeklyReport?: boolean;
+        };
+    };
 }
 
 interface UserStatsContextType {

@@ -64,13 +64,15 @@ const getSaleEvent = () => {
 export default function PricingPage() {
     const { getToken, userId } = useAuth();
     const { user } = useUser();
-    const { stats } = useUserStats();
+    const { stats, refetch: refreshStats } = useUserStats();
     const [pricing, setPricing] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
     const [timeLeft, setTimeLeft] = useState<{ days: number, hours: number, minutes: number, seconds: number } | null>(null);
     const [currentSale, setCurrentSale] = useState<any>(null);
+
     const [downgradeWarning, setDowngradeWarning] = useState(false);
+    const [switchModal, setSwitchModal] = useState<any>(null); // NEW: For Immediate/Schedule Choice
 
     const router = useRouter();
 
@@ -119,9 +121,20 @@ export default function PricingPage() {
         }
     };
 
-    const handlePurchase = async (plan: any, force: boolean = false) => {
+    const handlePurchase = async (plan: any, force: boolean = false, immediate: boolean = false) => {
         if (!userId) {
             router.push('/sign-up');
+            return;
+        }
+
+        // Logic to trigger Switch Modal
+        // If we have active time AND this is not a 'force' call already
+        const hasActiveTime = stats?.subscriptionEndDate && new Date(stats.subscriptionEndDate) > new Date();
+        const isActiveStatus = ['active', 'cancelled'].includes(stats?.subscriptionStatus || '');
+
+        // If it's a cross/upgrade/downgrade and we haven't chosen immediate yet, AND we have time left
+        if (hasActiveTime && isActiveStatus && !force && !immediate && !switchModal) {
+            setSwitchModal(plan);
             return;
         }
 
@@ -129,12 +142,8 @@ export default function PricingPage() {
         setProcessing(true);
 
         try {
-            // Downgrade Protection
-            if (!force && stats?.tier === 'Tier2' && plan.id === 'standard') {
-                setDowngradeWarning(true);
-                setProcessing(false);
-                return;
-            }
+            // Downgrade Protection (Legacy, kept just in case, but Modal handles it better)
+            // if (!force && stats?.tier === 'Tier2' && plan.id === 'standard') ...
 
             const token = await getToken();
 
@@ -149,7 +158,8 @@ export default function PricingPage() {
                 body: JSON.stringify({
                     planId: plan.id,
                     amount: plan.amount,
-                    currency: pricing.currency
+                    currency: pricing.currency,
+                    immediate: immediate // Pass explicit flag
                 })
             });
 
@@ -212,7 +222,8 @@ export default function PricingPage() {
 
                         if (verifyRes.ok) {
                             toast.success(`🎉 Success! Added ${plan.tokens} Gems.`);
-                            window.location.href = '/dashboard';
+                            await refreshStats(); // Instant Update
+                            router.push('/dashboard');
                         } else {
                             toast.error("Payment verification failed.");
                         }
@@ -522,10 +533,10 @@ export default function PricingPage() {
                                 </button>
                             ) : (
                                 <button
-                                    onClick={() => router.push('/profile')}
+                                    onClick={() => router.push('/settings/billing')}
                                     className="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg shadow-slate-200"
                                 >
-                                    Go to Profile to Cancel
+                                    Go to Billing to Cancel
                                 </button>
                             )}
 
@@ -536,6 +547,68 @@ export default function PricingPage() {
                                 Stay on Pro Plan
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Plan Switch Modal */}
+            {switchModal && (
+                <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center gap-3 mb-4 text-indigo-600">
+                            <div className="bg-indigo-100 p-2 rounded-full">
+                                <Timer className="w-6 h-6 stroke-[2.5]" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900">Change Plan</h3>
+                        </div>
+
+                        <p className="text-slate-600 mb-6 leading-relaxed">
+                            You still have active days on your current plan. How would you like to switch to <strong>{switchModal.name}</strong>?
+                        </p>
+
+                        <div className="space-y-3">
+                            <button
+                                onClick={() => {
+                                    const plan = switchModal;
+                                    setSwitchModal(null);
+                                    handlePurchase(plan, true, false); // Schedule (Default)
+                                }}
+                                className="w-full p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-600 hover:bg-indigo-50 transition-all group text-left relative"
+                            >
+                                <div className="flex items-center gap-3 mb-1">
+                                    <Calendar className="w-5 h-5 text-slate-400 group-hover:text-indigo-600" />
+                                    <span className="font-bold text-slate-900">Schedule for Later</span>
+                                    <span className="ml-auto text-xs font-bold uppercase tracking-wider bg-green-100 text-green-700 px-2 py-0.5 rounded">Recommended</span>
+                                </div>
+                                <p className="text-sm text-slate-500 pl-8">
+                                    Start new plan automatically after your current one expires. No time lost.
+                                </p>
+                            </button>
+
+                            <button
+                                onClick={() => {
+                                    const plan = switchModal;
+                                    setSwitchModal(null);
+                                    handlePurchase(plan, true, true); // Immediate
+                                }}
+                                className="w-full p-4 rounded-xl border-2 border-transparent bg-red-50 hover:bg-red-100 text-left transition-all group"
+                            >
+                                <div className="flex items-center gap-3 mb-1">
+                                    <Zap className="w-5 h-5 text-red-500" />
+                                    <span className="font-bold text-red-900">Switch Immediately</span>
+                                </div>
+                                <p className="text-sm text-red-700/80 pl-8">
+                                    Forfeit remaining days and start new plan right now.
+                                </p>
+                            </button>
+                        </div>
+
+                        <button
+                            onClick={() => setSwitchModal(null)}
+                            className="mt-6 w-full py-3 text-slate-400 font-bold hover:text-slate-600 transition"
+                        >
+                            Cancel
+                        </button>
                     </div>
                 </div>
             )}
