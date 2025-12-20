@@ -9,6 +9,7 @@ import { UserStatsProvider } from "@/context/UserStatsContext";
 import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { Toaster } from "sonner";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -132,15 +133,17 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <UserStatsProvider>
-            <ThemeProvider>
-              <UpgradeModalProvider>
-                {children}
-              </UpgradeModalProvider>
-            </ThemeProvider>
-            <CookieBanner />
-            <Toaster position="top-center" richColors />
-          </UserStatsProvider>
+          <PostHogProvider>
+            <UserStatsProvider>
+              <ThemeProvider>
+                <UpgradeModalProvider>
+                  {children}
+                </UpgradeModalProvider>
+              </ThemeProvider>
+              <CookieBanner />
+              <Toaster position="top-center" richColors />
+            </UserStatsProvider>
+          </PostHogProvider>
         </body>
       </html>
     </ClerkProvider>
