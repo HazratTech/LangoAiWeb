@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
           ? "https://api.langos.top/api/:path*"
           : "http://localhost:5001/api/:path*",
       },
+      // PostHog Reverse Proxy (Bypass Adblockers)
+      {
+        source: "/ingest/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/ingest/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
     ];
   },
 };

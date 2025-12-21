@@ -10,10 +10,12 @@ import ReactMarkdown from 'react-markdown';
 import Flashcard from '@/components/lessons/Flashcard';
 import QuizComponent from '@/components/lessons/QuizComponent';
 import TTSButton from '@/components/common/TTSButton';
+import LessonRunner from '@/components/lessons/LessonRunner'; // MEANINGFUL UPGRADE
 import { Book, LayoutGrid, ChevronLeft, ChevronRight, GraduationCap, Play, CheckCircle2, Award, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
 import { useUserStats } from '@/hooks/useUserStats';
 import { useUpgradeModal } from '@/context/UpgradeModalContext';
 import Link from 'next/link';
@@ -42,6 +44,7 @@ interface LessonDetail {
     questions?: Question[];
     isCompleted: boolean;
     language?: string;
+    modules?: any[]; // NEW: Deep Learning Modules
 }
 
 export default function LessonDetailPage() {
@@ -113,10 +116,37 @@ export default function LessonDetailPage() {
                 setLesson({ ...lesson, isCompleted: true });
                 refreshStats();
                 setShowConfetti(true); // Trigger animation
+
+                // Celebration Confetti
+                const duration = 3000;
+                const end = Date.now() + duration;
+
+                const frame = () => {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#6366f1', '#8b5cf6', '#d946ef'] // Brand colors
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#6366f1', '#8b5cf6', '#d946ef']
+                    });
+
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                };
+                frame();
+
                 toast.success('Mission Accomplished!');
 
                 // --- AUTO-GENERATE NEXT LESSON ---
                 setIsGenerating(true);
+                let nextLessonId = null;
+
                 try {
                     const genRes = await fetch(`${API_URL}/api/lessons/generate`, {
                         method: 'POST',
@@ -137,11 +167,20 @@ export default function LessonDetailPage() {
                         const newLesson = await genRes.json();
                         setAllLessons(prev => [newLesson, ...prev]);
                         refreshStats();
+                        nextLessonId = newLesson._id;
                     }
                 } catch (genError) {
                     console.error("Auto-generation failed", genError);
                 } finally {
                     setIsGenerating(false);
+                    // NAVIGATION: Route to new lesson if available, else dashboard
+                    if (nextLessonId) {
+                        router.push(`/lessons/${nextLessonId}`);
+                    } else {
+                        setTimeout(() => {
+                            router.push('/lessons');
+                        }, 2000);
+                    }
                 }
             }
         } catch (err) {
@@ -163,6 +202,37 @@ export default function LessonDetailPage() {
         </div>
     );
 
+    // === DEEP LEARNING MODE ===
+    // If the lesson has the new 'modules' structure, use the new Runner
+    if (lesson.modules && lesson.modules.length > 0) {
+        return (
+            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+                {/* Simplified Header */}
+                <div className="h-16 flex items-center px-4 border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm sticky top-0 z-40">
+                    <Link href="/lessons" className="mr-4 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+                        <ArrowLeft className="w-5 h-5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white" />
+                    </Link>
+                    <div className="flex-1">
+                        <h1 className="font-bold text-slate-700 dark:text-slate-200 text-lg line-clamp-1">{lesson.title}</h1>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        {lesson.isCompleted && (
+                            <div className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-bold rounded-full flex items-center gap-1.5 border border-green-200 dark:border-green-800/50">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">COMPLETED</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="flex-1 py-8">
+                    <LessonRunner lesson={lesson} onComplete={() => handleComplete()} isGenerating={isGenerating} />
+                </div>
+            </div>
+        );
+    }
+
+    // === LEGACY MODE ===
     const isQuiz = lesson.type === 'quiz' || lesson.type === 'exam';
 
     return (

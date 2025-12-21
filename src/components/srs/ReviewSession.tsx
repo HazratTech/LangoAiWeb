@@ -1,0 +1,221 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Check, RotateCcw, ThumbsUp, Medal, Volume2 } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@clerk/nextjs";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+
+interface ReviewItem {
+    _id: string;
+    vocabularyId: {
+        _id: string;
+        word: string;
+        translation: string;
+        language: string;
+        nativeLanguage: string;
+        exampleSentence?: string;
+    };
+    interval: number;
+    streak: number;
+}
+
+export default function ReviewSession({ onClose }: { onClose: () => void }) {
+    const { getToken } = useAuth();
+    const [reviews, setReviews] = useState<ReviewItem[]>([]);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [isFlipped, setIsFlipped] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [sessionComplete, setSessionComplete] = useState(false);
+
+    // Fetch Reviews
+    useEffect(() => {
+        const fetchReviews = async () => {
+            try {
+                const token = await getToken();
+                const res = await fetch(`${API_URL}/vocabulary/review`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error("Failed to load reviews");
+                const data = await res.json();
+                setReviews(data);
+            } catch (err) {
+                console.error(err);
+                toast.error("Could not load reviews");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchReviews();
+    }, [getToken]);
+
+    const handleRate = async (quality: 'again' | 'hard' | 'good' | 'easy') => {
+        const currentItem = reviews[currentIndex];
+        if (!currentItem) return;
+
+        try {
+            const token = await getToken();
+            const res = await fetch(`${API_URL}/vocabulary/review`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    wordId: currentItem.vocabularyId._id,
+                    quality
+                })
+            });
+
+            if (!res.ok) throw new Error("Failed to submit");
+
+            // Move next
+            if (currentIndex < reviews.length - 1) {
+                setIsFlipped(false);
+                setTimeout(() => setCurrentIndex(prev => prev + 1), 200);
+            } else {
+                setSessionComplete(true);
+                // Trigger confetti or sound here if desired
+            }
+
+        } catch (err) {
+            toast.error("Failed to save progress");
+        }
+    };
+
+    const playAudio = (text: string) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        // Try to match language code if possible, defaults to en-US otherwise
+        // utterance.lang = 'es-ES'; 
+        window.speechSynthesis.speak(utterance);
+    };
+
+    if (loading) return <div className="p-10 text-center text-cyan-400 font-mono">Loading Neural Links...</div>;
+
+    if (reviews.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center p-10 space-y-4">
+                <Medal className="w-16 h-16 text-yellow-400" />
+                <h2 className="text-2xl font-bold text-white">All Caught Up!</h2>
+                <p className="text-cyan-200">No reviews due right now. Keep learning new lessons!</p>
+                <button onClick={onClose} className="px-6 py-2 bg-slate-700 rounded-full text-white hover:bg-slate-600">
+                    Return to Hub
+                </button>
+            </div>
+        );
+    }
+
+    if (sessionComplete) {
+        return (
+            <div className="flex flex-col items-center justify-center p-10 space-y-4 animate-in fade-in zoom-in">
+                <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center border border-green-500">
+                    <Check className="w-10 h-10 text-green-400" />
+                </div>
+                <h2 className="text-2xl font-bold text-white">Session Complete!</h2>
+                <p className="text-cyan-200">You reviewed {reviews.length} words.</p>
+                <button onClick={onClose} className="mt-4 px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-bold shadow-lg shadow-cyan-500/20 transition-all">
+                    Continue
+                </button>
+            </div>
+        );
+    }
+
+    const item = reviews[currentIndex];
+    const vocab = item.vocabularyId;
+
+    return (
+        <div className="flex flex-col items-center max-w-md w-full mx-auto p-4 perspective-1000">
+            {/* Progress Bar */}
+            <div className="w-full h-1 bg-slate-800 rounded-full mb-6 overflow-hidden">
+                <motion.div
+                    className="h-full bg-cyan-500"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${((currentIndex) / reviews.length) * 100}%` }}
+                />
+            </div>
+
+            {/* Card */}
+            <div className="relative w-full aspect-[4/5] cursor-pointer group" onClick={() => setIsFlipped(!isFlipped)}>
+                <motion.div
+                    className="w-full h-full relative preserve-3d transition-all duration-500"
+                    animate={{ rotateY: isFlipped ? 180 : 0 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                    style={{ transformStyle: "preserve-3d" }}
+                >
+                    {/* FRONT */}
+                    <div className="absolute inset-0 backface-hidden bg-slate-900 border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col items-center justify-center p-8">
+                        <span className="text-slate-400 text-sm uppercase tracking-widest mb-4">Translate this</span>
+                        <h2 className="text-3xl md:text-4xl font-bold text-white text-center">{vocab.translation}</h2>
+                        <p className="mt-4 text-slate-500 text-sm italic">{vocab.nativeLanguage}</p>
+                        <div className="absolute bottom-6 text-cyan-500 text-xs animate-pulse">Tap to reveal</div>
+                    </div>
+
+                    {/* BACK */}
+                    <div
+                        className="absolute inset-0 backface-hidden bg-slate-800 border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-900/20 flex flex-col items-center justify-center p-8"
+                        style={{ transform: "rotateY(180deg)" }}
+                    >
+                        <div className="absolute top-4 right-4 text-cyan-400">
+                            <Volume2
+                                className="w-6 h-6 hover:text-white transition-colors"
+                                onClick={(e) => { e.stopPropagation(); playAudio(vocab.word); }}
+                            />
+                        </div>
+
+                        <span className="text-cyan-400 text-sm uppercase tracking-widest mb-2">Foreign Language</span>
+                        <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-2">{vocab.word}</h2>
+                        <span className="text-slate-400 text-sm mb-6">{vocab.language}</span>
+
+                        {vocab.exampleSentence && (
+                            <div className="bg-slate-900/50 p-4 rounded-lg border border-slate-700 w-full">
+                                <p className="text-slate-300 text-center italic text-sm">"{vocab.exampleSentence}"</p>
+                            </div>
+                        )}
+                    </div>
+                </motion.div>
+            </div>
+
+            {/* Controls */}
+            <AnimatePresence>
+                {isFlipped && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 20 }}
+                        className="grid grid-cols-4 gap-3 w-full mt-8"
+                    >
+                        <div className="flex flex-col space-y-1">
+                            <button onClick={() => handleRate('again')} className="p-4 bg-red-500/20 border border-red-500/50 hover:bg-red-500 hover:text-white text-red-400 rounded-xl transition-all flex justify-center items-center">
+                                <RotateCcw className="w-6 h-6" />
+                            </button>
+                            <span className="text-[10px] text-center text-slate-500 uppercase">Again</span>
+                        </div>
+
+                        <div className="flex flex-col space-y-1">
+                            <button onClick={() => handleRate('hard')} className="p-4 bg-orange-500/20 border border-orange-500/50 hover:bg-orange-500 hover:text-white text-orange-400 rounded-xl transition-all flex justify-center items-center">
+                                <span className="font-bold">Hard</span>
+                            </button>
+                            <span className="text-[10px] text-center text-slate-500 uppercase">Hard</span>
+                        </div>
+
+                        <div className="flex flex-col space-y-1">
+                            <button onClick={() => handleRate('good')} className="p-4 bg-blue-500/20 border border-blue-500/50 hover:bg-blue-500 hover:text-white text-blue-400 rounded-xl transition-all flex justify-center items-center">
+                                <ThumbsUp className="w-6 h-6" />
+                            </button>
+                            <span className="text-[10px] text-center text-slate-500 uppercase">Good</span>
+                        </div>
+
+                        <div className="flex flex-col space-y-1">
+                            <button onClick={() => handleRate('easy')} className="p-4 bg-green-500/20 border border-green-500/50 hover:bg-green-500 hover:text-white text-green-400 rounded-xl transition-all flex justify-center items-center">
+                                <Check className="w-6 h-6" />
+                            </button>
+                            <span className="text-[10px] text-center text-slate-500 uppercase">Easy</span>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}

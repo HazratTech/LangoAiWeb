@@ -131,7 +131,7 @@ export default function ProfilePage() {
                                         <Target className="w-6 h-6" />
                                     </div>
                                     <div>
-                                        <p className="text-2xl font-black text-slate-900 dark:text-white">0 XP</p>
+                                        <p className="text-2xl font-black text-slate-900 dark:text-white">{profile.xp || 0} XP</p>
                                         <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">Total XP</p>
                                     </div>
                                 </div>

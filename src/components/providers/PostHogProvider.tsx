@@ -7,9 +7,9 @@ import { useAuth, useUser } from '@clerk/nextjs';
 
 if (typeof window !== 'undefined') {
     posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY || '', {
-        api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
-        person_profiles: 'identified_only', // Reduce costs
-        capture_pageview: false // Managed manually for Next.js routing
+        api_host: `${window.location.origin}/ingest`, // Use local proxy to bypass adblockers
+        person_profiles: 'identified_only',
+        capture_pageview: false // Managed manually
     });
 }
 
@@ -33,13 +33,11 @@ function PostHogPageView() {
     // Track Pageviews
     useEffect(() => {
         if (pathname && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-            let url = window.origin + pathname;
-            if (searchParams?.toString()) {
-                url = url + `?${searchParams.toString()}`;
-            }
+            const url = window.location.href; // More robust than manual construction
             posthog.capture('$pageview', {
                 '$current_url': url,
             });
+            console.log(`[PostHog] Pageview captured: ${url}`);
         }
     }, [pathname, searchParams]);
 

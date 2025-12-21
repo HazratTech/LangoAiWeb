@@ -41,12 +41,12 @@ export default function MessageBubble({ role, content, language = 'English' }: M
                     <ReactMarkdown
                         rehypePlugins={[rehypeRaw]}
                         components={{
-                            // Use <em> for Green Glow Corrections (Clean, No Underline) + TTS
+                            // Use <em> for the "Corrected Sentence" Wrapper (Neutral, but handles TTS)
                             em: ({ node, ...props }) => {
                                 const text = String(props.children);
                                 return (
                                     <span className="inline-flex items-center gap-2 flex-wrap align-middle">
-                                        <span className="not-italic font-bold text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" {...props} />
+                                        <span className="not-italic text-slate-700 dark:text-slate-200" {...props} />
                                         {!isUser && (
                                             <TTSButton
                                                 text={text}
@@ -56,14 +56,25 @@ export default function MessageBubble({ role, content, language = 'English' }: M
                                     </span>
                                 );
                             },
-                            // Use <strong> for Headers (HTML)
-                            strong: ({ node, ...props }) => (
-                                <span className="font-extrabold text-slate-800 dark:text-slate-100" {...props} />
+                            // Use <strong> (Markdown **) for Standard Bold (Headers like **Turkish**)
+                            strong: ({ node, ...props }) => {
+                                return <span className="font-extrabold text-slate-900 dark:text-white" {...props} />;
+                            },
+                            // Use <b> (HTML) for The Specific Correction (Green Highlight)
+                            b: ({ node, ...props }) => (
+                                <span className="font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-1.5 py-0.5 rounded mx-0.5 border border-emerald-200 dark:border-emerald-500/30" {...props} />
                             ),
-                            // Use <del> for Mistakes (Simple Strikethrough)
-                            del: ({ node, ...props }) => (
-                                <span className="font-medium text-rose-500 line-through decoration-2 decoration-rose-500/80 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]" {...props} />
-                            )
+                            // Correction Container
+                            blockquote: ({ node, ...props }) => {
+                                // @ts-ignore - Strip invalid props manually if needed, but simple spread often works if types match or we accept standard HTML attributes.
+                                // ReactMarkdown passes some extra props like 'node' which we already destructured.
+                                // We also should strip 'cite' if it causes issues, but it is valid on blockquote.
+                                // However, we are rendering a 'div', so 'cite' is invalid.
+                                const { ref, cite, ...validProps } = props as any;
+                                return (
+                                    <div className="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 p-4 my-3 rounded-r-xl text-slate-700 dark:text-slate-300 not-italic shadow-sm" {...validProps} />
+                                );
+                            },
                         }}
                     >
                         {content}
