@@ -1,15 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from '@/components/layout/Sidebar';
 import MobileHeader from '@/components/layout/MobileHeader';
+import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import { useUserStatsContext } from '@/context/UserStatsContext';
 
 export default function DashboardLayoutGroup({ children }: { children: React.ReactNode }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const { stats, loading } = useUserStatsContext();
     const router = useRouter();
+    const pathname = usePathname();
+    const isChat = pathname === '/chat';
 
     useEffect(() => {
         if (!loading && stats && !stats.onboardingCompleted) {
@@ -44,15 +47,22 @@ export default function DashboardLayoutGroup({ children }: { children: React.Rea
             <Sidebar isOpen={isMobileOpen} onClose={() => setIsMobileOpen(false)} />
 
             <main className="flex-1 md:ml-72 flex flex-col h-screen overflow-hidden">
-                <div className="md:hidden">
-                    <MobileHeader onOpen={() => setIsMobileOpen(true)} />
-                </div>
+                {!isChat && (
+                    <div className="md:hidden">
+                        <MobileHeader onOpen={() => setIsMobileOpen(true)} />
+                    </div>
+                )}
 
                 {/* Main Content Area - Scrollable */}
                 {/* We DO NOT add padding here to allow full-width pages like Chat. 
                     Individual pages must add their own padding. */}
-                <div className="flex-1 overflow-auto bg-indigo-50 dark:bg-slate-950/50 transition-colors duration-300">
+                <div className={`flex-1 overflow-auto bg-indigo-50 dark:bg-slate-950/50 transition-colors duration-300 ${isChat ? '' : 'pb-20'} md:pb-0`}>
                     {children}
+                </div>
+
+                {/* Mobile Bottom Navigation */}
+                <div className="md:hidden">
+                    <MobileBottomNav />
                 </div>
             </main>
         </div>

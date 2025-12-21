@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
-import { User, Zap, Trophy, Target, Flame } from 'lucide-react';
+import { User, Zap, Trophy, Target, Flame, Settings } from 'lucide-react';
 import { useUserStats } from '@/hooks/useUserStats';
 import { API_URL, API_KEY } from '@/lib/config';
 import Script from 'next/script';
@@ -31,6 +31,13 @@ export default function ProfilePage() {
         <div className="min-h-full pb-20 bg-slate-50 dark:bg-slate-950">
             {/* Header / Hero */}
             <div className="relative bg-slate-900 border-b border-slate-800 pt-10 pb-24 overflow-hidden">
+                {/* Mobile Settings Icon */}
+                <div className="absolute top-4 right-4 z-50 md:hidden">
+                    <Link href="/settings/profile" className="p-2.5 bg-white/10 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/20 transition-colors backdrop-blur-sm border border-white/5">
+                        <Settings className="w-5 h-5" />
+                    </Link>
+                </div>
+
                 <div className="absolute inset-0 bg-[#0f172a] opacity-90" />
                 <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10" />
                 {/* Decorative Grid */}

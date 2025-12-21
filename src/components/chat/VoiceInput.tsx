@@ -198,7 +198,7 @@ export default function VoiceInput({ onTranscribed, userTier, onUpgradeNeeded, i
             onClick={handleToggle}
             disabled={isDisabled || isProcessing}
             className={`
-                p-3 rounded-full transition-all duration-300 flex items-center justify-center shadow-lg relative overflow-hidden group
+                p-2 rounded-full transition-all duration-300 flex items-center justify-center shadow-lg relative overflow-hidden group
                 ${isRecording
                     ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/30'
                     : isPremium
