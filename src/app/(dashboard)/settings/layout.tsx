@@ -1,10 +1,18 @@
 import { SettingsSidebar } from '@/components/settings/SettingsSidebar';
 
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-full pb-20 bg-slate-50 dark:bg-slate-950">
             <div className="max-w-5xl mx-auto px-4 md:px-6 pt-6 md:pt-10">
-                <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-6 md:mb-8 tracking-tight">Settings</h1>
+                <div className="flex items-center gap-4 mb-6 md:mb-8">
+                    <Link href="/profile" className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+                        <ArrowLeft className="w-6 h-6" />
+                    </Link>
+                    <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Settings</h1>
+                </div>
 
                 <div className="flex flex-col md:flex-row gap-6 md:gap-8">
                     {/* Settings Navigation */}

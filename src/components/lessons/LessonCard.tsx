@@ -77,7 +77,7 @@ export default function LessonCard({ id, title, topic, difficulty, language, isC
                         {onDeleteClick && (
                             <button
                                 onClick={handleDelete}
-                                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                             >
                                 <Trash2 className="w-4 h-4" />
                             </button>

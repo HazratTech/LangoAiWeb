@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { MoreHorizontal, Settings, HelpCircle, LogOut } from 'lucide-react';
 import { useClerk } from '@clerk/nextjs';
 
-export default function MoreMenu({ className }: { className?: string }) {
+export default function MoreMenu({ className, onNavClick }: { className?: string, onNavClick?: () => void }) {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const { signOut } = useClerk();
@@ -25,6 +25,11 @@ export default function MoreMenu({ className }: { className?: string }) {
         };
     }, [isOpen]);
 
+    const handleLinkClick = () => {
+        setIsOpen(false);
+        onNavClick?.();
+    };
+
     return (
         <div className={`relative ${className}`} ref={menuRef}>
             {/* Trigger Button */}
@@ -43,9 +48,9 @@ export default function MoreMenu({ className }: { className?: string }) {
                 <div className="absolute left-0 bottom-full mb-2 w-48 bg-slate-900 border border-slate-700/50 rounded-xl shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
                     <div className="p-1.5 space-y-0.5">
                         <Link
-                            href="/settings/billing"
+                            href="/settings/profile"
                             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-                            onClick={() => setIsOpen(false)}
+                            onClick={handleLinkClick}
                         >
                             <Settings className="w-4 h-4 text-indigo-400" />
                             Settings
@@ -53,7 +58,7 @@ export default function MoreMenu({ className }: { className?: string }) {
                         <Link
                             href="/help"
                             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-                            onClick={() => setIsOpen(false)}
+                            onClick={handleLinkClick}
                         >
                             <HelpCircle className="w-4 h-4 text-emerald-400" />
                             Help

@@ -45,25 +45,25 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <div onClick={onClose} className="absolute inset-0" /> {/* Click outside to close */}
 
                 <div className={`
-                    absolute left-0 top-0 bottom-0 w-[85vw] max-w-[320px] bg-slate-950 border-r border-slate-800 p-6 shadow-2xl transition-transform duration-300 flex flex-col
+                    absolute left-0 top-0 bottom-0 w-full max-w-[340px] bg-slate-950 border-r border-slate-800 p-0 shadow-2xl transition-transform duration-300 flex flex-col pb-[env(safe-area-inset-bottom)]
                     ${isOpen ? 'translate-x-0' : '-translate-x-full'}
                 `}>
                     <div className="absolute inset-0 bg-gradient-to-b from-indigo-900/20 to-transparent pointer-events-none" />
 
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 p-2 bg-white/5 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors z-20"
+                        className="absolute top-6 right-6 p-2 bg-white/5 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors z-20"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-6 h-6" />
                     </button>
-                    <SidebarContent pathname={pathname} onNavClick={onClose} />
+                    <SidebarContent pathname={pathname} onNavClick={onClose} isMobile={true} />
                 </div>
             </div>
         </>
     );
 }
 
-function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick?: () => void }) {
+function SidebarContent({ pathname, onNavClick, isMobile = false }: { pathname: string, onNavClick?: () => void, isMobile?: boolean }) {
     const { stats } = useUserStats();
     const { theme, toggleTheme } = useTheme();
 
@@ -71,18 +71,18 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
     const isPremium = stats?.tier && stats.tier !== 'Free';
 
     return (
-        <div className="relative z-10 flex flex-col h-full">
-            <div className="mb-8 flex flex-col px-2 pt-6">
-                <div className="flex items-center gap-3 mb-4">
+        <div className={`relative z-10 flex flex-col h-full ${isMobile ? 'pt-[env(safe-area-inset-top)]' : ''}`}>
+            <div className={`mb-4 md:mb-8 flex flex-col px-6 md:px-2 pt-8 md:pt-6`}>
+                <div className="flex items-center gap-3 mb-6">
                     <div className="relative group cursor-pointer">
                         <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-200" />
-                        <div className="relative w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden shadow-sm">
+                        <div className="relative w-10 h-10 md:w-10 md:h-10 bg-slate-900 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden shadow-sm">
                             <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
                         </div>
                     </div>
                     <div>
                         <div>
-                            <span className="text-xl font-bold text-white tracking-tight block leading-none">
+                            <span className="text-xl md:text-xl font-bold text-white tracking-tight block leading-none">
                                 Langos
                             </span>
                             <span className="text-[10px] font-medium text-indigo-300 uppercase tracking-widest">
@@ -92,7 +92,6 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                     </div>
                 </div>
 
-                {/* AI Status Badge */}
                 {/* AI Status Badge */}
                 <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2 w-full border border-white/5 backdrop-blur-sm">
                     <div className={`w-2 h-2 rounded-full ${stats?.tier === 'Tier2' || stats?.tier === 'Tier3' ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.5)]'} animate-pulse`} />
@@ -104,7 +103,7 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                 </div>
             </div>
 
-            <nav className="flex-1 space-y-1 overflow-y-auto min-h-0 py-2 scrollbar-hide">
+            <nav className={`flex-1 overflow-y-auto min-h-0 py-2 scrollbar-hide px-4 md:px-0 ${isMobile ? 'space-y-2' : 'space-y-1'}`}>
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
                     const Icon = item.icon;
@@ -128,10 +127,12 @@ function SidebarContent({ pathname, onNavClick }: { pathname: string, onNavClick
                         </Link>
                     );
                 })}
-                <MoreMenu />
             </nav>
 
-            <div className="mt-auto pt-6 flex-shrink-0 space-y-4 px-2 pb-6">
+            <div className={`mt-auto pt-4 flex-shrink-0 space-y-4 pb-6 ${isMobile ? 'px-6' : 'px-2'}`}>
+                {/* Fixed More Menu */}
+                <MoreMenu onNavClick={onNavClick} />
+
                 {/* Streak Card */}
                 <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-0.5 border border-slate-700/50 shadow-none">
                     <div className="bg-slate-950/50 rounded-[10px] p-3 backdrop-blur-sm">

@@ -111,43 +111,23 @@ export default function DashboardPage() {
     return (
         <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 pb-32">
 
-            {/* Mission Header */}
-            <div className="relative z-30 rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white p-6 md:p-10 shadow-2xl shadow-indigo-500/10 transition-colors duration-300">
-                {/* Decorative Tech BG - moved to a contained abs div to allowing dropdown overflow */}
-                <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
-                    <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
-                    <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            {/* Mission Header - Mobile Compact & Visual */}
+            <div className="relative z-30 rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white p-5 md:p-8 shadow-2xl shadow-indigo-500/10 transition-colors duration-300 group">
+                {/* Decorative BG - Clipped */}
+                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl">
+                    <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
+                    <div className="absolute top-0 right-0 w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-gradient-to-bl from-indigo-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
                 </div>
 
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                    <div>
-                        <div className="flex items-center gap-2 mb-2 text-indigo-300 font-bold uppercase tracking-wider text-xs">
-                            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                            Mission Control Online
+                <div className="relative z-10">
+                    <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center gap-2 text-indigo-400 font-bold uppercase tracking-wider text-[10px] md:text-xs bg-indigo-500/5 px-2 py-1 rounded-full border border-indigo-500/10">
+                            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.5)]" />
+                            Mission Control
                         </div>
-                        <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
-                            Ready for your next mission, {user?.firstName}? 🚀
-                        </h1>
-                        <p className="text-slate-500 dark:text-slate-400 max-w-xl">
-                            Your AI Tutor is standing by. Continue your {selectedLanguage} journey and unlock new powers.
-                        </p>
-                    </div>
 
-                    {(!stats?.lastDailyClaim || new Date(stats.lastDailyClaim).toDateString() !== new Date().toDateString()) ? (
-                        <button
-                            onClick={handleClaim}
-                            className="group relative px-8 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl font-black text-white shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 hover:scale-105 active:scale-95 transition-all"
-                        >
-                            <div className="flex items-center gap-3">
-                                <span className="text-2xl group-hover:animate-bounce">🎁</span>
-                                <div className="text-left">
-                                    <div className="text-xs font-bold opacity-90 uppercase tracking-wide">Daily Drop</div>
-                                    <div className="text-lg leading-none">Claim Reward</div>
-                                </div>
-                            </div>
-                        </button>
-                    ) : (
-                        <div className="flex flex-col items-end">
+                        {/* Language Selector */}
+                        <div className="shrink-0 relative z-50">
                             <LanguageDropdown
                                 selectedCode={selectedLanguage}
                                 onSelect={async (code) => {
@@ -167,6 +147,73 @@ export default function DashboardPage() {
                                     } catch (e) { console.error("Failed to sync language", e); }
                                 }}
                             />
+                        </div>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-4">
+                        <div className="flex-1 min-w-0 z-10">
+                            {/* Dynamic Greeting */}
+                            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[0.9] mb-2">
+                                <span className="block text-slate-400 dark:text-slate-500 text-xl md:text-2xl font-bold uppercase tracking-wider mb-1">
+                                    {(() => {
+                                        const hour = new Date().getHours();
+                                        if (hour < 12) return 'Good Morning,';
+                                        if (hour < 18) return 'Good Afternoon,';
+                                        return 'Good Evening,';
+                                    })()}
+                                </span>
+                                <div className="flex items-center gap-2 pb-2">
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-600 block truncate max-w-[280px] md:max-w-md">
+                                        {user?.firstName || 'Cadet'}
+                                    </span>
+                                    <span>🚀</span>
+                                </div>
+                            </h1>
+                            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium max-w-[200px] leading-relaxed hidden xs:block">
+                                Your <span className="text-indigo-500 font-bold">{selectedLanguage}</span> mission awaits.
+                            </p>
+                        </div>
+
+                        {/* Hero Visual - Filling the Void */}
+                        <div className="hidden xs:flex absolute right-0 bottom-0 pointer-events-none opacity-20 md:opacity-100 md:static md:w-48 md:h-48 md:-my-10 transition-all duration-500">
+                            <div className="relative">
+                                <div className="absolute inset-0 bg-indigo-500/20 blur-2xl rounded-full animate-pulse" />
+                                <Image
+                                    src="/logo-transparent.png"
+                                    alt="Mascot"
+                                    width={160}
+                                    height={160}
+                                    className="relative z-10 drop-shadow-2xl w-24 h-24 md:w-40 md:h-40 object-contain rotate-[-10deg] group-hover:rotate-0 transition-transform duration-300"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Daily Claim - Integrated seamlessly */}
+                    {(!stats?.lastDailyClaim || new Date(stats.lastDailyClaim).toDateString() !== new Date().toDateString()) && (
+                        <div className="mt-6 md:mt-8">
+                            <button
+                                onClick={handleClaim}
+                                className="w-full md:w-auto md:min-w-[340px] relative px-6 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl font-black text-white shadow-xl shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.02] active:scale-98 transition-all overflow-hidden group/btn"
+                            >
+                                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20 mix-blend-overlay" />
+                                <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover/btn:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
+
+                                <div className="relative flex items-center justify-between gap-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-1.5 bg-white/20 rounded-lg backdrop-blur-sm">
+                                            <span className="text-lg">🎁</span>
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="text-[10px] uppercase tracking-widest font-bold opacity-90">Daily Reward</div>
+                                            <div className="text-sm font-bold opacity-75">Available Now</div>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-1 bg-white/20 px-3 py-1.5 rounded-lg text-sm font-bold backdrop-blur-md whitespace-nowrap">
+                                        Claim <span className="ml-1">→</span>
+                                    </div>
+                                </div>
+                            </button>
                         </div>
                     )}
                 </div>

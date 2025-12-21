@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic } from 'lucide-react';
+import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic, Loader2 } from 'lucide-react';
+
+
 import TTSButton from '@/components/common/TTSButton';
 import confetti from 'canvas-confetti';
 
@@ -103,15 +105,33 @@ const ExerciseView = ({ data, onCorrect, language, isLast, isGenerating }: { dat
         setIsChecked(true);
         let correct = false;
 
+        // Normalize strings for robust comparison (trim spaces, handle undefined)
+        const normalize = (str: string) => str ? str.trim().normalize("NFC") : "";
+
         if (data.type === 'sentence_builder') {
-            correct = buildSentence.join(' ') === data.correctAnswer;
+            const userAns = buildSentence.join(' ');
+            correct = normalize(userAns) === normalize(data.correctAnswer);
         } else {
-            correct = selectedOption === data.correctAnswer;
+            // Fill in Blank
+            correct = normalize(selectedOption || "") === normalize(data.correctAnswer);
+
+            // Fallback: If AI gave index instead of text (rare but possible)
+            if (!correct && !isNaN(Number(data.correctAnswer))) {
+                const idx = Number(data.correctAnswer);
+                if (data.options[idx] === selectedOption) correct = true;
+            }
         }
 
         setIsCorrect(correct);
         if (correct) {
             confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+        } else {
+            console.log("Incorrect Answer Info:", {
+                user: selectedOption,
+                correct: data.correctAnswer,
+                options: data.options,
+                match: selectedOption === data.correctAnswer
+            });
         }
     };
 
@@ -121,7 +141,6 @@ const ExerciseView = ({ data, onCorrect, language, isLast, isGenerating }: { dat
     return (
         <div className="max-w-2xl mx-auto">
             <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-8 text-center">{data.question}</h3>
-
             {/* --- INTERFACE TYPES --- */}
 
             {data.type === 'sentence_builder' && (
@@ -156,7 +175,8 @@ const ExerciseView = ({ data, onCorrect, language, isLast, isGenerating }: { dat
                 </div>
             )}
 
-            {(data.type === 'fill_in_blank' || !data.type) && (
+            {/* Default / Fallback for all other types (Translate, Quiz, Matching, etc.) */}
+            {data.type !== 'sentence_builder' && data.options && (
                 <div className="grid grid-cols-1 gap-3" dir={isRTL ? 'rtl' : 'ltr'}>
                     {data.options.map((opt: string, i: number) => (
                         <button
@@ -177,44 +197,49 @@ const ExerciseView = ({ data, onCorrect, language, isLast, isGenerating }: { dat
                 </div>
             )}
 
-            {/* --- CHECK BUTTON --- */}
-            <div className={`mt-8 transition-all duration-500 ${isChecked ? 'opacity-100' : 'opacity-100'}`}>
-                {isChecked ? (
-                    <div className={`p-4 rounded-xl flex items-center justify-between ${isCorrect ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300'}`}>
-                        <div className="font-bold flex items-center gap-2">
-                            {isCorrect ? <CheckCircle2 /> : '❌'}
-                            {isCorrect ? 'Excellent!' : `Correct answer: ${data.correctAnswer}`}
+            {/* --- CHECK BUTTON (FIXED FOOTER) --- */}
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-all duration-300">
+                <div className="max-w-2xl mx-auto">
+                    {isChecked ? (
+                        <div className={`p-4 rounded-xl flex items-center justify-between animate-in slide-in-from-bottom-4 ${isCorrect ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300'}`}>
+                            <div className="font-bold flex items-center gap-2">
+                                {isCorrect ? <CheckCircle2 className="w-6 h-6" /> : '❌'}
+                                <span className="text-sm sm:text-base">{isCorrect ? 'Excellent!' : `Correct: ${data.correctAnswer}`}</span>
+                            </div>
+                            {isCorrect && (
+                                <button
+                                    onClick={onCorrect}
+                                    disabled={isGenerating}
+                                    className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold shadow-lg hover:bg-green-700 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2 active:scale-95 transition-transform"
+                                >
+                                    {isGenerating ? (
+                                        <div className="flex items-center gap-2">
+                                            <Loader2 className="w-5 h-5 animate-spin" />
+                                            <span>Building Mission...</span>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            {isLast ? 'Finish' : 'Next'} <ArrowRight className="w-5 h-5" />
+                                        </>
+                                    )}
+                                </button>
+                            )}
+                            {!isCorrect && (
+                                <button onClick={() => { setIsChecked(false); setBuildSentence([]); setSelectedOption(null); }} className="px-6 py-3 bg-rose-600 text-white rounded-lg font-bold shadow-lg hover:bg-rose-700 active:scale-95 transition-transform">
+                                    Retry
+                                </button>
+                            )}
                         </div>
-                        {isCorrect && (
-                            <button
-                                onClick={onCorrect}
-                                disabled={isGenerating}
-                                className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold shadow-lg hover:bg-green-700 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2"
-                            >
-                                {isGenerating ? (
-                                    <>
-                                        <span className="animate-spin">⚡</span> Generating...
-                                    </>
-                                ) : (
-                                    isLast ? 'Complete & Continue' : 'Continue'
-                                )}
-                            </button>
-                        )}
-                        {!isCorrect && (
-                            <button onClick={() => { setIsChecked(false); setBuildSentence([]); setSelectedOption(null); }} className="px-4 py-2 bg-rose-600 text-white rounded-lg font-bold shadow-lg hover:bg-rose-700">
-                                Try Again
-                            </button>
-                        )}
-                    </div>
-                ) : (
-                    <button
-                        onClick={checkAnswer}
-                        disabled={!selectedOption && buildSentence.length === 0}
-                        className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-indigo-700 transition-colors"
-                    >
-                        Check Answer
-                    </button>
-                )}
+                    ) : (
+                        <button
+                            onClick={checkAnswer}
+                            disabled={!selectedOption && buildSentence.length === 0}
+                            className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-indigo-700 active:scale-95 transition-all"
+                        >
+                            Check Answer
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );
@@ -277,34 +302,36 @@ export default function LessonRunner({ lesson, onComplete, isGenerating = false 
 
             {/* Navigation Footer (Hidden for Exercises which have their own flow) */}
             {currentModule?.type !== 'exercise' && (
-                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50">
-                    <div className="max-w-4xl mx-auto flex justify-between items-center">
+                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 pb-[env(safe-area-inset-bottom)]">
+                    <div className="max-w-4xl mx-auto flex gap-3 items-center">
                         <button
                             onClick={() => setCurrentIndex(p => Math.max(0, p - 1))}
                             disabled={currentIndex === 0}
-                            className="p-3 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full disabled:opacity-30"
+                            className="p-3.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl disabled:opacity-30 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all shrink-0"
                         >
-                            <ChevronLeft />
+                            <ChevronLeft className="w-6 h-6" />
                         </button>
 
                         <button
                             onClick={handleNext}
                             disabled={isGenerating}
-                            className={`px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed`}
+                            className={`flex-1 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed`}
                         >
                             {isGenerating ? (
-                                <>
-                                    <span className="animate-spin text-xl">⚡</span> Generating...
-                                </>
+                                <div className="flex items-center gap-2">
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <span>Generating...</span>
+                                </div>
                             ) : (
                                 <>
                                     {isLast ? 'Complete' : 'Continue'} <ArrowRight className="w-5 h-5" />
                                 </>
                             )}
                         </button>
-                    </div>
-                </div>
+                    </div >
+                </div >
             )}
-        </div>
+
+        </div >
     );
 }

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, RotateCcw, ThumbsUp, Medal, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
+import TTSButton from "@/components/common/TTSButton";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
 
@@ -28,6 +29,7 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [processing, setProcessing] = useState(false); // Lock for animation
     const [sessionComplete, setSessionComplete] = useState(false);
 
     // Fetch Reviews
@@ -52,8 +54,12 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
     }, [getToken]);
 
     const handleRate = async (quality: 'again' | 'hard' | 'good' | 'easy') => {
+        if (processing) return;
+
         const currentItem = reviews[currentIndex];
         if (!currentItem) return;
+
+        setProcessing(true);
 
         try {
             const token = await getToken();
@@ -74,7 +80,11 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
             // Move next
             if (currentIndex < reviews.length - 1) {
                 setIsFlipped(false);
-                setTimeout(() => setCurrentIndex(prev => prev + 1), 200);
+                // Wait for animation to finish (400ms) before swapping content
+                setTimeout(() => {
+                    setCurrentIndex(prev => prev + 1);
+                    setProcessing(false);
+                }, 400);
             } else {
                 setSessionComplete(true);
                 // Trigger confetti or sound here if desired
@@ -82,15 +92,11 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
 
         } catch (err) {
             toast.error("Failed to save progress");
+            setProcessing(false);
         }
     };
 
-    const playAudio = (text: string) => {
-        const utterance = new SpeechSynthesisUtterance(text);
-        // Try to match language code if possible, defaults to en-US otherwise
-        // utterance.lang = 'es-ES'; 
-        window.speechSynthesis.speak(utterance);
-    };
+
 
     if (loading) return <div className="p-10 text-center text-cyan-400 font-mono">Loading Neural Links...</div>;
 
@@ -139,9 +145,9 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
             {/* Card */}
             <div className="relative w-full aspect-[4/5] cursor-pointer group" onClick={() => setIsFlipped(!isFlipped)}>
                 <motion.div
-                    className="w-full h-full relative preserve-3d transition-all duration-500"
+                    className="w-full h-full relative preserve-3d"
                     animate={{ rotateY: isFlipped ? 180 : 0 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
                     style={{ transformStyle: "preserve-3d" }}
                 >
                     {/* FRONT */}
@@ -158,10 +164,13 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                         style={{ transform: "rotateY(180deg)" }}
                     >
                         <div className="absolute top-4 right-4 text-cyan-400">
-                            <Volume2
-                                className="w-6 h-6 hover:text-white transition-colors"
-                                onClick={(e) => { e.stopPropagation(); playAudio(vocab.word); }}
-                            />
+                            <TTSButton
+                                text={vocab.word}
+                                language={vocab.language}
+                                className="hover:text-white transition-colors text-cyan-400"
+                            >
+                                <Volume2 className="w-6 h-6" />
+                            </TTSButton>
                         </div>
 
                         <span className="text-cyan-400 text-sm uppercase tracking-widest mb-2">Foreign Language</span>
@@ -187,28 +196,28 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                         className="grid grid-cols-4 gap-3 w-full mt-8"
                     >
                         <div className="flex flex-col space-y-1">
-                            <button onClick={() => handleRate('again')} className="p-4 bg-red-500/20 border border-red-500/50 hover:bg-red-500 hover:text-white text-red-400 rounded-xl transition-all flex justify-center items-center">
+                            <button disabled={processing} onClick={() => handleRate('again')} className="p-4 bg-red-500/20 border border-red-500/50 hover:bg-red-500 hover:text-white text-red-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
                                 <RotateCcw className="w-6 h-6" />
                             </button>
                             <span className="text-[10px] text-center text-slate-500 uppercase">Again</span>
                         </div>
 
                         <div className="flex flex-col space-y-1">
-                            <button onClick={() => handleRate('hard')} className="p-4 bg-orange-500/20 border border-orange-500/50 hover:bg-orange-500 hover:text-white text-orange-400 rounded-xl transition-all flex justify-center items-center">
+                            <button disabled={processing} onClick={() => handleRate('hard')} className="p-4 bg-orange-500/20 border border-orange-500/50 hover:bg-orange-500 hover:text-white text-orange-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
                                 <span className="font-bold">Hard</span>
                             </button>
                             <span className="text-[10px] text-center text-slate-500 uppercase">Hard</span>
                         </div>
 
                         <div className="flex flex-col space-y-1">
-                            <button onClick={() => handleRate('good')} className="p-4 bg-blue-500/20 border border-blue-500/50 hover:bg-blue-500 hover:text-white text-blue-400 rounded-xl transition-all flex justify-center items-center">
+                            <button disabled={processing} onClick={() => handleRate('good')} className="p-4 bg-blue-500/20 border border-blue-500/50 hover:bg-blue-500 hover:text-white text-blue-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
                                 <ThumbsUp className="w-6 h-6" />
                             </button>
                             <span className="text-[10px] text-center text-slate-500 uppercase">Good</span>
                         </div>
 
                         <div className="flex flex-col space-y-1">
-                            <button onClick={() => handleRate('easy')} className="p-4 bg-green-500/20 border border-green-500/50 hover:bg-green-500 hover:text-white text-green-400 rounded-xl transition-all flex justify-center items-center">
+                            <button disabled={processing} onClick={() => handleRate('easy')} className="p-4 bg-green-500/20 border border-green-500/50 hover:bg-green-500 hover:text-white text-green-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
                                 <Check className="w-6 h-6" />
                             </button>
                             <span className="text-[10px] text-center text-slate-500 uppercase">Easy</span>

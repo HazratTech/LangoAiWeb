@@ -233,7 +233,7 @@ export default function AlphabetPage() {
                             variants={containerVariants}
                             initial="hidden"
                             animate="show"
-                            className={`grid ${isCompact ? 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12' : 'grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8'} gap-3`}
+                            className={`grid ${isCompact ? 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12' : 'grid-cols-3 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8'} gap-2 sm:gap-3`}
                         >
                             {items.map((item, i) => (
                                 <motion.button

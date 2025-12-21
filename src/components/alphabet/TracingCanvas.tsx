@@ -112,22 +112,33 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         }
     }, [char, initBuffers]);
 
+    // Coordinate mapping for responsive canvas
+    const getPointerPos = (e: any) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return { x: 0, y: 0 };
+
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        // Calculate scaling factors (internal resolution vs displayed size)
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    };
+
     // Drawing Handlers
     const startDrawing = (e: any) => {
         const maskCanvas = maskCanvasRef.current;
         if (!maskCanvas) return;
-
-        // Mouse/Touch pos logic
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-
         const ctx = maskCanvas.getContext('2d');
         if (!ctx) return;
+
+        const { x, y } = getPointerPos(e);
 
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -137,29 +148,23 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
     const draw = (e: any) => {
         if (!isDrawing) return;
         const maskCanvas = maskCanvasRef.current;
-        const canvas = canvasRef.current;
-        if (!maskCanvas || !canvas) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
+        if (!maskCanvas) return;
 
         const ctx = maskCanvas.getContext('2d');
         if (!ctx) return;
-        if ('touches' in e) e.preventDefault();
+        if ('touches' in e) e.preventDefault(); // Stop scrolling on mobile!
+
+        const { x, y } = getPointerPos(e);
 
         // Draw Thick "Wiper" Stroke on Mask
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 45; // Big brush for revealing!
-        ctx.strokeStyle = '#000000'; // Color doesn't matter for mask, just alpha
+        ctx.lineWidth = 45; // internal scale brush
+        ctx.strokeStyle = '#000000';
 
         ctx.lineTo(x, y);
         ctx.stroke();
 
-        // Update the screen
         renderCanvas();
         setHasDrawn(true);
     };
@@ -169,7 +174,7 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         const ctx = maskCanvasRef.current?.getContext('2d');
         ctx?.closePath();
 
-        // Simple "Done" trigger without score
+
         if (onComplete) onComplete(100);
     };
 
@@ -179,19 +184,21 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         if (canvas && maskCanvas) {
             const mCtx = maskCanvas.getContext('2d');
             mCtx?.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-            renderCanvas(); // Redraw (will show only guide)
+            renderCanvas();
         }
         setHasDrawn(false);
     };
 
     return (
-        <div className="flex flex-col items-center gap-6 w-full">
-            <div className="relative group">
+        <div className="flex flex-col items-center gap-6 w-full max-w-[320px] mx-auto">
+            <div className="relative group w-full aspect-square">
                 <div className="absolute -inset-1 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 rounded-[2rem] opacity-30 blur group-hover:opacity-60 transition duration-500"></div>
+
+                {/* Canvas with fixed INTERNAL resolution but Fluid CSS width */}
                 <canvas
                     ref={canvasRef}
-                    width={320}
-                    height={320}
+                    width={600}
+                    height={600}
                     onMouseDown={startDrawing}
                     onMouseMove={draw}
                     onMouseUp={stopDrawing}
@@ -199,7 +206,8 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
                     onTouchStart={startDrawing}
                     onTouchMove={draw}
                     onTouchEnd={stopDrawing}
-                    className="relative bg-white rounded-[1.8rem] cursor-crosshair touch-none shadow-xl"
+                    className="relative w-full h-full bg-white rounded-[1.8rem] cursor-crosshair touch-none shadow-xl"
+                    style={{ touchAction: 'none' }} // Critical for preventing scroll
                 />
             </div>
 
