@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, X, Pencil, ArrowRight, Loader2, Cpu, Database, Play, LayoutGrid, List } from 'lucide-react';
+import { X, Pencil, ArrowRight, Loader2, Cpu, Database, Play, LayoutGrid, List } from 'lucide-react';
 import { useUserStatsContext } from '@/context/UserStatsContext';
 import { useAuth } from '@clerk/nextjs';
 import { API_URL, API_KEY } from '@/lib/config';
@@ -23,7 +23,20 @@ export default function AlphabetPage() {
     const [isTracing, setIsTracing] = useState(false);
     const [aiData, setAiData] = useState<any>(null);
     const [isLoadingAI, setIsLoadingAI] = useState(false);
+    // Initialize viewMode from localStorage (client-side only)
     const [viewMode, setViewMode] = useState<'default' | 'grouped'>('grouped');
+
+    useEffect(() => {
+        const savedMode = localStorage.getItem('alphabetViewMode');
+        if (savedMode === 'default' || savedMode === 'grouped') {
+            setViewMode(savedMode);
+        }
+    }, []);
+
+    const handleViewModeChange = (mode: 'default' | 'grouped') => {
+        setViewMode(mode);
+        localStorage.setItem('alphabetViewMode', mode);
+    };
 
     // Dynamic List State
     const [alphabetList, setAlphabetList] = useState<Alphabet[]>([]);
@@ -68,17 +81,18 @@ export default function AlphabetPage() {
     }, [currentLang, getToken]);
 
 
+
+
     const handleCharClick = async (char: Alphabet) => {
         setSelectedChar(char);
         setIsTracing(false);
         setAiData(null);
         setIsLoadingAI(true);
+        // Audio functionality removed per user request (Manual System planned)
 
         // Fetch AI Details
         try {
             const token = await getToken();
-            setIsLoadingAI(true);
-            setAiData(null);
             const response = await fetch(`${API_URL}/api/alphabet/details`, {
                 method: 'POST',
                 headers: {
@@ -96,6 +110,9 @@ export default function AlphabetPage() {
             if (response.ok) {
                 const data = await response.json();
                 setAiData(data);
+                setAiData(data);
+                // Audio auto-play removed
+                // if (!char.sound && data.sound) { ... }
             } else {
                 console.error("AI Fetch Failed");
                 toast.error("Could not load details");
@@ -110,7 +127,12 @@ export default function AlphabetPage() {
 
     const handleTracingComplete = (score: number) => {
         toast.success("Great job!");
-        setTimeout(() => setIsTracing(false), 1000);
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+        setTimeout(() => setIsTracing(false), 1500);
     };
 
     const containerVariants = {
@@ -162,14 +184,14 @@ export default function AlphabetPage() {
                     {/* View Toggle */}
                     <div className="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex items-center shadow-inner">
                         <button
-                            onClick={() => setViewMode('grouped')}
+                            onClick={() => handleViewModeChange('grouped')}
                             className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'grouped' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                         >
                             <List className="w-4 h-4" />
                             Grouped
                         </button>
                         <button
-                            onClick={() => setViewMode('default')}
+                            onClick={() => handleViewModeChange('default')}
                             className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all ${viewMode === 'default' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
@@ -294,12 +316,15 @@ export default function AlphabetPage() {
                             <div className="p-8 md:p-12 flex flex-col items-center text-center relative z-10">
                                 {!isTracing ? (
                                     <>
-                                        {/* Large Letter */}
+                                        {/* Large Letter & Audio */}
                                         <div className="mb-10 relative group">
                                             <div className="absolute -inset-4 bg-indigo-500/20 rounded-full blur-2xl group-hover:bg-indigo-500/30 transition-all" />
                                             <div className="text-[8rem] md:text-[10rem] font-black text-slate-900 dark:text-white relative leading-none select-none">
                                                 {selectedChar.char}
                                             </div>
+
+
+
                                             {selectedChar.sound && (
                                                 <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-indigo-300 px-4 py-1 rounded-full text-sm font-bold font-mono">
                                                     /{selectedChar.sound}/
@@ -318,11 +343,15 @@ export default function AlphabetPage() {
                                                 <motion.div
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
-                                                    className="space-y-3"
+                                                    className="space-y-3 relative"
                                                 >
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Example Usage</span>
-                                                        <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{aiData.exampleWord}</h3>
+                                                        <div className="flex items-center justify-center gap-3">
+                                                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{aiData.exampleWord}</h3>
+                                                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{aiData.exampleWord}</h3>
+                                                            {/* Play Word Audio REMOVED */}
+                                                        </div>
                                                         <p className="text-slate-500 dark:text-slate-400">{aiData.exampleMeaning}</p>
                                                     </div>
 
