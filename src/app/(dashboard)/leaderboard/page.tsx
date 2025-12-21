@@ -5,7 +5,7 @@ import { useAuth, useUser } from "@clerk/nextjs";
 import { Crown, Medal, Trophy, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+import { API_URL } from "@/lib/config";
 
 interface LeaderboardUser {
     googleId: string;
@@ -24,12 +24,8 @@ export default function LeaderboardPage() {
         const fetchLeaderboard = async () => {
             try {
                 const token = await getToken();
-                // API_URL already includes /api, so we just append the route endpoint without /api prefix if API_URL ends with it, 
-                // BUT typically API_URL is the base. Let's assume API_URL is '.../api' based on the constant definition.
-                // The constant is: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
-                // So calling `${API_URL}/api/...` makes it `.../api/api/...`.
-                // Correct Endpoint: /api/user/leaderboard
-                const res = await fetch(`${API_URL}/user/leaderboard`, {
+
+                const res = await fetch(`${API_URL}/api/user/leaderboard`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) {
