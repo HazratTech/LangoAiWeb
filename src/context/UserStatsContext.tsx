@@ -17,7 +17,14 @@ interface UserStats {
     lessonsCompleted?: number;
     currentStreak?: number; // Sometimes API returns currentStreak
     lastDailyClaim?: string;
-    languageProgress?: Record<string, any>;
+    languageProgress?: Record<string, {
+        xp: number;
+        level: number;
+        streak: number;
+        currentUnit: number;
+        currentLesson: number;
+        masteredCharacters?: string[];
+    }>;
     referralCode?: string;
     referralCount?: number;
     dailyAdCount?: number;
