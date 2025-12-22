@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
                     '/search/'
                 ],
             },
-            // Block AI Scrapers / Training Bots explicitly (Valid Replacement for 'ai-train=no')
+            // Standard approach to block AI scrapers via User-Agent (No custom directives)
             {
                 userAgent: ['GPTBot', 'Google-Extended', 'CCBot', 'FacebookBot', 'anthropic-ai'],
                 disallow: ['/']

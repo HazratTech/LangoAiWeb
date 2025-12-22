@@ -199,6 +199,16 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
                     ref={canvasRef}
                     width={600}
                     height={600}
+                    role="img"
+                    aria-label={`Trace the letter ${char}. Use mouse or touch to draw. Press Enter to simulate completion.`}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setIsDrawing(false);
+                            if (onComplete) onComplete(100);
+                        }
+                    }}
                     onMouseDown={startDrawing}
                     onMouseMove={draw}
                     onMouseUp={stopDrawing}
@@ -206,7 +216,7 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
                     onTouchStart={startDrawing}
                     onTouchMove={draw}
                     onTouchEnd={stopDrawing}
-                    className="relative w-full h-full bg-white rounded-[1.8rem] cursor-crosshair touch-none shadow-xl"
+                    className="relative w-full h-full bg-white rounded-[1.8rem] cursor-crosshair touch-none shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500"
                     style={{ touchAction: 'none' }} // Critical for preventing scroll
                 />
             </div>
