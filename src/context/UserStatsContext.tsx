@@ -46,6 +46,7 @@ interface UserStats {
 interface UserStatsContextType {
     stats: UserStats | null;
     loading: boolean;
+    error: string | null;
     refreshStats: () => Promise<void>;
 }
 
@@ -56,6 +57,7 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
 
     // Initialize as null to match Server (avoids Hydration Mismatch)
     const [stats, setStats] = useState<UserStats | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     // Initial Cache Load (Client Only)
     useEffect(() => {
@@ -77,17 +79,23 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
 
     const refreshStats = useCallback(async () => {
         if (!userId) return;
+        setError(null);
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/stats`, {
+                method: 'GET',
+                cache: 'no-store',
                 headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
+
             if (res.ok) {
                 const data = await res.json();
                 setStats(data);
                 localStorage.setItem('user_stats_v2', JSON.stringify(data));
             } else {
                 console.error("Stats API Error:", res.status, res.statusText);
+                setError(`Failed to fetch stats: ${res.statusText}`);
+
                 // If unauthorized, clear cache/stats
                 if (res.status === 401) {
                     setStats(null);
@@ -95,8 +103,9 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
                 }
                 // If 500, keep existing cache (fallback) if any
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to fetch stats:', error);
+            setError(error.message || 'Network error');
             // Keep stats if we have them from cache
         } finally {
             setLoading(false);
@@ -117,7 +126,7 @@ export function UserStatsProvider({ children }: { children: React.ReactNode }) {
     }, [isLoaded, userId, refreshStats]);
 
     return (
-        <UserStatsContext.Provider value={{ stats, loading, refreshStats }}>
+        <UserStatsContext.Provider value={{ stats, loading, error, refreshStats }}>
             {children}
         </UserStatsContext.Provider>
     );

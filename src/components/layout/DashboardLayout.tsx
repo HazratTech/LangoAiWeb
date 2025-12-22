@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/layout/Sidebar';
 import MobileHeader from '@/components/layout/MobileHeader';
 import { useUserStatsContext } from '@/context/UserStatsContext';
+import { GlobalLoading } from '@/components/ui/GlobalLoading';
+import { GlobalError } from '@/components/ui/GlobalError';
 
 export default function DashboardLayout({ children, noPadding = false }: { children: React.ReactNode, noPadding?: boolean }) {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
-    const { stats, loading } = useUserStatsContext();
+    const { stats, loading, error } = useUserStatsContext();
     const router = useRouter();
 
     useEffect(() => {
@@ -20,22 +22,19 @@ export default function DashboardLayout({ children, noPadding = false }: { child
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-indigo-50 flex items-center justify-center">
-                <div className="animate-spin w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full" />
+            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+                <GlobalLoading message="Syncing your progress..." />
             </div>
         );
     }
 
-    if (!stats) {
+    if (error) {
         return (
             <div className="min-h-screen bg-indigo-50 flex flex-col items-center justify-center p-4">
-                <p className="text-slate-600 mb-4">Failed to load agent profile.</p>
-                <button
-                    onClick={() => window.location.reload()}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
-                >
-                    Retry Connection
-                </button>
+                <GlobalError
+                    message={error}
+                    onRetry={() => window.location.reload()}
+                />
             </div>
         );
     }

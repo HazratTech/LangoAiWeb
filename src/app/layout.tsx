@@ -115,6 +115,23 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <head>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function() {
+                  try {
+                    var localTheme = localStorage.getItem('theme');
+                    var supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    if (localTheme === 'dark' || (!localTheme && supportDarkMode)) {
+                      document.documentElement.classList.add('dark');
+                    } else {
+                      document.documentElement.classList.remove('dark');
+                    }
+                  } catch (e) {}
+                })();
+              `,
+            }}
+          />
           <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
           <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32" />
           <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
