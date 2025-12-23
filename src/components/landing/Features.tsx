@@ -4,7 +4,7 @@ import { MessageCircle, CheckCircle2, TrendingUp, Mic, Layers, Trophy } from 'lu
 
 export default function Features() {
     return (
-        <section id="features" className="py-24 bg-slate-50 relative overflow-hidden">
+        <section className="py-24 bg-slate-50 relative overflow-hidden">
             {/* Background Decoration */}
             <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-indigo-100/50 rounded-full blur-[100px] -z-10" />
 

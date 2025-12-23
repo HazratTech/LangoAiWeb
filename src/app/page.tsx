@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Hero from "@/components/landing/Hero";
 import StatsBanner from "@/components/landing/StatsBanner";
 import Features from "@/components/landing/Features";
+import AppFeatures from "@/components/landing/AppFeatures";
 import PricingPreview from "@/components/landing/PricingPreview";
 import RoadmapTeaser from "@/components/landing/RoadmapTeaser";
 
@@ -28,9 +29,18 @@ export default function Home() {
 
   const scrollToSection = (id: string) => {
     setIsMenuOpen(false);
+    console.log(`Trying to scroll to: ${id}`);
     const element = document.getElementById(id);
     if (element) {
+      console.log('Element found, scrolling...');
       element.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      console.error(`Element with id ${id} not found!`);
+      // Fallback: waiting a tick in case of hydration mismatches
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
     }
   };
 
@@ -48,8 +58,8 @@ export default function Home() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
-            <button onClick={() => scrollToSection('features')} className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">Features</button>
-            <button onClick={() => scrollToSection('how-it-works')} className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">Method</button>
+            <button onClick={() => scrollToSection('features-section')} className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">Features</button>
+            <button onClick={() => scrollToSection('method-section')} className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">Method</button>
             <Link href="/pricing" className="text-sm font-bold text-slate-600 hover:text-indigo-600 transition-colors">Pricing</Link>
           </div>
 
@@ -76,8 +86,8 @@ export default function Home() {
       {isMenuOpen && (
         <div className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl md:hidden pt-24 px-6 animate-fade-in-down">
           <div className="flex flex-col gap-6 text-center">
-            <button onClick={() => scrollToSection('features')} className="text-2xl font-bold text-slate-800 hover:text-indigo-600">Features</button>
-            <button onClick={() => scrollToSection('how-it-works')} className="text-2xl font-bold text-slate-800 hover:text-indigo-600">Method</button>
+            <button onClick={() => scrollToSection('features-section')} className="text-2xl font-bold text-slate-800 hover:text-indigo-600">Features</button>
+            <button onClick={() => scrollToSection('method-section')} className="text-2xl font-bold text-slate-800 hover:text-indigo-600">Method</button>
             <Link href="/pricing" onClick={() => setIsMenuOpen(false)} className="text-2xl font-bold text-slate-800 hover:text-indigo-600">Pricing</Link>
             <hr className="border-slate-100 my-4" />
             <Link href={isSignedIn ? "/dashboard" : "/sign-in"} onClick={() => setIsMenuOpen(false)}>
@@ -94,6 +104,14 @@ export default function Home() {
 
       {/* Trust Stats - No Fake Reviews */}
       <StatsBanner />
+
+      <div id="method-section" className="scroll-mt-24">
+        <Features />
+      </div>
+
+      <div id="features-section" className="scroll-mt-24">
+        <AppFeatures />
+      </div>
 
       {/* Product Roadmap - The Future */}
       <RoadmapTeaser />

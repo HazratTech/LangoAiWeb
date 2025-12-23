@@ -9,9 +9,12 @@ export default function Hero() {
     const { isSignedIn } = useAuth();
 
     const scrollToFeatures = () => {
-        const element = document.getElementById('features');
+        const element = document.getElementById('features-section-anchor');
         if (element) {
+            console.log('Hero: Scrolling to features-section');
             element.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            console.error('Hero: Features section not found');
         }
     };
 
