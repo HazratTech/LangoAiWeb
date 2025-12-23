@@ -350,6 +350,7 @@ export default function PricingPage() {
                             tokens="25 Gems"
                             desc="Perfect for getting started."
                             features={[
+                                "Model: GPT-4o Mini",
                                 "25 Gems / Month",
                                 "Basic AI Voices",
                                 "Daily Streak Rewards",
@@ -398,14 +399,15 @@ export default function PricingPage() {
                                     discount={discountLabel}
                                     subPrice={'/mo'} // Removed conditional INR check, just use /mo
                                     tokens={`${plan.tokens} Gems`}
-                                    desc={isPro ? "For serious learners." : "Everything in Free, plus:"}
                                     features={isPro ? [
+                                        "Model: GPT-4o",
                                         "1,500 Gems / Month",
                                         "Ultra-Realistic AI Voices",
                                         "Unlimited Speaking Practice",
                                         "Early Access Features"
                                     ] : [
-                                        "300 Gems / Month",
+                                        "Model: GPT-4o",
+                                        "350 Gems / Month",
                                         "Ad-Free Experience",
                                         "Standard AI Voices",
                                         "Advanced Progress Stats"

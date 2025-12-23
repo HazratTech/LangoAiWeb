@@ -5,6 +5,7 @@ import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { useUserStats } from './useUserStats';
 import { useUpgradeModal } from '@/context/UpgradeModalContext';
+import { toast } from 'sonner';
 
 export interface Message {
     role: 'user' | 'system' | 'assistant';
@@ -136,6 +137,15 @@ export const useChat = () => {
                 setMessages((prev) => [...prev, aiMsg]);
                 fetchConversations(); // Refresh list to show latest msg
                 refreshStats(); // Update gems/tokens
+
+                // NEW: Gem Feedback
+                if (data.remaining !== undefined) {
+                    toast.success(`💎 You have ${Math.floor(data.remaining)} gems left this month`, {
+                        duration: 3000,
+                        position: 'top-center',
+                        style: { background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0' }
+                    });
+                }
             }
         } catch (error) {
             console.error(error);
