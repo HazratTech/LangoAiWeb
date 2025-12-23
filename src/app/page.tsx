@@ -9,6 +9,7 @@ import Hero from "@/components/landing/Hero";
 import StatsBanner from "@/components/landing/StatsBanner";
 import Features from "@/components/landing/Features";
 import PricingPreview from "@/components/landing/PricingPreview";
+import RoadmapTeaser from "@/components/landing/RoadmapTeaser";
 
 export default function Home() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -94,8 +95,8 @@ export default function Home() {
       {/* Trust Stats - No Fake Reviews */}
       <StatsBanner />
 
-      {/* Creative Feature Showcase */}
-      <Features />
+      {/* Product Roadmap - The Future */}
+      <RoadmapTeaser />
 
       {/* Pricing Preview - Mobile Discoverability */}
       <PricingPreview />
