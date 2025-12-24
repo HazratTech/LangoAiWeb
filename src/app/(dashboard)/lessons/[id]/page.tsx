@@ -10,7 +10,10 @@ import ReactMarkdown from 'react-markdown';
 import Flashcard from '@/components/lessons/Flashcard';
 import QuizComponent from '@/components/lessons/QuizComponent';
 import TTSButton from '@/components/common/TTSButton';
-import LessonRunner from '@/components/lessons/LessonRunner'; // MEANINGFUL UPGRADE
+// import LessonRunner from '@/components/lessons/LessonRunner'; // REMOVED STATIC IMPORT
+import dynamic from 'next/dynamic';
+const LessonRunner = dynamic(() => import('@/components/lessons/LessonRunner'), { ssr: false });
+
 import { Book, LayoutGrid, ChevronLeft, ChevronRight, GraduationCap, Play, CheckCircle2, Award, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
@@ -226,7 +229,7 @@ export default function LessonDetailPage() {
                 </div>
 
                 <div className="flex-1 py-8">
-                    <LessonRunner lesson={lesson} onComplete={() => handleComplete()} isGenerating={isGenerating} />
+                    <LessonRunner lesson={lesson} onComplete={(score) => handleComplete(score)} isGenerating={isGenerating} isExam={lesson.type === 'exam'} />
                 </div>
             </div>
         );

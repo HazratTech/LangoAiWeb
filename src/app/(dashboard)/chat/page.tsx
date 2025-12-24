@@ -11,7 +11,6 @@ import { useChat } from '@/hooks/useChat';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import { LANGUAGES as SUPPORTED_LANGUAGES } from '@/constants/languages';
 import NewChatModal from '@/components/chat/NewChatModal';
 
 

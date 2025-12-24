@@ -13,7 +13,6 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import { LANGUAGES } from '@/constants/languages';
 import { useUserStats } from '@/hooks/useUserStats';
 import LanguageDropdown from '@/components/ui/LanguageDropdown';
 import { calculateLevel, getBadge } from '@/lib/levelUtils';

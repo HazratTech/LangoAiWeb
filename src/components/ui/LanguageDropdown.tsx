@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check, Search } from 'lucide-react';
 import Image from 'next/image';
-import { LANGUAGES } from '@/constants/languages';
+import { LANGUAGES } from '@/config/languages';
 
 interface LanguageDropdownProps {
     selectedCode: string; // The language CODE (e.g. 'Spanish')
@@ -49,7 +49,7 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                 <div className="flex items-center gap-3">
                     <div className="w-6 h-4 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
                         <Image
-                            src={selectedLang.imagePath || ''}
+                            src={selectedLang.flag || ''}
                             alt={selectedLang.label}
                             fill
                             className="object-cover"
@@ -103,7 +103,7 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                                         <div className="flex items-center gap-3">
                                             <div className="w-6 h-4 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
                                                 <Image
-                                                    src={lang.imagePath || ''}
+                                                    src={lang.flag || ''}
                                                     alt={lang.label}
                                                     fill
                                                     className="object-cover"

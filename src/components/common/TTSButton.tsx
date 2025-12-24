@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth } from '@clerk/nextjs';
 import { useUserStats } from '@/hooks/useUserStats';
+import { getLanguageConfig } from '@/config/languages';
 
 interface TTSButtonProps {
     text: string;
@@ -35,24 +36,8 @@ export default function TTSButton({ text, language, children, className }: TTSBu
         // Function to play Browser TTS (Fallback/Default)
         const playBrowserTTS = () => {
             const u = new SpeechSynthesisUtterance(text);
-            // Simple mapping for browser TTS
-            if (language === 'Spanish') u.lang = 'es-ES';
-            else if (language === 'French') u.lang = 'fr-FR';
-            else if (language === 'German') u.lang = 'de-DE';
-            else if (language === 'Japanese') u.lang = 'ja-JP';
-            else if (language === 'Korean') u.lang = 'ko-KR';
-            else if (language === 'Chinese') u.lang = 'zh-CN';
-            else if (language === 'Arabic') u.lang = 'ar-SA';
-            else if (language === 'Urdu') u.lang = 'ur-PK';
-            else if (language === 'Bengali') u.lang = 'bn-BD';
-            else if (language === 'Hindi') u.lang = 'hi-IN';
-            else if (language === 'Farsi') u.lang = 'fa-IR';
-            else if (language === 'Russian') u.lang = 'ru-RU';
-            else if (language === 'Italian') u.lang = 'it-IT';
-            else if (language === 'Portuguese') u.lang = 'pt-BR';
-            else if (language === 'Indonesian') u.lang = 'id-ID';
-            else if (language === 'Turkish') u.lang = 'tr-TR';
-            else u.lang = 'en-US'; // Default to English if unknown
+            const config = getLanguageConfig(language);
+            u.lang = config.locale;
 
             // Smart Voice Selection
             const voices = window.speechSynthesis.getVoices();

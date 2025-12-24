@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { LANGUAGES as SUPPORTED_LANGUAGES } from '@/constants/languages';
+import { LANGUAGES as SUPPORTED_LANGUAGES } from '@/config/languages';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -66,7 +66,7 @@ export default function NewChatModal({ isOpen, onClose, onStartChat, existingCon
                                 `}
                             >
                                 <div className="w-8 h-6 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
-                                    <Image src={lang.imagePath || ''} alt={lang.label} fill className="object-cover" />
+                                    <Image src={lang.flag || ''} alt={lang.label} fill className="object-cover" />
                                 </div>
                                 <span className="font-bold text-gray-700">{lang.label}</span>
                                 {isExisting && <span className="absolute top-2 right-2 text-[10px] text-indigo-500 font-extrabold uppercase tracking-tighter">RESUME</span>}

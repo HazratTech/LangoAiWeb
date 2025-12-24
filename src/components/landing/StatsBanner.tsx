@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRef, useEffect, useState } from 'react';
 import { Globe, Zap, Clock, ShieldCheck, Smartphone, Brain } from 'lucide-react';
-import { LANGUAGES } from '@/constants/languages';
+import { LANGUAGES } from '@/config/languages';
 
 const STATS = [
     { icon: Globe, label: `${LANGUAGES.length}+ Languages`, sub: "From Spanish to Japanese" },
@@ -79,7 +79,7 @@ export default function StatsBanner() {
                         <div key={i} className="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm opacity-90 hover:opacity-100 hover:scale-105 transition-all cursor-default whitespace-nowrap">
                             <div className="relative w-6 h-6 overflow-hidden rounded-full border border-slate-100/50">
                                 <Image
-                                    src={lang.imagePath}
+                                    src={lang.flag}
                                     alt={lang.label}
                                     fill
                                     className="object-cover"

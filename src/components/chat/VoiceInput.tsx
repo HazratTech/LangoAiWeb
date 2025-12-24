@@ -4,6 +4,7 @@ import { Mic, Square, Loader2, Globe } from 'lucide-react'; // Added Globe icon 
 import { toast } from 'sonner';
 import { useAuth } from '@clerk/nextjs';
 import { API_URL } from '@/lib/config';
+import { getLanguageConfig } from '@/config/languages';
 
 // --- Type Definitions for Web Speech API ---
 interface SpeechRecognition extends EventTarget {
@@ -74,15 +75,8 @@ export default function VoiceInput({ onTranscribed, userTier, onUpgradeNeeded, i
 
             // Map Language Names (e.g. 'Spanish') to Codes (e.g. 'es-ES')
             // This is a simple map, ideally shared with backend
-            const LANG_CODE_MAP: Record<string, string> = {
-                'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR', 'German': 'de-DE',
-                'Italian': 'it-IT', 'Portuguese': 'pt-PT', 'Russian': 'ru-RU', 'Japanese': 'ja-JP',
-                'Chinese': 'zh-CN', 'Korean': 'ko-KR', 'Arabic': 'ar-SA', 'Hindi': 'hi-IN',
-                'Turkish': 'tr-TR', 'Urdu': 'ur-PK', 'Bengali': 'bn-BD', 'Dutch': 'nl-NL',
-                'Polish': 'pl-PL', 'Indonesian': 'id-ID'
-            };
-
-            recognition.lang = LANG_CODE_MAP[activeLanguage] || 'en-US';
+            const config = getLanguageConfig(activeLanguage);
+            recognition.lang = config.locale || 'en-US';
 
             recognition.onstart = () => {
                 setIsBrowserRecording(true);
