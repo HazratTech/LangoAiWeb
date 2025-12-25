@@ -401,6 +401,7 @@ export default function PricingPage() {
                                     tokens={`${plan.tokens} Gems`}
                                     features={isPro ? [
                                         "Model: GPT-4o",
+                                        "Fluency Mode (Natural Chat) ✨",
                                         "1,500 Gems / Month",
                                         "Ultra-Realistic AI Voices",
                                         "Unlimited Speaking Practice",

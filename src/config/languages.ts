@@ -7,6 +7,7 @@ export interface LanguageConfig {
     voiceId: string;
     isNonLatin: boolean;
     locale: string; // BCP-47 code for Browser TTS/STT (e.g. 'en-US', 'ur-PK')
+    ttsProvider: 'browser' | 'openai'; // Configurable TTS Source
 }
 
 // Voice ID Constants (ElevenLabs)
@@ -41,7 +42,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.CLEAR,
         isNonLatin: false,
-        locale: 'en-US'
+        locale: 'en-US',
+        ttsProvider: 'browser'
     },
     {
         code: 'Spanish',
@@ -51,7 +53,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.SOFT,
         isNonLatin: false,
-        locale: 'es-ES'
+        locale: 'es-ES',
+        ttsProvider: 'browser'
     },
     {
         code: 'French',
@@ -61,7 +64,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.SOFT,
         isNonLatin: false,
-        locale: 'fr-FR'
+        locale: 'fr-FR',
+        ttsProvider: 'browser'
     },
     {
         code: 'German',
@@ -71,7 +75,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.GERMAN,
         isNonLatin: false,
-        locale: 'de-DE'
+        locale: 'de-DE',
+        ttsProvider: 'browser'
     },
     {
         code: 'Italian',
@@ -81,7 +86,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.SOFT,
         isNonLatin: false,
-        locale: 'it-IT'
+        locale: 'it-IT',
+        ttsProvider: 'openai'
     },
     {
         code: 'Portuguese',
@@ -91,7 +97,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.SOFT,
         isNonLatin: false,
-        locale: 'pt-BR'
+        locale: 'pt-BR',
+        ttsProvider: 'browser'
     },
     {
         code: 'Russian',
@@ -101,7 +108,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.RUSSIAN,
         isNonLatin: true,
-        locale: 'ru-RU'
+        locale: 'ru-RU',
+        ttsProvider: 'openai'
     },
     {
         code: 'Japanese',
@@ -111,7 +119,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: false,
         voiceId: VOICES.JAPANESE,
         isNonLatin: true,
-        locale: 'ja-JP'
+        locale: 'ja-JP',
+        ttsProvider: 'openai'
     },
     {
         code: 'Chinese',
@@ -121,7 +130,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: false,
         voiceId: VOICES.CHINESE,
         isNonLatin: true,
-        locale: 'zh-CN'
+        locale: 'zh-CN',
+        ttsProvider: 'openai'
     },
     {
         code: 'Korean',
@@ -131,7 +141,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.KOREAN,
         isNonLatin: true,
-        locale: 'ko-KR'
+        locale: 'ko-KR',
+        ttsProvider: 'openai'
     },
     {
         code: 'Hindi',
@@ -141,7 +152,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.HINDI,
         isNonLatin: true,
-        locale: 'hi-IN'
+        locale: 'hi-IN',
+        ttsProvider: 'openai'
     },
     {
         code: 'Bengali',
@@ -151,7 +163,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.BENGALI,
         isNonLatin: true,
-        locale: 'bn-BD'
+        locale: 'bn-BD',
+        ttsProvider: 'openai'
     },
     {
         code: 'Urdu',
@@ -161,7 +174,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.URDU,
         isNonLatin: true,
-        locale: 'ur-PK'
+        locale: 'ur-PK',
+        ttsProvider: 'openai'
     },
     {
         code: 'Arabic',
@@ -171,7 +185,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.ARABIC,
         isNonLatin: true,
-        locale: 'ar-SA'
+        locale: 'ar-SA',
+        ttsProvider: 'openai'
     },
     {
         code: 'Farsi',
@@ -181,7 +196,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.AUTHORITATIVE,
         isNonLatin: true,
-        locale: 'fa-IR'
+        locale: 'fa-IR',
+        ttsProvider: 'openai'
     },
     {
         code: 'Turkish',
@@ -191,7 +207,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.TURKISH,
         isNonLatin: false,
-        locale: 'tr-TR'
+        locale: 'tr-TR',
+        ttsProvider: 'browser'
     },
     {
         code: 'Tamil',
@@ -201,7 +218,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.TAMIL,
         isNonLatin: true,
-        locale: 'ta-IN'
+        locale: 'ta-IN',
+        ttsProvider: 'openai'
     },
     {
         code: 'Telugu',
@@ -211,7 +229,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.INDIAN,
         isNonLatin: true,
-        locale: 'te-IN'
+        locale: 'te-IN',
+        ttsProvider: 'openai'
     },
     {
         code: 'Indonesian',
@@ -221,7 +240,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.INDONESIAN,
         isNonLatin: false,
-        locale: 'id-ID'
+        locale: 'id-ID',
+        ttsProvider: 'browser'
     },
     {
         code: 'Thai',
@@ -231,7 +251,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: false,
         voiceId: VOICES.CLEAR,
         isNonLatin: true,
-        locale: 'th-TH'
+        locale: 'th-TH',
+        ttsProvider: 'openai'
     },
     {
         code: 'Romanian',
@@ -241,7 +262,8 @@ export const LANGUAGES: LanguageConfig[] = [
         hasSpaces: true,
         voiceId: VOICES.ROMANIAN,
         isNonLatin: false,
-        locale: 'ro-RO'
+        locale: 'ro-RO',
+        ttsProvider: 'browser'
     }
 ];
 

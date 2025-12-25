@@ -5,8 +5,10 @@ import { Send, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import VoiceInput from './VoiceInput';
 
+import { useChatMode } from '@/context/ChatModeContext'; // Import hook
+
 interface ChatInputProps {
-    onSend: (message: string) => void;
+    onSend: (message: string, mode?: string) => void; // Update Prop
     isLoading: boolean;
     userTier: string;
     onUpgradeNeeded: (props?: { title?: string; subtitle?: string }) => void;
@@ -14,8 +16,10 @@ interface ChatInputProps {
 }
 
 export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded, activeLanguage }: ChatInputProps) {
+    const { mode } = useChatMode(); // Get current mode
     const [input, setInput] = useState('');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const voiceStartIndex = useRef<number>(0);
 
     // Auto-focus on mount and when loading finishes
     useEffect(() => {
@@ -26,6 +30,13 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
         }
     }, [isLoading]);
 
+    // Reset input when switching chats
+    useEffect(() => {
+        setInput('');
+        voiceStartIndex.current = 0;
+        if (textareaRef.current) textareaRef.current.style.height = 'auto';
+    }, [activeLanguage]);
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -35,6 +46,9 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
 
     const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setInput(e.target.value);
+        // Track manual typing to avoid overwriting it with voice
+        voiceStartIndex.current = e.target.value.length;
+
         // Auto-resize
         e.target.style.height = 'auto';
         e.target.style.height = `${e.target.scrollHeight}px`;
@@ -43,12 +57,23 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (input.trim() && !isLoading) {
-            onSend(input);
+            const messageToSend = input;
+            const currentMode = mode;
+
+            // 1. Clears State
             setInput('');
-            // Reset height
+            voiceStartIndex.current = 0;
+
+            // 2. Force DOM Clear (Nuclear option for persistent text issues)
             if (textareaRef.current) {
+                textareaRef.current.value = '';
                 textareaRef.current.style.height = 'auto';
             }
+
+            // 3. Defer sending slightly to ensure UI paint finishes before 'isLoading' locks the input
+            setTimeout(() => {
+                onSend(messageToSend, currentMode);
+            }, 10);
         }
     };
 
@@ -60,16 +85,26 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
                     value={input}
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
-                    placeholder="Message AI Tutor..."
-                    disabled={isLoading}
+                    placeholder={activeLanguage ? "Message AI Tutor..." : "Select a chat to start..."}
+                    disabled={isLoading || !activeLanguage}
                     rows={1}
-                    className="w-full py-2.5 pl-4 pr-24 rounded-[1.25rem] border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-[15px] shadow-xl shadow-slate-200/50 dark:shadow-none resize-none min-h-[44px] max-h-[140px] backdrop-blur-md leading-relaxed"
+                    className="w-full py-2.5 pl-4 pr-24 rounded-[1.25rem] border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-[15px] shadow-xl shadow-slate-200/50 dark:shadow-none resize-none min-h-[44px] max-h-[140px] backdrop-blur-md leading-relaxed disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 <div className="absolute right-[52px] bottom-[5px] z-10">
                     <VoiceInput
-                        onTranscribed={(text) => onSend(text)}
-                        userTier={userTier}
-                        onUpgradeNeeded={onUpgradeNeeded}
+                        onInputUpdate={(text, isFinal) => {
+                            setInput((prev) => {
+                                const prefix = prev.substring(0, voiceStartIndex.current);
+                                // Add space if prefix exists and doesn't have one
+                                const spacer = (prefix.length > 0 && !prefix.endsWith(' ') && !prefix.endsWith('\n')) ? ' ' : '';
+                                return prefix + spacer + text;
+                            });
+                        }}
+                        onListeningStateChange={(isListening) => {
+                            if (isListening) {
+                                voiceStartIndex.current = input.length;
+                            }
+                        }}
                         isDisabled={isLoading}
                         activeLanguage={activeLanguage}
                     />
@@ -78,7 +113,8 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     type="submit"
-                    disabled={isLoading || !input.trim()}
+
+                    disabled={isLoading || !input.trim() || !activeLanguage}
                     className="absolute right-2 bottom-[5px] p-2 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full text-white shadow-lg shadow-indigo-600/20 disabled:opacity-50 disabled:shadow-none hover:shadow-indigo-500/40 transition-all"
                 >
                     {isLoading ? (

@@ -1,26 +1,56 @@
 'use client';
 
 import { UserButton } from '@clerk/nextjs';
-import { Menu, Zap, ArrowLeft, Diamond } from 'lucide-react'; // Added Diamond
+import { Menu, Zap, ArrowLeft, Diamond, Lock, Info } from 'lucide-react'; // Added Lock, Info
 import { useState } from 'react';
 import Link from 'next/link';
-import { useUserStatsContext } from '@/context/UserStatsContext'; // Added Hook
+import { toast } from 'sonner'; // Added toast
+import { useUserStatsContext } from '@/context/UserStatsContext';
+import { useChatMode } from '@/context/ChatModeContext';
+import { useUpgradeModal } from '@/context/UpgradeModalContext'; // Added Hook
+import { AnimatePresence } from 'framer-motion';
+import ModeDetailsModal from './ModeDetailsModal';
 
 export default function ChatLayout({
     children,
     footer,
     sidebar,
     isOpen,
-    onToggle
+    onToggle,
+    showHeaderControls = true // Default to true
 }: {
     children: React.ReactNode,
     footer?: React.ReactNode,
     sidebar?: React.ReactNode,
     isOpen?: boolean,
-    onToggle?: (isOpen: boolean) => void
+    onToggle?: (isOpen: boolean) => void,
+    showHeaderControls?: boolean // New Prop
 }) {
     const [internalOpen, setInternalOpen] = useState(false);
+    const [isModeInfoOpen, setIsModeInfoOpen] = useState(false);
     const { stats } = useUserStatsContext(); // Added stats
+    const { mode, setMode } = useChatMode(); // Consumed Context
+    const { openUpgradeModal } = useUpgradeModal();
+
+    const handleModeSwitch = (m: string) => {
+        if (m === 'CHAT') {
+            const userTier = stats?.tier || 'Free';
+            if (userTier === 'Free') {
+                openUpgradeModal({
+                    title: "Unlock Fluency Mode",
+                    subtitle: "Chat Mode (Total Immersion) is reserved for Premium Learners."
+                });
+                return;
+            }
+        }
+
+        setMode(m as any);
+
+        // Feedback
+        if (m === 'LEARN') toast.success("Mode: LEARN", { description: "Beginner friendly. Explanations in native language." });
+        else if (m === 'PRACTICE') toast.success("Mode: PRACTICE", { description: "Guided corrections. Best for improvement." });
+        else if (m === 'CHAT') toast.success("Mode: CHAT", { description: "Total Immersion. Flow focused." });
+    };
 
     // Controlled vs Uncontrolled mode
     const showSidebar = isOpen !== undefined ? isOpen : internalOpen;
@@ -68,26 +98,57 @@ export default function ChatLayout({
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
 
-                        <div className="relative group">
-                            {/* Avatar Container */}
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center relative overflow-hidden ring-2 ring-indigo-500/10 dark:ring-indigo-500/30 group-hover:ring-indigo-400 transition-all shadow-lg shadow-indigo-500/10 dark:shadow-indigo-500/20">
-                                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-cyan-500 opacity-10 dark:opacity-20 group-hover:opacity-20 dark:group-hover:opacity-30 transition-opacity"></div>
-                                <Zap className="w-4 h-4 md:w-5 md:h-5 text-indigo-500 dark:text-indigo-400 fill-indigo-400/20 animate-pulse" />
-                            </div>
-                            {/* Status Dot */}
-                            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center">
-                                <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse"></span>
-                            </div>
-                        </div>
+                        {showHeaderControls ? (
+                            <>
+                                <div className="relative group">
+                                    {/* Avatar Container */}
+                                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center relative overflow-hidden ring-2 ring-indigo-500/10 dark:ring-indigo-500/30 group-hover:ring-indigo-400 transition-all shadow-lg shadow-indigo-500/10 dark:shadow-indigo-500/20">
+                                        <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-cyan-500 opacity-10 dark:opacity-20 group-hover:opacity-20 dark:group-hover:opacity-30 transition-opacity"></div>
+                                        <Zap className="w-4 h-4 md:w-5 md:h-5 text-indigo-500 dark:text-indigo-400 fill-indigo-400/20 animate-pulse" />
+                                    </div>
+                                    {/* Status Dot */}
+                                    <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center">
+                                        <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse"></span>
+                                    </div>
+                                </div>
 
-                        <div>
-                            <h1 className="font-bold text-sm md:text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                                AI Tutor <span className="text-[10px] font-mono py-0.5 px-1.5 rounded bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 dark:border-indigo-500/30">ONLINE</span>
-                            </h1>
-                            <p className="text-[10px] md:text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide">
-                                Neural Link Active
-                            </p>
-                        </div>
+                                <div>
+                                    <h1 className="font-bold text-sm md:text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-2 hidden md:flex">
+                                        AI Tutor
+                                    </h1>
+                                    {/* Mode Switcher */}
+                                    <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg mt-1 gap-0.5 border border-slate-200 dark:border-white/5 w-fit">
+                                        {['LEARN', 'PRACTICE', 'CHAT'].map((m) => {
+                                            const isLocked = m === 'CHAT' && (stats?.tier || 'Free') === 'Free';
+                                            return (
+                                                <button
+                                                    key={m}
+                                                    onClick={() => handleModeSwitch(m)}
+                                                    className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 ${mode === m
+                                                        ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white'
+                                                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+                                                        } ${isLocked ? 'opacity-70' : ''}`}
+                                                >
+                                                    {m}
+                                                    {isLocked && <Lock className="w-2.5 h-2.5" />}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <button
+                                        onClick={() => setIsModeInfoOpen(true)}
+                                        className="ml-1 p-1 text-slate-400 hover:text-indigo-500 transition-colors"
+                                    >
+                                        <Info className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <Diamond className="w-6 h-6 text-indigo-500" />
+                                <span className="font-bold text-slate-900 dark:text-white">AI Learning</span>
+                            </div>
+                        )}
                     </div>
 
                     {/* Mobile Controls (Gems + Sidebar Toggle) */}
@@ -124,6 +185,11 @@ export default function ChatLayout({
                     </div>
                 )}
             </div>
-        </div>
+
+
+            <AnimatePresence>
+                {isModeInfoOpen && <ModeDetailsModal isOpen={isModeInfoOpen} onClose={() => setIsModeInfoOpen(false)} />}
+            </AnimatePresence>
+        </div >
     );
 }

@@ -1,9 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import { useReactMediaRecorder } from 'react-media-recorder';
-import { Mic, Square, Loader2, Globe } from 'lucide-react'; // Added Globe icon for web speech
+import { useState, useRef, useEffect } from 'react';
+import { Mic, Square } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '@clerk/nextjs';
-import { API_URL } from '@/lib/config';
 import { getLanguageConfig } from '@/config/languages';
 
 // --- Type Definitions for Web Speech API ---
@@ -27,80 +24,105 @@ declare global {
 }
 
 interface VoiceInputProps {
-    onTranscribed: (text: string) => void;
-    userTier: string; // 'Free' | 'Tier1' | 'Tier2'
-    onUpgradeNeeded: (props?: { title?: string; subtitle?: string }) => void;
+    onInputUpdate: (text: string, isFinal: boolean) => void;
+    onListeningStateChange: (isListening: boolean) => void;
     isDisabled?: boolean;
     activeLanguage: string;
+    // Legacy props for compatibility strings (kept so we don't break call sites if they are passing excess)
+    userTier?: string;
+    onUpgradeNeeded?: any;
+    onTranscribed?: any; // To prevent TS error if parent still passes it during refactor
 }
 
-export default function VoiceInput({ onTranscribed, userTier, onUpgradeNeeded, isDisabled, activeLanguage }: VoiceInputProps) {
-    const { getToken } = useAuth();
-    const [isProcessing, setIsProcessing] = useState(false);
-
-    // Server-Side Recording (Paid)
-    const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl, previewStream } = useReactMediaRecorder({
-        audio: true,
-        blobPropertyBag: { type: "audio/webm" }
-    });
-
-    // Client-Side Recording (Free)
-    const [isBrowserRecording, setIsBrowserRecording] = useState(false);
+export default function VoiceInput({ onInputUpdate, onListeningStateChange, isDisabled, activeLanguage }: VoiceInputProps) {
+    const [isRecording, setIsRecording] = useState(false);
     const recognitionRef = useRef<SpeechRecognition | null>(null);
 
-    // VAD State (Paid Only)
-    const lastSpokeAt = useRef(Date.now());
-    const silenceTimerRef = useRef<number | undefined>(undefined);
-
-    const normalizedTier = userTier?.replace(/\s+/g, '') || 'Free';
-    const isPremium = normalizedTier !== 'Free';
-
     // ----------------------------------------------------------------------
-    // 1. Browser Native Speech Logic (Free Tier)
+    // Browser Native Speech Logic (Universal)
     // ----------------------------------------------------------------------
-    const startBrowserListening = () => {
+    const silenceTimer = useRef<NodeJS.Timeout | null>(null);
+
+    const startListening = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
         if (!SpeechRecognition) {
             toast.error("Browser not supported.", {
-                description: "Free Voice requires Chrome, Edge, or Safari. Upgrade to Pro for universal support."
+                description: "Voice input requires Chrome, Edge, or Safari."
             });
             return;
         }
 
         try {
             const recognition = new SpeechRecognition();
-            recognition.continuous = false; // Stop after one sentence
-            recognition.interimResults = false;
+            // Enable continuous to prevent auto-stop on short pauses
+            recognition.continuous = true;
+            recognition.interimResults = true;
 
-            // Map Language Names (e.g. 'Spanish') to Codes (e.g. 'es-ES')
-            // This is a simple map, ideally shared with backend
             const config = getLanguageConfig(activeLanguage);
             recognition.lang = config.locale || 'en-US';
 
             recognition.onstart = () => {
-                setIsBrowserRecording(true);
+                setIsRecording(true);
+                if (onListeningStateChange) onListeningStateChange(true);
+                // Start generic silence timer
+                resetSilenceTimer();
             };
 
             recognition.onend = () => {
-                setIsBrowserRecording(false);
+                setIsRecording(false);
+                if (onListeningStateChange) onListeningStateChange(false);
+                clearSilenceTimer();
+            };
+
+            const resetSilenceTimer = () => {
+                clearSilenceTimer();
+                // 5 seconds of silence = stop
+                silenceTimer.current = setTimeout(() => {
+                    recognition.stop();
+                    toast("Mic off (Silence detected)", { duration: 2000 });
+                }, 5000);
+            };
+
+            const clearSilenceTimer = () => {
+                if (silenceTimer.current) clearTimeout(silenceTimer.current);
             };
 
             recognition.onresult = (event: any) => {
-                const transcript = event.results[0][0].transcript;
-                if (transcript) {
-                    onTranscribed(transcript);
-                    toast.success("Heard you! (Browser Engine)");
+                if (isDisabled) return; // Prevent phantom text after send
+                resetSilenceTimer(); // Reset timer on every word
+
+                // Accumulate full transcript from all results
+                let fullTranscript = '';
+                let isFinal = false;
+
+                for (let i = 0; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        fullTranscript += event.results[i][0].transcript;
+                    } else {
+                        fullTranscript += event.results[i][0].transcript;
+                    }
+                    if (i === event.results.length - 1) {
+                        isFinal = event.results[i].isFinal;
+                    }
+                }
+
+                if (fullTranscript) {
+                    if (onInputUpdate) onInputUpdate(fullTranscript, isFinal);
                 }
             };
 
             recognition.onerror = (event: any) => {
                 console.error("Browser Speech Error:", event.error);
-                setIsBrowserRecording(false);
+                // Don't stop immediately on 'no-speech', just let silence timer handle it
+                if (event.error !== 'no-speech') {
+                    setIsRecording(false);
+                    if (onListeningStateChange) onListeningStateChange(false);
+                    clearSilenceTimer();
+                }
+
                 if (event.error === 'not-allowed') {
                     toast.error("Microphone blocked. Please allow access.");
-                } else {
-                    toast.error("Didn't catch that. Try again.");
                 }
             };
 
@@ -109,187 +131,50 @@ export default function VoiceInput({ onTranscribed, userTier, onUpgradeNeeded, i
 
         } catch (e) {
             console.error(e);
-            toast.error("Failed to start browser speech.");
+            toast.error("Failed to start voice input.");
         }
     };
 
-    const stopBrowserListening = () => {
+    const stopListening = () => {
         if (recognitionRef.current) {
             recognitionRef.current.stop();
-            setIsBrowserRecording(false);
+            setIsRecording(false);
+            if (onListeningStateChange) onListeningStateChange(false);
         }
     };
-
-    // ----------------------------------------------------------------------
-    // 2. Main Logic
-    // ----------------------------------------------------------------------
 
     const handleToggle = () => {
-        // Log for debugging
-        console.log(`🎤 Toggle Clicked. Premium: ${isPremium}, BrowserRec: ${isBrowserRecording}, ServerRec: ${status}`);
-
-        // Stop if Recording
-        if (isBrowserRecording) {
-            stopBrowserListening();
-            return;
-        }
-        if (status === 'recording') {
-            stopRecording();
-            return;
-        }
-
-        // Start Recording
-        if (isPremium) {
-            // Paid Path: Use High-Fidelity Server Model
-            lastSpokeAt.current = Date.now();
-            startRecording();
+        if (isRecording) {
+            stopListening();
         } else {
-            // Free Path: Use Browser Native
-            startBrowserListening();
+            startListening();
         }
     };
 
-    // ----------------------------------------------------------------------
-    // 3. VAD Logic (Server-Side Only)
-    // ----------------------------------------------------------------------
+    // Auto-stop when disabled (e.g. sending message)
     useEffect(() => {
-        if (status !== 'recording' || !previewStream || !isPremium) return; // VAD only for Premium
-
-        const audioTracks = previewStream.getAudioTracks();
-        if (audioTracks.length === 0) return;
-
-        let audioContext: AudioContext;
-        let source: MediaStreamAudioSourceNode;
-        let analyser: AnalyserNode;
-
-        try {
-            audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-            analyser = audioContext.createAnalyser();
-            source = audioContext.createMediaStreamSource(previewStream);
-
-            analyser.fftSize = 256;
-            source.connect(analyser);
-
-            const bufferLength = analyser.frequencyBinCount;
-            const dataArray = new Uint8Array(bufferLength);
-
-            const checkVolume = () => {
-                if (audioContext.state === 'closed') return;
-                analyser.getByteFrequencyData(dataArray);
-
-                let sum = 0;
-                for (let i = 0; i < bufferLength; i++) sum += dataArray[i];
-                const average = sum / bufferLength;
-
-                if (average > 15) lastSpokeAt.current = Date.now();
-
-                const silenceDuration = Date.now() - lastSpokeAt.current;
-                if (silenceDuration > 5000) {
-                    stopRecording();
-                    toast.info("Mic stopped (5s silence)");
-                    return;
-                }
-                silenceTimerRef.current = requestAnimationFrame(checkVolume);
-            };
-
-            checkVolume();
-
-        } catch (err) {
-            console.error("VAD Init Error:", err);
-            return;
+        if (isDisabled && isRecording) {
+            stopListening();
         }
-
-        return () => {
-            if (silenceTimerRef.current) cancelAnimationFrame(silenceTimerRef.current);
-            if (audioContext && audioContext.state !== 'closed') audioContext.close();
-        };
-    }, [status, previewStream, stopRecording, isPremium]);
-
-    // ----------------------------------------------------------------------
-    // 4. Auto-Upload (Server-Side Only)
-    // ----------------------------------------------------------------------
-    useEffect(() => {
-        if (status === 'stopped' && mediaBlobUrl) {
-            uploadAudio();
-        }
-    }, [status, mediaBlobUrl]);
-
-    const uploadAudio = async () => {
-        if (!mediaBlobUrl) return;
-
-        try {
-            setIsProcessing(true);
-            const blob = await fetch(mediaBlobUrl).then(r => r.blob());
-            const file = new File([blob], 'recording.webm', { type: 'audio/webm' });
-
-            const formData = new FormData();
-            formData.append('audio', file);
-            if (activeLanguage) formData.append('language', activeLanguage);
-
-            const token = await getToken();
-            const res = await fetch(`${API_URL}/api/voice/transcribe-v2`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` },
-                body: formData
-            });
-
-            if (res.status === 403) {
-                // Determine reason?
-                onUpgradeNeeded();
-                setIsProcessing(false);
-                return;
-            }
-            if (res.status === 400) {
-                const data = await res.json();
-                if (data.code === 'SILENCE') toast.warning("I couldn't hear anything.");
-                setIsProcessing(false);
-                return;
-            }
-
-            if (!res.ok) throw new Error('Transcription failed');
-
-            const data = await res.json();
-            onTranscribed(data.text);
-            clearBlobUrl();
-
-        } catch (error) {
-            console.error(error);
-            toast.error("Failed to hear you. Please try again.");
-        } finally {
-            setIsProcessing(false);
-        }
-    };
-
-    const isRecording = status === 'recording' || isBrowserRecording;
+    }, [isDisabled, isRecording]);
 
     return (
         <button
             type="button"
             onClick={handleToggle}
-            disabled={isDisabled || isProcessing}
+            disabled={isDisabled}
             className={`
                 p-2 rounded-full transition-all duration-300 flex items-center justify-center shadow-lg relative overflow-hidden group
                 ${isRecording
                     ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/30'
-                    : isPremium
-                        ? 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-white hover:shadow-emerald-500/40 hover:-translate-y-0.5'
-                        : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200 ring-2 ring-indigo-200'} 
-                ${isProcessing ? 'opacity-70 cursor-wait' : ''}
+                    : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200 ring-2 ring-indigo-200 hover:shadow-indigo-500/20'} 
             `}
-            title={isPremium ? "AI Voice Mode (Premium)" : "Browser Voice Mode (Free)"}
+            title="Speak now (Browser Native)"
         >
-            {/* Glow Effect for Premium */}
-            {isPremium && !isRecording && (
-                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-            )}
-
-            {isProcessing ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-            ) : isRecording ? (
+            {isRecording ? (
                 <Square className="w-5 h-5 fill-current" />
             ) : (
-                // Show 'Globe' for Free/Browser vs 'Mic' for Paid/Server to distinguish visualization subtly
-                isPremium ? <Mic className="w-5 h-5" /> : <Mic className="w-5 h-5" />
+                <Mic className="w-5 h-5" />
             )}
         </button>
     );

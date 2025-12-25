@@ -14,7 +14,8 @@ export interface Message {
 
 export interface ConversationSummary {
     language: string;
-    nativeLanguage?: string; // Added field
+    nativeLanguage?: string;
+    mode?: 'LEARN' | 'PRACTICE' | 'CHAT'; // Added mode
     lastMessage: string;
     updatedAt: string;
 }
@@ -27,12 +28,14 @@ export const useChat = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<ConversationSummary[]>([]);
     const [activeLanguage, setActiveLanguage] = useState<string>('');
-    const [activeNativeLanguage, setActiveNativeLanguage] = useState<string>(''); // Track native source
+    const [activeNativeLanguage, setActiveNativeLanguage] = useState<string>('');
+    // Track the mode arriving from the database to sync the UI
+    const [fetchedMode, setFetchedMode] = useState<string | null>(null);
 
     const [isLoading, setIsLoading] = useState(false);
     const [isSwitching, setIsSwitching] = useState(false);
 
-    // 0. Sync default language (Priority: LocalStorage > User Profile)
+    // 0. Sync default language
     useEffect(() => {
         if (isLoaded && user) {
             const storedLang = typeof window !== 'undefined' ? localStorage.getItem('last_active_lang') : null;
@@ -41,15 +44,15 @@ export const useChat = () => {
             const target = user.publicMetadata?.targetLanguage as string;
             const native = user.publicMetadata?.nativeLanguage as string || 'English';
 
-            // Initialize: Use stored if available, else user default
             if (!activeLanguage) {
+                // REMOVED: Don't auto-restore from localStorage. 
+                // Always start with "Empty State" (Globe) to ensure clean UX.
+                /* 
                 if (storedLang) {
                     setActiveLanguage(storedLang);
                     setActiveNativeLanguage(storedNative || native);
-                } else {
-                    setActiveLanguage(target || 'General');
-                    setActiveNativeLanguage(native);
-                }
+                } 
+                */
             }
         }
     }, [isLoaded, user]);
@@ -71,20 +74,24 @@ export const useChat = () => {
     }, [getToken]);
 
     // 2. Fetch History when activeLanguage changes
-    // We now depend on BOTH activeLanguage and activeNativeLanguage
     useEffect(() => {
         const fetchHistory = async () => {
             if (!activeLanguage) return;
             try {
                 setIsSwitching(true);
                 const token = await getToken();
-                // Pass both languages
                 const res = await fetch(`${API_URL}/api/chat/history?language=${activeLanguage}&nativeLanguage=${activeNativeLanguage}`, {
                     headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (res.ok) {
-                    const history = await res.json();
-                    setMessages(history);
+                    const data = await res.json(); // Now returns { messages, mode }
+                    // Handle legacy array response just in case
+                    if (Array.isArray(data)) {
+                        setMessages(data);
+                    } else {
+                        setMessages(data.messages || []);
+                        if (data.mode) setFetchedMode(data.mode); // Expose mode for UI sync
+                    }
                 }
             } catch (err) {
                 console.error(err);
@@ -96,7 +103,7 @@ export const useChat = () => {
         fetchConversations();
     }, [activeLanguage, activeNativeLanguage, getToken, fetchConversations]);
 
-    const sendMessage = async (content: string) => {
+    const sendMessage = async (content: string, mode?: string) => { // Added mode param
         if (!content.trim()) return;
 
         // Optimistic update
@@ -116,7 +123,8 @@ export const useChat = () => {
                 body: JSON.stringify({
                     message: content,
                     language: activeLanguage, // Send context
-                    nativeLanguage: activeNativeLanguage // Send source context
+                    nativeLanguage: activeNativeLanguage, // Send source context
+                    mode: mode || 'PRACTICE' // Send manual mode
                 }),
             });
 
@@ -196,6 +204,11 @@ export const useChat = () => {
                     setActiveLanguage('');
                     setActiveNativeLanguage('');
                     setMessages([]);
+                    // Clear persistence
+                    if (typeof window !== 'undefined') {
+                        localStorage.removeItem('last_active_lang');
+                        localStorage.removeItem('last_active_native');
+                    }
                 }
             }
         } catch (e) {
@@ -209,6 +222,7 @@ export const useChat = () => {
         isLoading: isLoading || isSwitching,
         activeLanguage,
         activeNativeLanguage,
+        fetchedMode, // Expose for UI sync
         conversations,
         startNewChat,
         deleteChat

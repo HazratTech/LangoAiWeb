@@ -2,7 +2,7 @@
 
 import { useUserStats } from '@/hooks/useUserStats';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ChatLayout from '@/components/chat/ChatLayout';
 import ChatInput from '@/components/chat/ChatInput';
 import MessageList from '@/components/chat/MessageList';
@@ -16,13 +16,25 @@ import NewChatModal from '@/components/chat/NewChatModal';
 
 
 import { useUpgradeModal } from '@/context/UpgradeModalContext';
+import { useChatMode, ChatModeProvider } from '@/context/ChatModeContext';
 
-export default function ChatPage() {
-    const { messages, sendMessage, isLoading, activeLanguage, activeNativeLanguage, conversations, startNewChat, deleteChat } = useChat();
+function ChatContent() {
+    const { messages, sendMessage, isLoading, activeLanguage, activeNativeLanguage, conversations, startNewChat, deleteChat, fetchedMode } = useChat();
+    const { mode, setMode } = useChatMode();
     const { stats } = useUserStats();
-    const { openUpgradeModal } = useUpgradeModal(); // Use Context
+    const { openUpgradeModal } = useUpgradeModal();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    const lastSyncedMode = useRef<string | null>(null);
+
+    // Sync Mode from DB
+    useEffect(() => {
+        if (fetchedMode && fetchedMode !== lastSyncedMode.current) {
+            setMode(fetchedMode as any);
+            lastSyncedMode.current = fetchedMode;
+        }
+    }, [fetchedMode, setMode]);
 
     const handleNewChat = (lang: string, native?: string) => {
         startNewChat(lang, native || stats?.nativeLanguage);
@@ -35,6 +47,7 @@ export default function ChatPage() {
             <ChatLayout
                 isOpen={isSidebarOpen}
                 onToggle={setIsSidebarOpen}
+                showHeaderControls={!!activeLanguage}
                 sidebar={
                     <ChatSidebar
                         conversations={conversations}
@@ -46,19 +59,22 @@ export default function ChatPage() {
                         onClose={() => setIsSidebarOpen(false)}
                     />
                 }
-                footer={<ChatInput
-                    onSend={sendMessage}
-                    isLoading={isLoading}
-                    userTier={stats?.tier || 'Free'}
-                    onUpgradeNeeded={openUpgradeModal}
-                    activeLanguage={activeLanguage}
-                />}
+                footer={activeLanguage ? (
+                    <ChatInput
+                        onSend={sendMessage}
+                        isLoading={isLoading}
+                        userTier={stats?.tier || 'Free'}
+                        onUpgradeNeeded={openUpgradeModal}
+                        activeLanguage={activeLanguage}
+                    />
+                ) : null}
             >
                 <div className="relative">
                     <MessageList
                         messages={messages}
                         isLoading={isLoading}
                         activeLanguage={activeLanguage}
+                        onStartNewChat={() => setIsModalOpen(true)}
                     />
                 </div>
 
@@ -76,5 +92,13 @@ export default function ChatPage() {
                 </AnimatePresence>
             </ChatLayout>
         </div>
+    );
+}
+
+export default function ChatPage() {
+    return (
+        <ChatModeProvider>
+            <ChatContent />
+        </ChatModeProvider>
     );
 }

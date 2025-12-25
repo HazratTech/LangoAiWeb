@@ -23,12 +23,15 @@ export default function TTSButton({ text, language, children, className }: TTSBu
     const { stats } = useUserStats();
 
     // Logic Variables
+    // Logic Variables
     const hasProAudio = stats?.tier === 'Tier2'; // Pro Power only
-    // We now attempt to use the API for ALL languages because:
-    // 1. Pro users want ElevenLabs for everything (French, Spanish, etc.)
-    // 2. Free users should benefit from Shared Cache (if a Pro user generated it)
-    // The Server handles the fallback (returns 404 if not found & not Pro), which triggers playBrowserTTS()
-    const shouldUseAPI = true;
+    const config = getLanguageConfig(language);
+
+    // Switch Strategy:
+    // 1. Pro Users -> ALWAYS use API (ElevenLabs Premium)
+    // 2. Free Users -> Use API ONLY if language requires it (Urdu, Hindi etc)
+    // 3. Simple Languages (Spanish, English) -> Use Browser TTS (Free)
+    const shouldUseAPI = hasProAudio || config.ttsProvider === 'openai';
 
     const handleClick = async (e: React.MouseEvent) => {
         e.stopPropagation();

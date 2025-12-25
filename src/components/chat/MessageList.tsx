@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble';
 import { Sparkles } from 'lucide-react';
+import EmptyChatState from './EmptyChatState';
 
 interface Message {
     role: 'user' | 'system' | 'assistant';
@@ -13,9 +14,10 @@ interface MessageListProps {
     messages: Message[];
     isLoading: boolean;
     activeLanguage: string;
+    onStartNewChat?: () => void;
 }
 
-export default function MessageList({ messages, isLoading, activeLanguage }: MessageListProps) {
+export default function MessageList({ messages, isLoading, activeLanguage, onStartNewChat }: MessageListProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -28,13 +30,8 @@ export default function MessageList({ messages, isLoading, activeLanguage }: Mes
 
     return (
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-[50vh] text-center text-slate-500 opacity-50">
-                    <div className="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-4 animate-pulse">
-                        <Sparkles className="w-10 h-10 text-indigo-500" />
-                    </div>
-                    <p className="text-xl font-medium text-slate-400">Initializing Neural Link...</p>
-                </div>
+            {!isLoading && messages.length === 0 && (
+                <EmptyChatState onStartNewChat={onStartNewChat} activeLanguage={activeLanguage} />
             )}
 
             {messages.map((msg, index) => (
