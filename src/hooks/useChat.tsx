@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 export interface Message {
     role: 'user' | 'system' | 'assistant';
     content: string;
+    mode?: 'LEARN' | 'PRACTICE' | 'CHAT';
 }
 
 export interface ConversationSummary {
@@ -35,27 +36,24 @@ export const useChat = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isSwitching, setIsSwitching] = useState(false);
 
-    // 0. Sync default language
+    // 0. Sync default language and Restore Session
     useEffect(() => {
-        if (isLoaded && user) {
+        if (isLoaded && user && conversations.length > 0 && !activeLanguage) {
             const storedLang = typeof window !== 'undefined' ? localStorage.getItem('last_active_lang') : null;
             const storedNative = typeof window !== 'undefined' ? localStorage.getItem('last_active_native') : null;
 
-            const target = user.publicMetadata?.targetLanguage as string;
-            const native = user.publicMetadata?.nativeLanguage as string || 'English';
-
-            if (!activeLanguage) {
-                // REMOVED: Don't auto-restore from localStorage. 
-                // Always start with "Empty State" (Globe) to ensure clean UX.
-                /* 
-                if (storedLang) {
-                    setActiveLanguage(storedLang);
-                    setActiveNativeLanguage(storedNative || native);
-                } 
-                */
+            if (storedLang) {
+                // Restore last active session
+                setActiveLanguage(storedLang);
+                setActiveNativeLanguage(storedNative || user.publicMetadata?.nativeLanguage as string || 'English');
+            } else {
+                // Fallback: Default to the first conversation if no session is stored
+                const firstChat = conversations[0];
+                setActiveLanguage(firstChat.language);
+                setActiveNativeLanguage(firstChat.nativeLanguage || 'English');
             }
         }
-    }, [isLoaded, user]);
+    }, [isLoaded, user, conversations, activeLanguage]);
 
     // 1. Fetch List of Conversations
     const fetchConversations = useCallback(async () => {
@@ -106,8 +104,10 @@ export const useChat = () => {
     const sendMessage = async (content: string, mode?: string) => { // Added mode param
         if (!content.trim()) return;
 
+        const currentMode = (mode as 'LEARN' | 'PRACTICE' | 'CHAT') || 'PRACTICE';
+
         // Optimistic update
-        const userMsg: Message = { role: 'user', content };
+        const userMsg: Message = { role: 'user', content, mode: currentMode };
         setMessages((prev) => [...prev, userMsg]);
         setIsLoading(true);
 
@@ -124,7 +124,7 @@ export const useChat = () => {
                     message: content,
                     language: activeLanguage, // Send context
                     nativeLanguage: activeNativeLanguage, // Send source context
-                    mode: mode || 'PRACTICE' // Send manual mode
+                    mode: currentMode // Send manual mode
                 }),
             });
 
@@ -141,7 +141,7 @@ export const useChat = () => {
             const data = await response.json();
 
             if (data.reply) {
-                const aiMsg: Message = { role: 'assistant', content: data.reply };
+                const aiMsg: Message = { role: 'assistant', content: data.reply, mode: currentMode };
                 setMessages((prev) => [...prev, aiMsg]);
                 fetchConversations(); // Refresh list to show latest msg
                 refreshStats(); // Update gems/tokens

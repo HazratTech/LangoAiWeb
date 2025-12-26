@@ -12,26 +12,27 @@ interface TTSButtonProps {
     language: string;
     children?: React.ReactNode;
     className?: string;
+    onPlayStateChange?: (isPlaying: boolean) => void;
 }
 
 // Global Cache (In-Memory for session)
 // Using a global variable outside component ensures cache persists across component unmounts/remounts
 const globalAudioCache = new Map<string, string>();
 
-export default function TTSButton({ text, language, children, className }: TTSButtonProps) {
+export default function TTSButton({ text, language, children, className, onPlayStateChange }: TTSButtonProps) {
     const { getToken } = useAuth();
     const { stats } = useUserStats();
 
-    // Logic Variables
-    // Logic Variables
     const hasProAudio = stats?.tier === 'Tier2'; // Pro Power only
     const config = getLanguageConfig(language);
+    // Quality Override: If sentence is > 2 words, use API (OpenAI/ElevenLabs) for better flow
+    const isLongText = text.trim().split(/\s+/).length > 2;
 
     // Switch Strategy:
     // 1. Pro Users -> ALWAYS use API (ElevenLabs Premium)
-    // 2. Free Users -> Use API ONLY if language requires it (Urdu, Hindi etc)
-    // 3. Simple Languages (Spanish, English) -> Use Browser TTS (Free)
-    const shouldUseAPI = hasProAudio || config.ttsProvider === 'openai';
+    // 2. Long Text -> Use API (OpenAI Bridge) for better quality
+    // 3. Free + Short -> Use Browser, unless language requires API
+    const shouldUseAPI = hasProAudio || config.ttsProvider === 'openai' || isLongText;
 
     const handleClick = async (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -51,6 +52,11 @@ export default function TTSButton({ text, language, children, className }: TTSBu
 
             u.rate = 0.6; // Slower for clarity (matched to Lesson TTS)
             u.pitch = 1.0;
+
+            u.onstart = () => onPlayStateChange?.(true);
+            u.onend = () => onPlayStateChange?.(false);
+            u.onerror = () => onPlayStateChange?.(false);
+
             window.speechSynthesis.speak(u);
             toast.success(`🔊 Pronouncing...`, { duration: 1000, position: 'bottom-center' });
         };
@@ -61,7 +67,10 @@ export default function TTSButton({ text, language, children, className }: TTSBu
             if (globalAudioCache.has(text)) {
                 const audioUrl = globalAudioCache.get(text);
                 if (audioUrl) {
-                    new Audio(audioUrl).play();
+                    const audio = new Audio(audioUrl);
+                    audio.onplay = () => onPlayStateChange?.(true);
+                    audio.onended = () => onPlayStateChange?.(false);
+                    audio.play();
                     toast.success(`🔊 Pronouncing (HD)...`, { duration: 1000, position: 'bottom-center' });
                     return;
                 }
@@ -88,7 +97,10 @@ export default function TTSButton({ text, language, children, className }: TTSBu
                     // Save to Cache
                     globalAudioCache.set(text, audioUrl);
 
-                    new Audio(audioUrl).play();
+                    const audio = new Audio(audioUrl);
+                    audio.onplay = () => onPlayStateChange?.(true);
+                    audio.onended = () => onPlayStateChange?.(false);
+                    audio.play();
                     return 'Playing HD...';
                 }),
                 {
@@ -101,7 +113,7 @@ export default function TTSButton({ text, language, children, className }: TTSBu
                         if (err.message === 'FALLBACK') return 'Playing Standard Audio';
 
                         if (err.message === 'UPGRADE_REQUIRED') return 'HD Audio is for Premium Users';
-                        return 'HD Failed, playing Standard';
+                        return 'Falling back to Standard Audio';
                     }
                 }
             );

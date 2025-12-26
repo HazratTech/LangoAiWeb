@@ -8,6 +8,7 @@ import EmptyChatState from './EmptyChatState';
 interface Message {
     role: 'user' | 'system' | 'assistant';
     content: string;
+    mode?: 'LEARN' | 'PRACTICE' | 'CHAT';
 }
 
 interface MessageListProps {
@@ -17,8 +18,11 @@ interface MessageListProps {
     onStartNewChat?: () => void;
 }
 
+import { useChatMode } from '@/context/ChatModeContext';
+
 export default function MessageList({ messages, isLoading, activeLanguage, onStartNewChat }: MessageListProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const { mode } = useChatMode();
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -40,6 +44,7 @@ export default function MessageList({ messages, isLoading, activeLanguage, onSta
                     role={msg.role}
                     content={msg.content}
                     language={activeLanguage}
+                    mode={msg.mode || mode}
                 />
             ))}
 

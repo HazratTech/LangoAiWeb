@@ -105,6 +105,12 @@ export default function ChatInput({ onSend, isLoading, userTier, onUpgradeNeeded
                                 voiceStartIndex.current = input.length;
                             }
                         }}
+                        onAutoSend={() => {
+                            // Trigger submit programmatically
+                            // We use a synthetic event mimicking form submission
+                            const event = { preventDefault: () => { } } as React.FormEvent;
+                            handleSubmit(event);
+                        }}
                         isDisabled={isLoading}
                         activeLanguage={activeLanguage}
                     />

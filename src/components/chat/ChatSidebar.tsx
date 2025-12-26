@@ -17,6 +17,21 @@ interface ChatSidebarProps {
     onClose?: () => void;
 }
 
+const formatPreview = (text: string) => {
+    if (!text) return '';
+    return text
+        .replace(/\[\[/g, '')
+        .replace(/\]\]/g, '')
+        .replace(/~~/g, '')
+        .replace(/\*/g, '')
+        .replace(/❌/g, '')
+        .replace(/✅/g, '')
+        .replace(/🔊/g, '')
+        .replace(/💡/g, '')
+        .replace(/\s+/g, ' ') // Collapse multiple spaces
+        .trim();
+};
+
 export default function ChatSidebar({ conversations, activeLanguage, onSelectLanguage, onNewChat, nativeLanguage, onDelete, onClose }: ChatSidebarProps) {
     const [chatToDelete, setChatToDelete] = useState<{ lang: string, native?: string } | null>(null);
 
@@ -58,7 +73,9 @@ export default function ChatSidebar({ conversations, activeLanguage, onSelectLan
                                 <div className={`font-bold truncate ${chat.language === activeLanguage ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
                                     {chat.nativeLanguage ? `${chat.nativeLanguage} → ${chat.language}` : `${chat.language} Chat`}
                                 </div>
-                                <div className="text-xs text-slate-500 truncate group-hover:text-slate-800 dark:group-hover:text-slate-400 transition-colors">{chat.lastMessage}</div>
+                                <div className="text-xs text-slate-500 truncate group-hover:text-slate-800 dark:group-hover:text-slate-400 transition-colors">
+                                    {formatPreview(chat.lastMessage)}
+                                </div>
                             </div>
 
                             <button
