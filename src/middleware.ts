@@ -7,6 +7,14 @@ const isProtectedRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
+    // 1. Force non-www redirect (Canonicalization)
+    const host = req.headers.get('host');
+    if (host && host.includes('www.')) {
+        const newUrl = new URL(req.url);
+        newUrl.host = 'langos.top';
+        return Response.redirect(newUrl, 301);
+    }
+
     if (isProtectedRoute(req)) await auth.protect();
 });
 

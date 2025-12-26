@@ -23,6 +23,7 @@ export const GlobalLoading: React.FC<GlobalLoadingProps> = ({
                             alt="LangoAI Loading"
                             fill
                             className="object-contain drop-shadow-2xl"
+                            sizes="96px"
                             priority
                         />
                     </div>

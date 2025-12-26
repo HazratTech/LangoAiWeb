@@ -36,6 +36,7 @@ export default function NotFound() {
                             src="/logo.png"
                             alt="Lost LangoAI Bird"
                             fill
+                            sizes="(max-width: 640px) 96px, (max-width: 768px) 128px, 160px"
                             className="object-contain drop-shadow-2xl grayscale-[0.2] group-hover:grayscale-0 transition duration-500 bg-white/5 rounded-3xl p-4 backdrop-blur-sm border border-white/10"
                         />
                         {/* "Lost" Question Mark Badge */}

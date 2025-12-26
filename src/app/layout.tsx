@@ -4,7 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import CookieBanner from "@/components/ui/CookieBanner";
 import Script from "next/script";
-import script from "next/script";
+
 import { UserStatsProvider } from "@/context/UserStatsContext";
 import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -33,8 +33,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://langos.top"),
+  alternates: {
+    canonical: "/",
+  },
   title: "Langos AI - Master Any Language with AI",
-  description: "The world's most advanced AI tutor. Personalized conversations, real-time corrections, and a curated curriculum. Start learning for free today.",
+  description: "Experience the world's most advanced AI language tutor. Master new languages with personalized conversations, real-time pronunciation corrections, and a curated curriculum. Start your free fluency journey today.",
   keywords: [
     // Brand
     "Langos", "Langos AI", "Langos AI Tutor", "Ai Tutor", "Ai Language Learning Website", "Ai Language Teacher", "Ai Teacher",
@@ -74,7 +78,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Langos AI - Master Any Language",
-    description: "The world's most advanced AI tutor. Personalized conversations, real-time corrections, and a curated curriculum. Learn Spanish, French, Japanese, and more.",
+    description: "Experience the world's most advanced AI language tutor. Master new languages with personalized conversations, real-time pronunciation corrections, and a curated curriculum. Start your free fluency journey today.",
     url: "https://langos.top",
     siteName: "Langos AI",
     images: [
@@ -94,7 +98,7 @@ export const metadata: Metadata = {
     description: "Personalized AI conversational tutor for fluency. Start learning for free today!",
     images: ["/og-image.png"],
   },
-  metadataBase: new URL('https://langos.top'),
+
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
@@ -155,7 +159,7 @@ export default function RootLayout({
             async
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2489956198626091"
             crossOrigin="anonymous"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
         </head>
         <body
@@ -172,8 +176,52 @@ export default function RootLayout({
               <Toaster position="top-center" richColors />
             </UserStatsProvider>
           </PostHogProvider>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@graph": [
+                  {
+                    "@type": "WebSite",
+                    "name": "Langos AI - Master Any Language",
+                    "url": "https://langos.top",
+                    "potentialAction": {
+                      "@type": "SearchAction",
+                      "target": "https://langos.top/search?q={search_term_string}",
+                      "query-input": "required name=search_term_string"
+                    }
+                  },
+                  {
+                    "@type": "SoftwareApplication",
+                    "name": "Langos AI",
+                    "applicationCategory": "EducationalApplication",
+                    "operatingSystem": "Web Browser",
+                    "offers": {
+                      "@type": "Offer",
+                      "price": "0",
+                      "priceCurrency": "USD",
+                      "category": "Free Tier"
+                    },
+                    "description": "Experience the world's most advanced AI language tutor. Master new languages with personalized conversations."
+                  },
+                  {
+                    "@type": "Organization",
+                    "name": "Langos AI",
+                    "url": "https://langos.top",
+                    "logo": "https://langos.top/logo.png",
+                    "contactPoint": {
+                      "@type": "ContactPoint",
+                      "email": "support@langos.top",
+                      "contactType": "customer support"
+                    }
+                  }
+                ]
+              })
+            }}
+          />
         </body>
       </html>
-    </ClerkProvider>
+    </ClerkProvider >
   );
 }

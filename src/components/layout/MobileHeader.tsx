@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu, Zap } from 'lucide-react';
 import { useUserStats } from '@/hooks/useUserStats';
 
@@ -9,7 +10,7 @@ export default function MobileHeader({ onOpen }: { onOpen: () => void }) {
         <div className="md:hidden flex items-center justify-between p-4 bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
             <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center overflow-hidden border border-white/10">
-                    <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
+                    <Image src="/logo.png" alt="Lango" width={32} height={32} className="object-cover" />
                 </div>
                 <div className="flex flex-col">
                     <span className="text-sm font-black text-white leading-none">Langos</span>
@@ -39,6 +40,6 @@ export default function MobileHeader({ onOpen }: { onOpen: () => void }) {
                     <Menu className="w-5 h-5" />
                 </button>
             </div>
-        </div>
+        </div >
     );
 }

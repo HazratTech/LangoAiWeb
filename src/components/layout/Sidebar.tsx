@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { SignOutButton, UserButton } from '@clerk/nextjs';
 import { Home, BookOpen, User, Settings, LogOut, Crown, Zap, MessageSquare, Menu, X, Globe, Trophy, Info, Type, Sparkles, Flame, Sun, Moon } from 'lucide-react';
@@ -77,7 +78,7 @@ function SidebarContent({ pathname, onNavClick, isMobile = false }: { pathname: 
                     <div className="relative group cursor-pointer">
                         <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-200" />
                         <div className="relative w-10 h-10 md:w-10 md:h-10 bg-slate-900 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden shadow-sm">
-                            <img src="/logo.png" alt="Lango" className="w-full h-full object-cover" />
+                            <Image src="/logo.png" alt="Lango" fill className="object-cover" sizes="40px" />
                         </div>
                     </div>
                     <div>

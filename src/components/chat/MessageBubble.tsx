@@ -5,9 +5,9 @@ import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { motion } from 'framer-motion';
 import { User, Sparkles, XCircle, CheckCircle2, Volume2, Lightbulb } from 'lucide-react';
-import TTSButton from '../common/TTSButton';
 import InteractivePhrase from './InteractivePhrase';
 import { getLanguageConfig } from '@/config/languages';
+import { getTextDirection } from '@/utils/textDirection';
 
 interface MessageBubbleProps {
     role: 'user' | 'system' | 'assistant';
@@ -16,17 +16,7 @@ interface MessageBubbleProps {
     mode?: 'LEARN' | 'PRACTICE' | 'CHAT';
 }
 
-// Helper to extract plain text from React children (recursively)
-const extractText = (children: any): string => {
-    if (!children) return '';
-    if (typeof children === 'string') return children;
-    if (Array.isArray(children)) return children.map(extractText).join('');
-    if (typeof children === 'object' && children.props && children.props.children) {
-        return extractText(children.props.children);
-    }
-    // Also handle case where children is an object but no props.children (leaf node)
-    return '';
-};
+
 
 // Custom text renderer to swap Emojis with Lucide Icons
 const renderWithIcons = (text: string) => {
@@ -50,7 +40,16 @@ export default function MessageBubble({ role, content, language = 'English', mod
     // Extract target language (e.g. "English -> Japanese" => "Japanese" or just "Japanese")
     const targetLang = language.includes('→') ? language.split('→')[1].trim() : language;
     const config = getLanguageConfig(targetLang);
-    const direction = config?.direction || 'ltr';
+    // Determine Bubble Direction
+    let direction: 'ltr' | 'rtl' = 'ltr';
+
+    if (isUser) {
+        direction = getTextDirection(content);
+    } else {
+        // AI: Learn mode defaults to LTR (for English explanations), others follow target config
+        if (mode === 'LEARN') direction = 'ltr';
+        else direction = config?.direction || 'ltr';
+    }
 
     // Theme Styles based on Mode
     let bubbleStyles = '';
@@ -85,7 +84,8 @@ export default function MessageBubble({ role, content, language = 'English', mod
             </div>
 
             <div
-                className={`max-w-[85%] md:max-w-[75%] p-4 md:p-5 rounded-[2rem] shadow-lg text-sm md:text-base leading-relaxed backdrop-blur-sm ${bubbleStyles}`}
+                dir={direction}
+                className={`max-w-[85%] md:max-w-[75%] p-4 md:p-5 rounded-[2rem] shadow-lg text-sm md:text-base leading-relaxed backdrop-blur-sm ${bubbleStyles} ${direction === 'rtl' ? 'text-right' : 'text-left'}`}
             >
                 <div
                     className={`prose max-w-none ${isUser ? 'prose-invert prose-p:text-white' : 'dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-strong:text-slate-900 dark:prose-strong:text-white prose-a:text-cyan-600 dark:prose-a:text-cyan-400'}`}
@@ -157,7 +157,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                             if (group.type === 'phrase-group') {
                                 // Render the whole group in a wrapper
                                 return (
-                                    <span key={groupIndex} dir={direction} className="inline-block leading-[3.5rem]">
+                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className="inline-block leading-[3.5rem]">
                                         {group.items.map((item: any, i: number) => {
                                             if (item.phrase) {
                                                 return (
@@ -203,7 +203,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                         code: ({ node, ...props }) => <span className="font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-1 py-0.5 rounded mx-0.5 border border-emerald-200 dark:border-emerald-500/30 font-sans" {...props} />,
                                         del: ({ node, ...props }) => <span className="text-rose-500 dark:text-rose-400 line-through decoration-2 decoration-rose-500/50 decoration-solid mx-1 font-medium bg-rose-50 dark:bg-rose-900/20 px-1 rounded" {...props} />,
                                         blockquote: ({ node, ...props }) => {
-                                            // @ts-ignore
+
                                             const { ref, cite, ...validProps } = props as any;
                                             return <div className="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 p-4 my-3 rounded-r-xl text-slate-700 dark:text-slate-300 not-italic shadow-sm flex flex-col gap-2" {...validProps} />;
                                         },

@@ -1,65 +1,64 @@
-'use client';
-
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, Wand2 } from 'lucide-react';
-import { useAuth } from '@clerk/nextjs';
+import { Sparkles } from 'lucide-react';
 import InteractiveHeroDemo from './InteractiveHeroDemo';
+import HeroActions from './HeroActions';
 
 export default function Hero() {
-    const { isSignedIn } = useAuth();
-
-    const scrollToFeatures = () => {
-        const element = document.getElementById('features-section-anchor');
-        if (element) {
-            console.log('Hero: Scrolling to features-section');
-            element.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            console.error('Hero: Features section not found');
-        }
-    };
-
     return (
-        <section className="relative pt-32 pb-20 overflow-hidden bg-slate-50">
-            {/* Background Blobs - Softer, warmer colors */}
-            <div className="absolute top-0 left-1/4 w-[1000px] h-[800px] bg-indigo-200/30 rounded-full blur-3xl -z-10" />
-            <div className="absolute top-[20%] right-[-10%] w-[600px] h-[600px] bg-fuchsia-100/40 rounded-full blur-3xl -z-10" />
+        <section className="relative pt-32 pb-20 overflow-hidden bg-slate-50 min-h-[90vh] flex items-center">
+            {/* Dynamic Background */}
+            <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+                {/* Primary Blob */}
+                <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] min-w-[500px] min-h-[500px] bg-indigo-300/20 rounded-full blur-[100px] animate-blob mix-blend-multiply" />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-16">
+                {/* Secondary Blob */}
+                <div className="absolute top-[10%] right-[-10%] w-[45vw] h-[45vw] min-w-[400px] min-h-[400px] bg-purple-300/20 rounded-full blur-[100px] animate-blob animation-delay-2000 mix-blend-multiply" />
+
+                {/* Accent Blob */}
+                <div className="absolute bottom-[-10%] left-[20%] w-[50vw] h-[50vw] min-w-[500px] min-h-[500px] bg-pink-300/20 rounded-full blur-[100px] animate-blob animation-delay-4000 mix-blend-multiply" />
+
+                {/* Grid Pattern Overlay */}
+                <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-16 relative z-10">
 
                 {/* Left Content: Value Prop */}
-                <div className="flex-1 text-center lg:text-left z-10">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-indigo-100 rounded-full mb-8 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="flex-1 text-center lg:text-left">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-md border border-indigo-100 rounded-full mb-8 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700 hover:scale-105 transition-transform cursor-default">
                         <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" />
                         <span className="text-sm font-bold text-slate-700">AI-Powered Fluency Engine 2.0</span>
                     </div>
 
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-6 leading-[1.1] tracking-tight animate-in fade-in slide-in-from-bottom-6 duration-1000">
                         Don&apos;t just memorize. <br className="hidden lg:block" />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">
-                            Speak.
+                        <span className="relative inline-block">
+                            <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 animate-gradient-x">
+                                Speak.
+                            </span>
+                            <span className="absolute -bottom-2 left-0 right-0 h-3 bg-indigo-200/50 -rotate-2 -z-0 rounded-full blur-sm" />
                         </span>
                     </h1>
 
                     <p className="text-xl text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-                        The first AI tutor that corrects your grammar <em>while</em> you speak.
+                        The first AI tutor that corrects your grammar <span className="font-semibold text-slate-900">while</span> you speak.
                         No boring flashcards, just real conversations that adapt to you.
                     </p>
 
-                    <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-                        <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
-                            <button className="w-full h-14 px-8 bg-slate-900 text-white rounded-2xl font-bold text-lg hover:bg-indigo-600 hover:scale-105 transition-all shadow-xl shadow-slate-900/20 active:scale-95 flex items-center justify-center gap-2 group">
-                                Start Speaking Free
-                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                            </button>
-                        </Link>
-                        <button onClick={scrollToFeatures} className="w-full sm:w-auto h-14 px-8 bg-white text-slate-700 border border-slate-200 rounded-2xl font-bold text-lg hover:border-indigo-200 hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
-                            View Features
-                        </button>
-                    </div>
+                    <HeroActions />
 
-                    <div className="mt-8 text-sm text-slate-500 font-medium">
-                        ✨ No credit card required • Free tier forever
+                    <div className="mt-10 flex items-center justify-center lg:justify-start gap-6 text-sm text-slate-500 font-medium animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
+                        <div className="flex -space-x-3">
+                            {[1, 2, 3, 4].map((i) => (
+                                <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 relative overflow-hidden">
+                                    <Image src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i * 13}`} alt="User" fill unoptimized />
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex flex-col">
+                            <div className="flex text-amber-500">★★★★★</div>
+                            <span>Trusted by so many early learners</span>
+                        </div>
                     </div>
                 </div>
 
