@@ -1,6 +1,7 @@
 'use client';
 
 import { MessageSquareText, Mic, BrainCircuit, Trophy, Languages, Wand2 } from 'lucide-react';
+import { LANGUAGES } from '@/config/languages';
 
 const features = [
     {
@@ -29,7 +30,7 @@ const features = [
     },
     {
         icon: <Languages className="w-6 h-6" />,
-        title: "18+ Languages",
+        title: `${LANGUAGES.length}+ Languages`,
         description: "From Spanish to Korean. Access a vast library of languages with native-level audio and cultural nuances.",
         color: "emerald"
     },
