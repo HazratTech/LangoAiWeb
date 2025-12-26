@@ -10,7 +10,12 @@ interface FeedbackWidgetProps {
     context?: any; // Context data to send with the event (lessonId, language, etc.)
 }
 
+import { useUser } from '@clerk/nextjs';
+
+// ...
+
 export default function FeedbackWidget({ context }: FeedbackWidgetProps) {
+    const { user } = useUser();
     const [isOpen, setIsOpen] = useState(false);
     const [feedback, setFeedback] = useState('');
     const [isSending, setIsSending] = useState(false);
@@ -22,15 +27,23 @@ export default function FeedbackWidget({ context }: FeedbackWidgetProps) {
 
         setIsSending(true);
         try {
-            // Capture event to PostHog
+            // 1. Capture event to PostHog
             posthog.capture('feedback_submitted', {
                 text: feedback,
                 ...context,
                 url: window.location.href
             });
 
-            // Simulate network delay for UX
-            await new Promise(resolve => setTimeout(resolve, 800));
+            // 2. Send to Discord via API
+            await fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    feedback,
+                    context: { ...context, url: window.location.href },
+                    userEmail: user?.primaryEmailAddress?.emailAddress || 'Anonymous'
+                })
+            });
 
             setSent(true);
             setTimeout(() => {
