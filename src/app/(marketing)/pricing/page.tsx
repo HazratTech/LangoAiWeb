@@ -144,7 +144,9 @@ export default function PricingPage() {
         setProcessing(true);
 
         // PAYPAL INTERCEPTION
-        if (pricing?.currency === 'USD') {
+        // Robust Check: If Currency is USD OR Region is not India (and not 'IN' fallback), use PayPal
+        if (pricing?.currency === 'USD' || (pricing?.code && pricing.code !== 'IN')) {
+            console.log("Global/Emerging Market Detected. Switching to PayPal Flow.");
             setProcessing(false);
             setPaypalPaymentPlan({ ...plan, immediatePreference: immediate });
             return;
