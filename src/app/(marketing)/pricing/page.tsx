@@ -76,10 +76,28 @@ export default function PricingPage() {
     const [switchModal, setSwitchModal] = useState<any>(null); // NEW: For Immediate/Schedule Choice
     const [paypalPaymentPlan, setPaypalPaymentPlan] = useState<any>(null); // NEW: Controls PayPal Modal
 
+    const [paypalClientId, setPaypalClientId] = useState(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || null);
     const router = useRouter();
 
     useEffect(() => {
         fetchPricing(); // This gets the Base Price from the backend
+
+        // Fetch Runtime Keys (PayPal & Razorpay) if missing in Build
+        const fetchKeys = async () => {
+            if (!process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID) { // Strict check against env
+                try {
+                    const res = await fetch(`${API_URL}/api/payment/key`, { headers: { 'x-api-key': API_KEY } });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.paypalClientId) {
+                            console.log("Loaded PayPal Runtime Key");
+                            setPaypalClientId(data.paypalClientId);
+                        }
+                    }
+                } catch (e) { console.error("Failed to fetch runtime keys", e); }
+            }
+        };
+        fetchKeys();
 
         // Initialize Sale Event
         const sale = getSaleEvent();
@@ -279,7 +297,7 @@ export default function PricingPage() {
 
     return (
         <PayPalScriptProvider options={{
-            clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "test",
+            clientId: paypalClientId || "test",
             intent: "subscription",
             vault: true,
             components: "buttons"
