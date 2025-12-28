@@ -295,12 +295,7 @@ export default function PricingPage() {
     };
 
     return (
-        <PayPalScriptProvider options={{
-            clientId: paypalClientId || "test",
-            intent: "subscription",
-            vault: true,
-            components: "buttons"
-        }}>
+        <>
             <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-indigo-500 selection:text-white pb-20">
                 {/* Background Gradients */}
                 <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-gradient-to-r from-indigo-100 via-purple-100 to-cyan-50 rounded-[100%] opacity-60 blur-3xl -z-10 pointer-events-none" />
@@ -625,69 +620,76 @@ export default function PricingPage() {
                                 </p>
 
                                 <div className="w-full relative z-0 min-h-[150px]">
-                                    <PayPalButtons
-                                        style={{ shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' }}
-                                        createSubscription={async (data, actions) => {
-                                            try {
-                                                const res = await fetch(`${API_URL}/api/payment/create-paypal-sub`, {
-                                                    method: 'POST',
-                                                    headers: {
-                                                        'Content-Type': 'application/json',
-                                                        'Authorization': `Bearer ${await getToken()}`,
-                                                        'x-api-key': API_KEY
-                                                    },
-                                                    body: JSON.stringify({
-                                                        planId: paypalPaymentPlan.id,
-                                                        immediate: paypalPaymentPlan.immediatePreference
-                                                    })
-                                                });
-                                                const json = await res.json();
-                                                console.log("SERVER RESPONSE:", json);
+                                    <PayPalScriptProvider options={{
+                                        clientId: paypalClientId || "test",
+                                        intent: "subscription",
+                                        vault: true,
+                                        components: "buttons"
+                                    }}>
+                                        <PayPalButtons
+                                            style={{ shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' }}
+                                            createSubscription={async (data, actions) => {
+                                                try {
+                                                    const res = await fetch(`${API_URL}/api/payment/create-paypal-sub`, {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'Content-Type': 'application/json',
+                                                            'Authorization': `Bearer ${await getToken()}`,
+                                                            'x-api-key': API_KEY
+                                                        },
+                                                        body: JSON.stringify({
+                                                            planId: paypalPaymentPlan.id,
+                                                            immediate: paypalPaymentPlan.immediatePreference
+                                                        })
+                                                    });
+                                                    const json = await res.json();
+                                                    console.log("SERVER RESPONSE:", json);
 
-                                                if (!res.ok) throw new Error(json.error);
-                                                if (!json.paypalPlanId) throw new Error("Plan ID missing from server response");
+                                                    if (!res.ok) throw new Error(json.error);
+                                                    if (!json.paypalPlanId) throw new Error("Plan ID missing from server response");
 
-                                                console.log("Creating Subscription with Plan ID:", json.paypalPlanId);
-                                                if (json.startTime) console.log("Scheduling for:", json.startTime);
+                                                    console.log("Creating Subscription with Plan ID:", json.paypalPlanId);
+                                                    if (json.startTime) console.log("Scheduling for:", json.startTime);
 
-                                                return actions.subscription.create({
-                                                    plan_id: json.paypalPlanId,
-                                                    start_time: json.startTime // Pass optional scheduled time
-                                                });
-                                            } catch (e: any) {
-                                                console.error("PAYPAL CREATE SUBSCRIPTION ERROR:", e);
-                                                toast.error(`PayPal Error: ${e.message}`);
-                                                throw e;
-                                            }
-                                        }}
-                                        onApprove={async (data, actions) => {
-                                            try {
-                                                const res = await fetch(`${API_URL}/api/payment/verify-paypal-sub`, {
-                                                    method: 'POST',
-                                                    headers: {
-                                                        'Content-Type': 'application/json',
-                                                        'Authorization': `Bearer ${await getToken()}`,
-                                                        'x-api-key': API_KEY
-                                                    },
-                                                    body: JSON.stringify({
-                                                        subscriptionId: data.subscriptionID,
-                                                        planId: paypalPaymentPlan.id
-                                                    })
-                                                });
-
-                                                if (res.ok) {
-                                                    toast.success(`🎉 Subscription Active! Added ${paypalPaymentPlan.tokens} Gems.`);
-                                                    refreshStats();
-                                                    router.push('/dashboard');
-                                                    setPaypalPaymentPlan(null); // Close Modal
-                                                } else {
-                                                    toast.error("Verification failed. Please contact support.");
+                                                    return actions.subscription.create({
+                                                        plan_id: json.paypalPlanId,
+                                                        start_time: json.startTime // Pass optional scheduled time
+                                                    });
+                                                } catch (e: any) {
+                                                    console.error("PAYPAL CREATE SUBSCRIPTION ERROR:", e);
+                                                    toast.error(`PayPal Error: ${e.message}`);
+                                                    throw e;
                                                 }
-                                            } catch (e) {
-                                                console.error(e);
-                                            }
-                                        }}
-                                    />
+                                            }}
+                                            onApprove={async (data, actions) => {
+                                                try {
+                                                    const res = await fetch(`${API_URL}/api/payment/verify-paypal-sub`, {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'Content-Type': 'application/json',
+                                                            'Authorization': `Bearer ${await getToken()}`,
+                                                            'x-api-key': API_KEY
+                                                        },
+                                                        body: JSON.stringify({
+                                                            subscriptionId: data.subscriptionID,
+                                                            planId: paypalPaymentPlan.id
+                                                        })
+                                                    });
+
+                                                    if (res.ok) {
+                                                        toast.success(`🎉 Subscription Active! Added ${paypalPaymentPlan.tokens} Gems.`);
+                                                        refreshStats();
+                                                        router.push('/dashboard');
+                                                        setPaypalPaymentPlan(null); // Close Modal
+                                                    } else {
+                                                        toast.error("Verification failed. Please contact support.");
+                                                    }
+                                                } catch (e) {
+                                                    console.error(e);
+                                                }
+                                            }}
+                                        />
+                                    </PayPalScriptProvider>
                                 </div>
                             </div>
                         </div>
@@ -760,7 +762,7 @@ export default function PricingPage() {
 
                 <Script src="https://checkout.razorpay.com/v1/checkout.js" />
             </div >
-        </PayPalScriptProvider >
+        </>
     );
 }
 
