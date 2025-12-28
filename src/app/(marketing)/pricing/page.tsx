@@ -82,20 +82,19 @@ export default function PricingPage() {
     useEffect(() => {
         fetchPricing(); // This gets the Base Price from the backend
 
-        // Fetch Runtime Keys (PayPal & Razorpay) if missing in Build
+        // Always Fetch Runtime Keys to ensure Frontend matches Backend
         const fetchKeys = async () => {
-            if (!process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID) { // Strict check against env
-                try {
-                    const res = await fetch(`${API_URL}/api/payment/key`, { headers: { 'x-api-key': API_KEY } });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data.paypalClientId) {
-                            console.log("Loaded PayPal Runtime Key");
-                            setPaypalClientId(data.paypalClientId);
-                        }
+            // Strict sync with backend
+            try {
+                const res = await fetch(`${API_URL}/api/payment/key`, { headers: { 'x-api-key': API_KEY } });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.paypalClientId) {
+                        console.log("Syncing PayPal Key from Backend:", data.paypalClientId);
+                        setPaypalClientId(data.paypalClientId);
                     }
-                } catch (e) { console.error("Failed to fetch runtime keys", e); }
-            }
+                }
+            } catch (e) { console.error("Failed to fetch runtime keys", e); }
         };
         fetchKeys();
 
