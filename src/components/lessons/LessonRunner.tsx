@@ -69,7 +69,7 @@ const VocabularyView = ({ data, language }: { data: any, language: string }) => 
                         className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors group"
                     >
                         <div className="flex justify-between items-start mb-2">
-                            <h3 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                            <h3 className={`text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 ${config.fontClass || ''}`}>
                                 {item.word}
                             </h3>
                             <TTSButton text={textToSpeak} language={language} className="text-slate-400 hover:text-indigo-500" />
@@ -87,38 +87,41 @@ const VocabularyView = ({ data, language }: { data: any, language: string }) => 
     );
 };
 
-const DialogueView = ({ data, language }: { data: any, language: string }) => (
-    <div className="space-y-4 max-w-2xl mx-auto">
-        {data.lines.map((line: any, i: number) => (
-            <motion.div
-                key={i}
-                initial={{ opacity: 0, x: i % 2 === 0 ? -20 : 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.2 }}
-                className={`flex flex-col ${i % 2 === 0 ? 'items-start' : 'items-end'}`}
-            >
-                <div className={`p-4 rounded-2xl max-w-[90%] ${i % 2 === 0
-                    ? 'bg-white dark:bg-slate-800 rounded-bl-none border border-slate-200 dark:border-slate-700'
-                    : 'bg-indigo-600 text-white rounded-br-none'
-                    }`}>
-                    <div className="flex items-center gap-2 mb-1 opacity-70 text-xs font-bold uppercase tracking-wider">
-                        {line.speaker}
-                        <TTSButton text={line.text} language={language} className={i % 2 === 0 ? 'text-indigo-600' : 'text-white'} />
+const DialogueView = ({ data, language }: { data: any, language: string }) => {
+    const config = getLanguageConfig(language);
+    return (
+        <div className="space-y-4 max-w-2xl mx-auto">
+            {data.lines.map((line: any, i: number) => (
+                <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: i % 2 === 0 ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.2 }}
+                    className={`flex flex-col ${i % 2 === 0 ? 'items-start' : 'items-end'}`}
+                >
+                    <div className={`p-4 rounded-2xl max-w-[90%] ${i % 2 === 0
+                        ? 'bg-white dark:bg-slate-800 rounded-bl-none border border-slate-200 dark:border-slate-700'
+                        : 'bg-indigo-600 text-white rounded-br-none'
+                        }`}>
+                        <div className="flex items-center gap-2 mb-1 opacity-70 text-xs font-bold uppercase tracking-wider">
+                            {line.speaker}
+                            <TTSButton text={line.text} language={language} className={i % 2 === 0 ? 'text-indigo-600' : 'text-white'} />
+                        </div>
+                        <p className={`text-lg font-bold ${i % 2 === 0 ? 'text-slate-900 dark:text-white' : 'text-white'} ${config.fontClass || ''}`}>
+                            {line.text}
+                        </p>
+                        <p className={`text-sm ${i % 2 === 0 ? 'text-slate-500 dark:text-slate-400' : 'text-indigo-200'}`}>
+                            {line.pronunciation}
+                        </p>
+                        <p className={`text-sm mt-2 pt-2 border-t ${i % 2 === 0 ? 'border-slate-100 dark:border-slate-700 text-slate-600' : 'border-indigo-500/50 text-indigo-100'}`}>
+                            {line.translation}
+                        </p>
                     </div>
-                    <p className={`text-lg font-bold ${i % 2 === 0 ? 'text-slate-900 dark:text-white' : 'text-white'}`}>
-                        {line.text}
-                    </p>
-                    <p className={`text-sm ${i % 2 === 0 ? 'text-slate-500 dark:text-slate-400' : 'text-indigo-200'}`}>
-                        {line.pronunciation}
-                    </p>
-                    <p className={`text-sm mt-2 pt-2 border-t ${i % 2 === 0 ? 'border-slate-100 dark:border-slate-700 text-slate-600' : 'border-indigo-500/50 text-indigo-100'}`}>
-                        {line.translation}
-                    </p>
-                </div>
-            </motion.div>
-        ))}
-    </div>
-);
+                </motion.div>
+            ))}
+        </div>
+    );
+};
 
 const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = false }: { data: any, onCorrect: (isCorrect: boolean) => void, onAnswer?: (isCorrect: boolean) => void, isGenerating: boolean, isExam?: boolean }) => {
     const [selected, setSelected] = useState<string | null>(null);
@@ -474,7 +477,7 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
                             <button
                                 key={i}
                                 onClick={() => setBuildSentence(prev => prev.filter((_, idx) => idx !== i))}
-                                className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold shadow-sm hover:scale-105 transition-transform"
+                                className={`px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold shadow-sm hover:scale-105 transition-transform ${config.fontClass || ''}`}
                             >
                                 {word}
                             </button>
@@ -486,7 +489,7 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
                             <button
                                 key={i}
                                 onClick={() => setBuildSentence(prev => [...prev, word])}
-                                className="px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-lg font-bold shadow-sm hover:bg-slate-50 dark:hover:bg-slate-600"
+                                className={`px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-lg font-bold shadow-sm hover:bg-slate-50 dark:hover:bg-slate-600 ${config.fontClass || ''}`}
                             >
                                 {word}
                             </button>
@@ -502,7 +505,7 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
                         <button
                             key={i}
                             onClick={() => !isChecked && setSelectedOption(opt)}
-                            className={`p-4 rounded-xl border-2 font-bold transition-all ${isRTL ? 'text-right' : 'text-left'}
+                            className={`p-4 rounded-xl border-2 font-bold transition-all ${isRTL ? 'text-right' : 'text-left'} ${config.fontClass || ''}
                                 ${selectedOption === opt
                                     ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300'
                                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-300'

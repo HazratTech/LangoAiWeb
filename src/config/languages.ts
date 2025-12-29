@@ -8,6 +8,8 @@ export interface LanguageConfig {
     isNonLatin: boolean;
     locale: string; // BCP-47 code for Browser TTS/STT (e.g. 'en-US', 'ur-PK')
     ttsProvider: 'browser' | 'openai'; // Configurable TTS Source
+    fontClass?: string;
+    scriptRegex?: RegExp;
 }
 
 // Voice ID Constants (ElevenLabs)
@@ -109,6 +111,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.RUSSIAN,
         isNonLatin: true,
         locale: 'ru-RU',
+        scriptRegex: /[\u0400-\u04FF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -120,6 +123,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.JAPANESE,
         isNonLatin: true,
         locale: 'ja-JP',
+        scriptRegex: /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -131,6 +135,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.CHINESE,
         isNonLatin: true,
         locale: 'zh-CN',
+        scriptRegex: /[\u4E00-\u9FAF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -142,6 +147,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.KOREAN,
         isNonLatin: true,
         locale: 'ko-KR',
+        scriptRegex: /[\uAC00-\uD7AF\u1100-\u11FF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -153,6 +159,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.HINDI,
         isNonLatin: true,
         locale: 'hi-IN',
+        scriptRegex: /[\u0900-\u097F]/u,
         ttsProvider: 'openai'
     },
     {
@@ -164,6 +171,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.BENGALI,
         isNonLatin: true,
         locale: 'bn-BD',
+        scriptRegex: /[\u0980-\u09FF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -175,6 +183,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.URDU,
         isNonLatin: true,
         locale: 'ur-PK',
+        fontClass: 'font-urdu',
         ttsProvider: 'openai'
     },
     {
@@ -186,7 +195,8 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.ARABIC,
         isNonLatin: true,
         locale: 'ar-SA',
-        ttsProvider: 'openai'
+        ttsProvider: 'openai',
+        fontClass: 'font-arabic',
     },
     {
         code: 'Farsi',
@@ -197,6 +207,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.AUTHORITATIVE,
         isNonLatin: true,
         locale: 'fa-IR',
+        scriptRegex: /[\u0600-\u06FF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -219,6 +230,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.TAMIL,
         isNonLatin: true,
         locale: 'ta-IN',
+        scriptRegex: /[\u0B80-\u0BFF]/u,
         ttsProvider: 'openai'
     },
     {
@@ -230,6 +242,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.INDIAN,
         isNonLatin: true,
         locale: 'te-IN',
+        scriptRegex: /[\u0C00-\u0C7F]/u,
         ttsProvider: 'openai'
     },
     {
@@ -252,6 +265,7 @@ export const LANGUAGES: LanguageConfig[] = [
         voiceId: VOICES.CLEAR,
         isNonLatin: true,
         locale: 'th-TH',
+        scriptRegex: /[\u0E00-\u0E7F]/u,
         ttsProvider: 'openai'
     },
     {
@@ -269,4 +283,8 @@ export const LANGUAGES: LanguageConfig[] = [
 
 export const getLanguageConfig = (code: string): LanguageConfig => {
     return LANGUAGES.find(l => l.code === code) || LANGUAGES[0] as LanguageConfig;
+};
+
+export const detectScriptLanguage = (text: string): LanguageConfig | undefined => {
+    return LANGUAGES.find(l => l.scriptRegex && l.scriptRegex.test(text));
 };

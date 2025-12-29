@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import { motion } from 'framer-motion';
 import { User, Sparkles, XCircle, CheckCircle2, Volume2, Lightbulb } from 'lucide-react';
 import InteractivePhrase from './InteractivePhrase';
-import { getLanguageConfig } from '@/config/languages';
+import { getLanguageConfig, detectScriptLanguage } from '@/config/languages';
 import { getTextDirection } from '@/utils/textDirection';
 
 interface MessageBubbleProps {
@@ -34,12 +34,17 @@ const renderWithIcons = (text: string) => {
 
 // ... (existing imports)
 
+
 export default function MessageBubble({ role, content, language = 'English', mode = 'LEARN' }: MessageBubbleProps) {
     const isUser = role === 'user';
 
     // Extract target language (e.g. "English -> Japanese" => "Japanese" or just "Japanese")
     const targetLang = language.includes('→') ? language.split('→')[1].trim() : language;
-    const config = getLanguageConfig(targetLang);
+
+    // Auto-detect script to override font if content is Arabic (or other special script)
+    const detectedScript = detectScriptLanguage(content);
+    const config = (detectedScript?.fontClass) ? detectedScript : getLanguageConfig(targetLang);
+
     // Determine Bubble Direction
     let direction: 'ltr' | 'rtl' = 'ltr';
 
@@ -85,7 +90,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
 
             <div
                 dir={direction}
-                className={`max-w-[85%] md:max-w-[75%] p-4 md:p-5 rounded-[2rem] shadow-lg text-sm md:text-base leading-relaxed backdrop-blur-sm ${bubbleStyles} ${direction === 'rtl' ? 'text-right' : 'text-left'}`}
+                className={`max-w-[85%] md:max-w-[75%] p-4 md:p-5 rounded-[2rem] shadow-lg text-sm md:text-base leading-relaxed backdrop-blur-sm ${bubbleStyles} ${direction === 'rtl' ? 'text-right' : 'text-left'} ${config?.fontClass || ''}`}
             >
                 <div
                     className={`prose max-w-none ${isUser ? 'prose-invert prose-p:text-white' : 'dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-strong:text-slate-900 dark:prose-strong:text-white prose-a:text-cyan-600 dark:prose-a:text-cyan-400'}`}
@@ -173,7 +178,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                             if (group.type === 'phrase-group') {
                                 // Render the whole group in a wrapper
                                 return (
-                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className="inline leading-relaxed">
+                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className={`inline leading-relaxed ${config?.fontClass || ''}`}>
                                         {group.items.map((item: any, i: number) => {
                                             if (item.phrase) {
                                                 return (
@@ -212,7 +217,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                                 }
                                                 return children;
                                             };
-                                            return <span className="inline" {...props}>{processChildren(props.children)}</span>;
+                                            return <span className={`inline ${config?.fontClass || ''}`} {...props}>{processChildren(props.children)}</span>;
                                         },
                                         div: ({ node, ...props }) => <span {...props} />,
                                         strong: ({ node, ...props }) => <span className="font-extrabold text-slate-900 dark:text-white" {...props} />,

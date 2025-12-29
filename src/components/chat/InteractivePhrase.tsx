@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import TTSButton from '../common/TTSButton';
 import { Volume2 } from 'lucide-react';
+import { getLanguageConfig, detectScriptLanguage } from '@/config/languages';
 
 interface InteractivePhraseProps {
     text: string;
@@ -12,6 +13,10 @@ interface InteractivePhraseProps {
 export default function InteractivePhrase({ text, language, variant = 'neutral' }: InteractivePhraseProps) {
     const cleanText = text.replace(/\[\[|\]\]/g, '');
     const [isPlaying, setIsPlaying] = useState(false);
+
+    // Auto-detect script to ensure correct font (e.g. Arabic highlights in English text)
+    const detectedConfig = detectScriptLanguage(cleanText);
+    const config = (detectedConfig?.fontClass) ? detectedConfig : getLanguageConfig(language);
 
     // Dynamic Styles based on Variant
     // Dynamic Styles based on Variant (Refined for Minimalist/Industry Look)
@@ -37,9 +42,10 @@ export default function InteractivePhrase({ text, language, variant = 'neutral' 
                     transition-all duration-200
                     ${styles[variant]}
                     ${isPlaying ? 'ring-1 ring-indigo-500' : ''}
+                    ${config.fontClass || ''}
                 `}
             >
-                <span className="tracking-normal text-[0.95em]">
+                <span className={`${(config.code === 'Arabic' || config.code === 'Urdu') ? '' : 'tracking-normal'} text-[0.95em]`}>
                     {cleanText}
                 </span>
                 <span className={`

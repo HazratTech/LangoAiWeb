@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { indoPak, notoNastaliq } from "@/lib/fonts";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import CookieBanner from "@/components/ui/CookieBanner";
@@ -164,7 +165,7 @@ export default function RootLayout({
           />
         </head>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+          className={`${geistSans.variable} ${geistMono.variable} ${indoPak.variable} antialiased`}
         >
           <PostHogProvider>
             <UserStatsProvider>
