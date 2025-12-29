@@ -1,14 +1,14 @@
 'use client';
 
 import { UserButton } from '@clerk/nextjs';
-import { Menu, Zap, ArrowLeft, Diamond, Lock, Info } from 'lucide-react'; // Added Lock, Info
+import { Menu, Zap, ArrowLeft, Diamond, Lock, Info, ChevronDown } from 'lucide-react'; // Added Lock, Info
 import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner'; // Added toast
 import { useUserStatsContext } from '@/context/UserStatsContext';
 import { useChatMode } from '@/context/ChatModeContext';
 import { useUpgradeModal } from '@/context/UpgradeModalContext'; // Added Hook
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import ModeDetailsModal from './ModeDetailsModal';
 
 export default function ChatLayout({
@@ -28,6 +28,7 @@ export default function ChatLayout({
 }) {
     const [internalOpen, setInternalOpen] = useState(false);
     const [isModeInfoOpen, setIsModeInfoOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Mobile Dropdown State
     const { stats } = useUserStatsContext(); // Added stats
     const { mode, setMode } = useChatMode(); // Consumed Context
     const { openUpgradeModal } = useUpgradeModal();
@@ -60,7 +61,7 @@ export default function ChatLayout({
     };
 
     return (
-        <div className="flex h-screen bg-slate-50 dark:bg-slate-950 overflow-hidden relative font-sans text-slate-800 dark:text-slate-200 transition-colors duration-300">
+        <div className="flex h-[100dvh] bg-slate-50 dark:bg-slate-950 overflow-hidden relative font-sans text-slate-800 dark:text-slate-200 transition-colors duration-300">
             {/* Sidebar (Desktop: Static, Mobile: Absolute/Drawer) */}
             {sidebar && (
                 <>
@@ -91,7 +92,7 @@ export default function ChatLayout({
                     <div className="absolute top-[20%] right-[10%] w-[40%] h-[40%] bg-cyan-500/10 rounded-full blur-[100px] animate-pulse-slow delay-1000"></div>
                 </div>
 
-                <header className="bg-white/80 dark:bg-slate-900/50 backdrop-blur-xl border-b border-slate-200 dark:border-white/5 p-4 flex items-center justify-between relative z-10 shadow-sm shrink-0 transition-colors duration-300">
+                <header className="bg-white/80 dark:bg-slate-900/50 backdrop-blur-xl border-b border-slate-200 dark:border-white/5 p-4 flex items-center justify-between relative z-30 shadow-sm shrink-0 transition-colors duration-300">
                     <div className="flex items-center gap-3 md:gap-4">
                         {/* Mobile Back Button */}
                         <Link href="/dashboard" className="md:hidden p-1.5 -ml-1.5 text-slate-400 hover:text-white transition-colors">
@@ -116,8 +117,59 @@ export default function ChatLayout({
                                     <h1 className="font-bold text-sm md:text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-2 hidden md:flex">
                                         AI Tutor
                                     </h1>
-                                    {/* Mode Switcher */}
-                                    <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg mt-1 gap-0.5 border border-slate-200 dark:border-white/5 w-fit">
+
+                                    {/* Mobile Title & Dropdown Trigger */}
+                                    <div className="md:hidden flex flex-col ml-2 leading-none relative">
+                                        <span className="font-bold text-sm text-slate-900 dark:text-white">AI Tutor</span>
+                                        <button
+                                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                            className="text-[11px] font-bold text-indigo-500 dark:text-indigo-400 flex items-center gap-1 mt-0.5 active:scale-95 transition-transform w-fit hover:text-indigo-600 dark:hover:text-indigo-300"
+                                        >
+                                            {mode} Mode <ChevronDown className={`w-3 h-3 transition-transform ${isMobileMenuOpen ? 'rotate-180' : ''}`} />
+                                        </button>
+
+                                        {/* Mobile Dropdown Menu */}
+                                        <AnimatePresence>
+                                            {isMobileMenuOpen && (
+                                                <>
+                                                    <div className="fixed inset-0 z-40" onClick={() => setIsMobileMenuOpen(false)} />
+                                                    <motion.div
+                                                        initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                        exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                                                        className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 z-50 overflow-hidden ring-1 ring-black/5"
+                                                    >
+                                                        <div className="p-1.5 flex flex-col gap-0.5">
+                                                            {['LEARN', 'PRACTICE', 'CHAT'].map((m) => {
+                                                                const isLocked = m === 'CHAT' && (stats?.tier || 'Free') === 'Free';
+                                                                return (
+                                                                    <button
+                                                                        key={m}
+                                                                        onClick={() => {
+                                                                            handleModeSwitch(m);
+                                                                            setIsMobileMenuOpen(false);
+                                                                        }}
+                                                                        className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold flex items-center justify-between transition-colors ${mode === m
+                                                                            ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                                                                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                                                            } ${isLocked ? 'opacity-50' : ''}`}
+                                                                    >
+                                                                        <div className="flex items-center gap-2">
+                                                                            {m}
+                                                                        </div>
+                                                                        {isLocked && <Lock className="w-3 h-3" />}
+                                                                        {mode === m && !isLocked && <Zap className="w-3 h-3 fill-current" />}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </motion.div>
+                                                </>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+
+                                    <div className="hidden md:flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg mt-1 gap-0.5 border border-slate-200 dark:border-white/5 w-fit">
                                         {['LEARN', 'PRACTICE', 'CHAT'].map((m) => {
                                             const isLocked = m === 'CHAT' && (stats?.tier || 'Free') === 'Free';
                                             return (
@@ -137,7 +189,7 @@ export default function ChatLayout({
                                     </div>
                                     <button
                                         onClick={() => setIsModeInfoOpen(true)}
-                                        className="ml-1 p-1 text-slate-400 hover:text-indigo-500 transition-colors"
+                                        className="hidden md:inline-flex ml-1 p-1 text-slate-400 hover:text-indigo-500 transition-colors"
                                     >
                                         <Info className="w-4 h-4" />
                                     </button>
@@ -152,7 +204,7 @@ export default function ChatLayout({
                     </div>
 
                     {/* Mobile Controls (Gems + Sidebar Toggle) */}
-                    <div className="flex items-center gap-2 md:hidden">
+                    <div className="flex items-center gap-2 md:hidden shrink-0">
                         {/* Gems Display (Mobile Only) */}
                         <Link href="/pricing" className="active:scale-95 transition-transform">
                             <div className="flex items-center gap-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 py-1.5 px-3 rounded-full border border-indigo-500/20">
@@ -166,7 +218,7 @@ export default function ChatLayout({
                         {sidebar && (
                             <button
                                 onClick={() => setShowSidebar(!showSidebar)}
-                                className="p-2 -mr-2 text-slate-400 hover:text-white transition-colors bg-white/5 rounded-lg border border-white/5 active:scale-95"
+                                className="p-2 -mr-2 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors active:scale-95"
                             >
                                 <Menu className="w-5 h-5" />
                             </button>

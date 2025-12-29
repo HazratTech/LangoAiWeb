@@ -24,10 +24,10 @@ const renderWithIcons = (text: string) => {
     const parts = text.split(/(❌|✅|🔊|💡)/g);
 
     return parts.map((part, i) => {
-        if (part === '❌') return <XCircle key={i} className="w-4 h-4 text-rose-500 inline-block mr-1 align-sub" />;
-        if (part === '✅') return <CheckCircle2 key={i} className="w-4 h-4 text-emerald-500 inline-block mr-1 align-sub" />;
-        if (part === '🔊') return <Volume2 key={i} className="w-4 h-4 text-blue-500 inline-block mr-1 align-sub" />;
-        if (part === '💡') return <Lightbulb key={i} className="w-4 h-4 text-amber-500 inline-block mr-1 align-sub" />;
+        if (part === '❌') return <XCircle key={i} className="w-4 h-4 text-rose-500 inline-block mx-0.5 align-middle" />;
+        if (part === '✅') return <CheckCircle2 key={i} className="w-4 h-4 text-emerald-500 inline-block mx-0.5 align-middle" />;
+        if (part === '🔊') return <Volume2 key={i} className="w-4 h-4 text-blue-500 inline-block mx-0.5 align-middle" />;
+        if (part === '💡') return <Lightbulb key={i} className="w-4 h-4 text-amber-500 inline-block mx-0.5 align-middle" />;
         return <span key={i}>{part}</span>;
     });
 };
@@ -92,7 +92,19 @@ export default function MessageBubble({ role, content, language = 'English', mod
                 >
                     {/* NEW PARSING LOGIC: Group adjacent bubbles for correct RTL flow */}
                     {(() => {
-                        const parts = content.split(/(~~\s*\[\[.*?\]\]\s*~~|\*\s*\[\[.*?\]\]\s*\*|\[\[.*?\]\])/g);
+                        // ENFORCE: Structured feedback sections must start on new lines
+                        let processedContent = content.replace(
+                            /([^\n])\s*(\**)(❌ Mistake:|✅ Correction:|💡 Reason:|🔊 Pronunciation:)/g,
+                            '$1<br/>$2$3'
+                        );
+
+                        // ENFORCE: Value follows label on same line (remove intermediate newlines)
+                        processedContent = processedContent.replace(
+                            /(❌ Mistake:|✅ Correction:|💡 Reason:|🔊 Pronunciation:)\s*\n+\s*/g,
+                            '$1 '
+                        );
+
+                        const parts = processedContent.split(/(~~\s*\[\[.*?\]\]\s*~~|\*\s*\[\[.*?\]\]\s*\*|\[\[.*?\]\])/g);
 
                         // Parse parts into objects first
                         const parsedParts = parts.map((part) => {
@@ -106,7 +118,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                     phrase = inner.slice(2, -2);
                                     variant = 'error';
                                 }
-                            } else if (trimmedPart.startsWith('*') && trimmedPart.endsWith('*')) {
+                            } else if (trimmedPart.startsWith('*') && trimmedPart.endsWith('*')) { // Note: Previous code seemingly had closing * check?
                                 const inner = trimmedPart.slice(1, -1).trim();
                                 if (inner.startsWith('[[') && inner.endsWith(']]')) {
                                     phrase = inner.slice(2, -2);
@@ -123,7 +135,13 @@ export default function MessageBubble({ role, content, language = 'English', mod
                         // Group adjacent phrases (and intervening whitespace)
                         const groupedCheck = parsedParts.reduce((acc: any[], item) => {
                             const isPhrase = !!item.phrase;
-                            const isWhitespace = !item.phrase && !item.part.trim(); // Just whitespace
+                            // Check for raw HTML break in whitespace? 
+                            // item.part might contain <br/> if regex put it there. 
+                            // But split logic preserved it in "part" if it wasn't the separator.
+                            // Yes.
+
+                            const isWhitespace = !item.phrase && !item.part.trim() && !item.part.includes('<br'); // Careful with <br> being considered whitespace
+                            // Actually, if it has <br>, it's TEXT, not whitespace gap.
 
                             if (isPhrase) {
                                 // If previous was a phrase group, append to it
@@ -141,13 +159,11 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                     // Start a new phrase group
                                     acc.push({ type: 'phrase-group', items: [item] });
                                 }
-                            } else if (isWhitespace) {
-                                // If we are just after a phrase group, might be a gap between phrases
-                                // We hold it tentatively? No, just push as item.
-                                // But if the NEXT item is a phrase, we'll merge it in the logic above (lookback).
+                            } else if (!item.phrase && !item.part.trim()) {
+                                // Pure whitespace (no BR)
                                 acc.push({ type: 'whitespace', item });
                             } else {
-                                // Standard text
+                                // Text (includes <br/>)
                                 acc.push({ type: 'text', item });
                             }
                             return acc;
@@ -157,7 +173,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                             if (group.type === 'phrase-group') {
                                 // Render the whole group in a wrapper
                                 return (
-                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className="inline-block leading-[3.5rem]">
+                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className="inline leading-relaxed">
                                         {group.items.map((item: any, i: number) => {
                                             if (item.phrase) {
                                                 return (
@@ -196,7 +212,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                                 }
                                                 return children;
                                             };
-                                            return <span {...props}>{processChildren(props.children)}</span>;
+                                            return <span className="inline" {...props}>{processChildren(props.children)}</span>;
                                         },
                                         div: ({ node, ...props }) => <span {...props} />,
                                         strong: ({ node, ...props }) => <span className="font-extrabold text-slate-900 dark:text-white" {...props} />,
