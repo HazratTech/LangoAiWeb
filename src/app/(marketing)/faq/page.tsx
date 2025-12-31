@@ -22,7 +22,7 @@ const FAQS = [
             },
             {
                 q: "Is it free to use?",
-                a: "Yes! We offer a generous free tier ('Novice Wizard') that gives you daily access to AI conversations and basic lessons. For unlimited power, you can upgrade to Pro."
+                a: "Yes! We offer a generous free tier ('Novice Wizard') that gives you **25 Gems** every month for AI conversations. For unlimited power and **1,500 Gems**, you can upgrade to Pro."
             }
         ]
     },
@@ -31,7 +31,7 @@ const FAQS = [
         questions: [
             {
                 q: "How does the subscription work?",
-                a: "Our subscriptions are simple one-time gem purchases or monthly plans. We use Razorpay for secure processing in your local currency."
+                a: "Our subscriptions are simple **monthly plans**. We use **Razorpay** for Indian users and **PayPal** for international learners to ensure secure processing."
             },
             {
                 q: "Can I get a refund?",
@@ -39,7 +39,7 @@ const FAQS = [
             },
             {
                 q: "What are Gems?",
-                a: "Gems are our in-app currency used for advanced AI interactions. Pro users get a large monthly allowance, but you can also top up anytime."
+                a: "Gems are our in-app currency used for advanced AI interactions. Pro users get a large monthly allowance (**1,500 Gems**), which resets automatically every billing cycle."
             }
         ]
     },
