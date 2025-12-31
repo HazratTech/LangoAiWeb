@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic, Loader2, Award } from 'lucide-react';
+import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic, Loader2, Award, X } from 'lucide-react';
 import TTSButton from '@/components/common/TTSButton';
 import FeedbackWidget from '@/components/common/FeedbackWidget';
 import confetti from 'canvas-confetti';
@@ -142,6 +142,11 @@ const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = fal
         onCorrect(isCorrect === true);
     };
 
+    const handleRetry = () => {
+        setSelected(null);
+        setIsCorrect(null);
+    };
+
     return (
         <div className="max-w-2xl mx-auto space-y-8">
             <div className="text-center space-y-4">
@@ -178,19 +183,37 @@ const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = fal
                 ))}
             </div>
 
-            {(isCorrect || (isExam && selected)) && (
-                <div className="flex justify-end animate-in fade-in slide-in-from-bottom-4">
-                    <button
-                        onClick={handleContinue}
-                        disabled={isGenerating}
-                        className={`px-8 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2
-                            ${isCorrect
-                                ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-500/30'
-                                : 'bg-slate-800 text-white hover:bg-slate-900 shadow-slate-500/30'
-                            }`}
-                    >
-                        {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
-                    </button>
+            {/* Actions for Recognition View */}
+            {(selected !== null) && (
+                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 animate-in slide-in-from-bottom-4">
+                    <div className="max-w-2xl mx-auto flex flex-col gap-4">
+                        {/* Feedback Text */}
+                        <div className={`text-center font-bold ${isCorrect ? 'text-green-600' : 'text-rose-600'}`}>
+                            {isCorrect ? 'Excellent!' : 'Incorrect'}
+                        </div>
+
+                        {/* Buttons */}
+                        <div className="flex gap-3">
+                            {!isCorrect && !isExam && (
+                                <button
+                                    onClick={handleRetry}
+                                    className="flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                                >
+                                    Retry
+                                </button>
+                            )}
+
+                            {(isCorrect || isExam) && (
+                                <button
+                                    onClick={handleContinue}
+                                    disabled={isGenerating}
+                                    className="flex-1 py-3.5 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 transition-all flex items-center justify-center gap-2"
+                                >
+                                    {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
+                                </button>
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
@@ -220,14 +243,18 @@ const StructureFocusView = ({ data, onCorrect, isGenerating, isExam = false }: {
                 <p className="text-lg text-slate-700 dark:text-slate-300">{data.example.translation}</p>
             </div>
 
-            <div className={`mt-8 flex justify-end transition-opacity duration-300 opacity-100`}>
-                <button
-                    onClick={() => onCorrect(true)}
-                    className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/30 flex items-center gap-2"
-                    disabled={isGenerating}
-                >
-                    {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
-                </button>
+            {/* Footer for Structure Focus */}
+            {/* Footer for Structure Focus */}
+            <div className="fixed bottom-0 left-0 right-0 z-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+                <div className="max-w-xl mx-auto">
+                    <button
+                        onClick={() => onCorrect(true)}
+                        className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase tracking-wider hover:bg-indigo-700 transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
+                        disabled={isGenerating}
+                    >
+                        {isGenerating ? <Loader2 className="animate-spin" /> : <>Got it <ArrowRight className="w-5 h-5" /></>}
+                    </button>
+                </div>
             </div>
         </div>
     );
@@ -250,6 +277,11 @@ const ErrorDetectionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = 
 
     const handleContinue = () => {
         onCorrect(isCorrect === true);
+    };
+
+    const handleRetry = () => {
+        setSelected(null);
+        setIsCorrect(null);
     };
 
     return (
@@ -288,19 +320,41 @@ const ErrorDetectionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = 
                 ))}
             </div>
 
-            {(isCorrect || (isExam && selected)) && (
-                <div className="flex justify-end animate-in fade-in slide-in-from-bottom-4">
-                    <button
-                        onClick={handleContinue}
-                        disabled={isGenerating}
-                        className={`px-8 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2
-                             ${isCorrect
-                                ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-500/30'
-                                : 'bg-slate-800 text-white hover:bg-slate-900 shadow-slate-500/30'
-                            }`}
-                    >
-                        {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
-                    </button>
+            {(selected !== null) && (
+                <div className={`fixed bottom-0 left-0 right-0 z-50 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-all duration-300 border-t-2 shadow-2xl animate-in slide-in-from-bottom-4
+                    ${isCorrect
+                        ? 'bg-green-100 dark:bg-green-950 border-green-500' // Success
+                        : 'bg-rose-100 dark:bg-rose-950 border-rose-500'    // Error
+                    }`}>
+                    <div className="max-w-2xl mx-auto p-4 flex flex-col gap-4">
+                        {/* Feedback Header */}
+                        <div className="flex items-center gap-3">
+                            <div className={`rounded-full p-1 ${isCorrect ? 'bg-green-500 text-white' : 'bg-rose-500 text-white'}`}>
+                                {isCorrect ? <CheckCircle2 className="w-6 h-6" /> : <X className="w-6 h-6" />}
+                            </div>
+                            <div className={`font-black text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
+                                {isCorrect ? 'Excellent!' : 'Try Again'}
+                            </div>
+                        </div>
+
+                        {/* Action Button */}
+                        <div className="w-full">
+                            {!isCorrect && !isExam && (
+                                <button onClick={handleRetry} className="w-full py-4 bg-rose-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(225,29,72,1)] hover:bg-rose-700 hover:shadow-[0_2px_0_0_rgba(225,29,72,1)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all">
+                                    Retry
+                                </button>
+                            )}
+                            {(isCorrect || isExam) && (
+                                <button onClick={handleContinue} disabled={isGenerating} className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(0,0,0,0.2)] hover:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-2
+                                    ${isCorrect
+                                        ? 'bg-green-600 text-white hover:bg-green-700 shadow-[0_4px_0_0_rgba(22,163,74,1)] hover:shadow-[0_2px_0_0_rgba(22,163,74,1)]'
+                                        : 'bg-slate-800 text-white hover:bg-slate-900'
+                                    }`}>
+                                    {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
+                                </button>
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
@@ -323,6 +377,11 @@ const MiniComprehensionView = ({ data, onCorrect, onAnswer, isGenerating, langua
 
     const handleContinue = () => {
         onCorrect(isCorrect === true);
+    };
+
+    const handleRetry = () => {
+        setSelected(null);
+        setIsCorrect(null);
     };
 
     return (
@@ -379,19 +438,32 @@ const MiniComprehensionView = ({ data, onCorrect, onAnswer, isGenerating, langua
                 </div>
             </div>
 
-            {(isCorrect || (isExam && selected)) && (
-                <div className="flex justify-end animate-in fade-in slide-in-from-bottom-4">
-                    <button
-                        onClick={handleContinue}
-                        disabled={isGenerating}
-                        className={`px-8 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2
-                             ${isCorrect
-                                ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-500/30'
-                                : 'bg-slate-800 text-white hover:bg-slate-900 shadow-slate-500/30'
-                            }`}
-                    >
-                        {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
-                    </button>
+            {(selected !== null) && (
+                <div className={`fixed bottom-0 left-0 right-0 p-4 z-50 animate-in slide-in-from-bottom-4 transition-colors duration-300 border-t-4 pb-[calc(1rem+env(safe-area-inset-bottom))]
+                    ${isCorrect
+                        ? 'bg-green-100 dark:bg-green-900 border-green-500'
+                        : 'bg-rose-100 dark:bg-rose-900 border-rose-500'
+                    }`}>
+                    <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className={`flex items-center gap-3 font-bold text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
+                            {isCorrect
+                                ? <><CheckCircle2 className="w-8 h-8 flex-shrink-0" /> <span>Excellent!</span></>
+                                : <><div className="text-3xl">❌</div> <span>Try Again</span></>
+                            }
+                        </div>
+                        <div className="flex gap-3 w-full sm:w-auto">
+                            {!isCorrect && !isExam && (
+                                <button onClick={handleRetry} className="flex-1 sm:flex-none sm:min-w-[150px] py-4 bg-rose-600 text-white rounded-2xl font-black uppercase tracking-wider shadow-lg hover:bg-rose-700 active:scale-95 transition-all text-sm">
+                                    Retry
+                                </button>
+                            )}
+                            {(isCorrect || isExam) && (
+                                <button onClick={handleContinue} disabled={isGenerating} className={`flex-1 sm:flex-none sm:min-w-[150px] py-4 rounded-2xl font-black uppercase tracking-wider shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 text-sm ${isCorrect ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-slate-800 text-white hover:bg-slate-900'}`}>
+                                    {isGenerating ? <Loader2 className="animate-spin" /> : <>Continue <ArrowRight className="w-5 h-5" /></>}
+                                </button>
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
@@ -521,27 +593,58 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
             )}
 
             {/* --- CHECK BUTTON (FIXED FOOTER) --- */}
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-all duration-300">
-                <div className="max-w-4xl mx-auto flex items-center gap-3">
-                    <FeedbackWidget context={{ language, moduleType: data.type }} />
-                    <div className="flex-1" />
-                    <button
-                        onClick={onBack}
-                        className="p-3.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl hover:border-slate-200 dark:hover:border-slate-700 transition-all shrink-0"
-                    >
-                        <ChevronLeft className="w-6 h-6" />
-                    </button>
+            <div className={`fixed bottom-0 left-0 right-0 z-50 pb-[calc(1rem+env(safe-area-inset-bottom))] transition-colors duration-300 ease-out border-t
+                ${isChecked
+                    ? (isCorrect
+                        ? 'bg-green-100 dark:bg-green-950 border-green-500' // Success State
+                        : 'bg-rose-100 dark:bg-rose-950 border-rose-500'    // Error State
+                    )
+                    : 'bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-slate-200 dark:border-slate-800 p-4' // Default
+                }
+                ${isChecked ? 'p-4' : ''}
+            `}>
+                <div className="max-w-4xl mx-auto flex flex-col gap-4">
+                    {/* Only show Back/Feedback when NOT checking an answer, to keep Success UI clean */}
+                    {!isChecked && (
+                        <div className="flex items-center gap-3 w-full mb-2">
+                            <FeedbackWidget context={{ language, moduleType: data.type }} />
+                            <div className="flex-1" />
+                            <button
+                                onClick={onBack}
+                                className="p-3 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl hover:border-slate-200 dark:hover:border-slate-700 transition-all"
+                            >
+                                <ChevronLeft className="w-6 h-6" />
+                            </button>
+                        </div>
+                    )}
 
-                    <div className="flex-1 max-w-2xl">
+                    <div className="w-full">
                         {isChecked ? (
-                            <div className={`p-4 rounded-xl flex items-center justify-between animate-in slide-in-from-bottom-4 ${isCorrect ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300'}`}>
-                                <div className="font-bold flex items-center gap-2">
-                                    {isCorrect ? <CheckCircle2 className="w-6 h-6" /> : '❌'}
-                                    <span className="text-sm sm:text-base">{isCorrect ? 'Excellent!' : `Correct: ${data.correctAnswer}`}</span>
+                            <div className="flex flex-col gap-4 w-full animate-in slide-in-from-bottom-2">
+                                {/* Result Message (Vertical Stack) */}
+                                <div className="flex flex-col gap-2 w-full">
+                                    <div className="flex items-center gap-3">
+                                        <div className={`rounded-full p-1 ${isCorrect ? 'bg-green-500 text-white' : 'bg-rose-500 text-white'}`}>
+                                            {isCorrect ? <CheckCircle2 className="w-6 h-6" /> : <X className="w-6 h-6" />}
+                                        </div>
+                                        <div className={`font-black text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
+                                            {isCorrect ? 'Excellent!' : 'Correct Solution:'}
+                                        </div>
+                                    </div>
+                                    {!isCorrect && (
+                                        <div className="text-rose-800 dark:text-rose-200 font-medium text-lg ml-11">
+                                            {data.correctAnswer}
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="flex gap-2">
+
+                                {/* Action Buttons (Full Width) */}
+                                <div className="w-full">
                                     {!isCorrect && !isExam && (
-                                        <button onClick={() => { setIsChecked(false); setBuildSentence([]); setSelectedOption(null); }} className="px-4 py-2 bg-rose-600 text-white rounded-lg font-bold shadow-lg hover:bg-rose-700 active:scale-95 transition-transform text-sm">
+                                        <button
+                                            onClick={() => { setIsChecked(false); setBuildSentence([]); setSelectedOption(null); }}
+                                            className="w-full py-4 bg-rose-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(225,29,72,1)] hover:bg-rose-700 hover:shadow-[0_2px_0_0_rgba(225,29,72,1)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all"
+                                        >
                                             Retry
                                         </button>
                                     )}
@@ -549,9 +652,13 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
                                         <button
                                             onClick={() => onCorrect(isCorrect)}
                                             disabled={isGenerating}
-                                            className="px-4 py-2 bg-green-600 text-white rounded-lg font-bold shadow-lg hover:bg-green-700 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2 active:scale-95 transition-transform text-sm"
+                                            className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(0,0,0,0.2)] hover:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-2
+                                                ${isCorrect
+                                                    ? 'bg-green-600 text-white hover:bg-green-700 shadow-[0_4px_0_0_rgba(22,163,74,1)] hover:shadow-[0_2px_0_0_rgba(22,163,74,1)]'
+                                                    : 'bg-slate-800 text-white hover:bg-slate-900'
+                                                }`}
                                         >
-                                            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{isLast ? 'Finish' : 'Next'} <ArrowRight className="w-4 h-4" /></>}
+                                            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{isLast ? 'Finish' : 'Next'} <ArrowRight className="w-5 h-5" /></>}
                                         </button>
                                     )}
                                 </div>
@@ -560,7 +667,7 @@ const ExerciseView = ({ data, onCorrect, onAnswer, language, isLast, isGeneratin
                             <button
                                 onClick={checkAnswer}
                                 disabled={(!selectedOption && buildSentence.length === 0) || isGenerating}
-                                className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-indigo-700 active:scale-95 transition-all"
+                                className="w-full py-4 bg-green-500 text-white rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(21,128,61,1)] hover:shadow-[0_2px_0_0_rgba(21,128,61,1)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] disabled:opacity-50 disabled:shadow-none disabled:translate-y-0 transition-all text-lg"
                             >
                                 Check Answer
                             </button>
@@ -727,31 +834,34 @@ export default function LessonRunner({ lesson, onComplete, isGenerating = false,
 
             {/* Navigation Footer - Visible for Logic Modules AND Interactive Modules (Back Button support) */}
             {/* We HIDE it for ExerciseView types because they have their own fixed footer that now includes Back/Feedback */}
-            {!['exercise', 'sentence_builder', 'fill_in_blank'].includes(currentModule?.type) && (
-                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 pb-[env(safe-area-inset-bottom)]">
-                    <div className="max-w-4xl mx-auto flex gap-3 items-center">
-                        <FeedbackWidget context={{
-                            lessonId: lesson._id || 'unknown',
-                            language: language,
-                            moduleType: currentModule?.type,
-                            moduleData: currentModule?.type === 'exercise' ? currentModule.data : null
-                        }} />
-                        <div className="flex-1" /> {/* Spacer */}
+            {!['exercise', 'sentence_builder', 'fill_in_blank', 'recognition_exercise', 'error_detection', 'mini_comprehension', 'structure_focus'].includes(currentModule?.type) && (
+                <div className="fixed bottom-0 left-0 right-0 z-50 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 transition-all p-4">
+                    <div className="max-w-4xl mx-auto flex flex-col gap-4">
+                        {/* Top Row: Feedback & Navigation */}
+                        <div className="flex items-center gap-3 w-full">
+                            <FeedbackWidget context={{
+                                lessonId: lesson._id || 'unknown',
+                                language: language,
+                                moduleType: currentModule?.type,
+                                moduleData: currentModule?.type === 'exercise' ? currentModule.data : null
+                            }} />
+                            <div className="flex-1" /> {/* Spacer */}
 
-                        <button
-                            onClick={() => setCurrentIndex(p => Math.max(0, p - 1))}
-                            disabled={currentIndex === 0}
-                            className="p-3.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl disabled:opacity-30 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all shrink-0"
-                        >
-                            <ChevronLeft className="w-6 h-6" />
-                        </button>
+                            <button
+                                onClick={() => setCurrentIndex(p => Math.max(0, p - 1))}
+                                disabled={currentIndex === 0}
+                                className="p-3 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl disabled:opacity-30 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all shrink-0"
+                            >
+                                <ChevronLeft className="w-6 h-6" />
+                            </button>
+                        </div>
 
-                        {/* Next Button - Only for Passive modules (Interactive ones use inline Continue) */}
+                        {/* Bottom Row: Main Action */}
                         {!['recognition_exercise', 'error_detection', 'mini_comprehension', 'structure_focus'].includes(currentModule?.type) && (
                             <button
                                 onClick={() => handleNext(true)}
                                 disabled={isGenerating}
-                                className={`flex-1 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed`}
+                                className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(79,70,229,1)] hover:bg-indigo-700 hover:shadow-[0_2px_0_0_rgba(79,70,229,1)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0"
                             >
                                 {isGenerating ? (
                                     <div className="flex items-center gap-2">
@@ -765,8 +875,8 @@ export default function LessonRunner({ lesson, onComplete, isGenerating = false,
                                 )}
                             </button>
                         )}
-                    </div >
-                </div >
+                    </div>
+                </div>
             )}
 
         </div >
