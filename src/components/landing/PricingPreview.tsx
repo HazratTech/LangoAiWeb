@@ -58,7 +58,7 @@ export default function PricingPreview() {
                                     <ArrowRight className="w-4 h-4" />
                                 </button>
                             </Link>
-                            <p className="text-center text-xs text-slate-400 mt-3">
+                            <p className="text-center text-xs text-slate-500 mt-3">
                                 Looking for more? Check out our Pro tier.
                             </p>
                         </div>

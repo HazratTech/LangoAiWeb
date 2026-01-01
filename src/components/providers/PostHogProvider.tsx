@@ -5,13 +5,9 @@ import { useEffect, Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useAuth, useUser } from '@clerk/nextjs';
 
-if (typeof window !== 'undefined') {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY || '', {
-        api_host: `${window.location.origin}/ingest`, // Use local proxy to bypass adblockers
-        person_profiles: 'identified_only',
-        capture_pageview: false // Managed manually
-    });
-}
+
+// Removed global init to prevent main-thread blocking
+
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
     return (
@@ -31,14 +27,31 @@ function PostHogPageView() {
     const { user } = useUser();
 
     // Track Pageviews
+    // Track Pageviews - Lazy Load
     useEffect(() => {
-        if (pathname && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-            const url = window.location.href; // More robust than manual construction
-            posthog.capture('$pageview', {
-                '$current_url': url,
-            });
-            console.log(`[PostHog] Pageview captured: ${url}`);
-        }
+        const initPostHog = async () => {
+            if (pathname && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+                const ph = (await import('posthog-js')).default;
+
+                // Initialize if not already done
+                if (!ph.__loaded) {
+                    ph.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
+                        api_host: `${window.location.origin}/ingest`,
+                        person_profiles: 'identified_only',
+                        capture_pageview: false,
+                        loaded: (p) => {
+                            p.capture('$pageview', { '$current_url': window.location.href });
+                        }
+                    });
+                } else {
+                    ph.capture('$pageview', { '$current_url': window.location.href });
+                }
+            }
+        };
+
+        // Small delay to prioritize Hydration
+        const timer = setTimeout(initPostHog, 2000); // 2s delay
+        return () => clearTimeout(timer);
     }, [pathname, searchParams]);
 
     // Identify User

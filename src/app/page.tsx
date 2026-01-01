@@ -7,12 +7,15 @@ import { useAuth } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from 'next/dynamic';
 import Hero from "@/components/landing/Hero";
-import StatsBanner from "@/components/landing/StatsBanner";
-import Features from "@/components/landing/Features";
-import AppFeatures from "@/components/landing/AppFeatures";
-import PricingPreview from "@/components/landing/PricingPreview";
-import RoadmapTeaser from "@/components/landing/RoadmapTeaser";
+
+// Lazy Load Below-the-fold components
+const StatsBanner = dynamic(() => import("@/components/landing/StatsBanner"), { ssr: true });
+const Features = dynamic(() => import("@/components/landing/Features"), { ssr: true });
+const AppFeatures = dynamic(() => import("@/components/landing/AppFeatures"), { ssr: true });
+const PricingPreview = dynamic(() => import("@/components/landing/PricingPreview"), { ssr: true });
+const RoadmapTeaser = dynamic(() => import("@/components/landing/RoadmapTeaser"), { ssr: true });
 
 export default function Home() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -66,8 +69,8 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href={isSignedIn ? "/dashboard" : "/sign-in"}>
-              <span className="hidden md:block px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-all hover:scale-105 shadow-xl shadow-slate-900/20 active:scale-95 cursor-pointer text-center">
+            <Link href={isSignedIn ? "/dashboard" : "/sign-in"} className="hidden md:block">
+              <span className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-all hover:scale-105 shadow-xl shadow-slate-900/20 active:scale-95 cursor-pointer text-center">
                 {isSignedIn ? 'Open App' : 'Log In'}
               </span>
             </Link>

@@ -76,13 +76,14 @@ export default function InteractiveHeroDemo() {
                             <div className="font-bold text-sm">{currentScenario.label}</div>
                         </div>
                     </div>
-                    {/* Mode Indicators */}
+                    {/* Mode Indicators - Fixed Touch Targets & Aria Labels */}
                     <div className="flex gap-1">
                         {(Object.keys(SCENARIOS) as Mode[]).map((m) => (
                             <button
                                 key={m}
                                 onClick={() => setMode(m)}
-                                className={`w-2 h-2 rounded-full transition-all duration-300 ${mode === m ? `bg-white w-4` : 'bg-slate-700 hover:bg-slate-600'}`}
+                                aria-label={`Switch to ${SCENARIOS[m].label}`}
+                                className={`w-2 h-2 rounded-full transition-all duration-300 ${mode === m ? `bg-white w-4` : 'bg-slate-700 hover:bg-slate-600'} flex items-center justify-center p-2 box-content`}
                             />
                         ))}
                     </div>
@@ -196,9 +197,9 @@ export default function InteractiveHeroDemo() {
                     </div>
                 </div>
 
-                {/* Decorative Bottom Bar */}
+                {/* Decorative Bottom Bar - Fixed Contrast */}
                 <div className="bg-white p-4 flex gap-3 items-center border-t border-slate-100 z-20 relative">
-                    <div className="flex-1 h-10 bg-slate-50 rounded-full border border-slate-200 shadow-inner flex items-center px-4 text-xs text-slate-400 select-none">
+                    <div className="flex-1 h-10 bg-slate-50 rounded-full border border-slate-200 shadow-inner flex items-center px-4 text-xs text-slate-500 select-none">
                         Type a message...
                     </div>
                     <div className={`w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-200 cursor-pointer`}>

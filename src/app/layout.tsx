@@ -144,11 +144,12 @@ export default function RootLayout({
           <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
           <link rel="manifest" href="/site.webmanifest" />
           {/* Google Analytics */}
+          {/* Google Analytics - Delayed */}
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-KSL8EVRGXS"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
-          <Script id="google-analytics" strategy="afterInteractive">
+          <Script id="google-analytics" strategy="lazyOnload">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
