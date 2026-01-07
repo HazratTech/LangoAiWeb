@@ -6,6 +6,28 @@ import { legalContent } from '@/lib/legalContent';
 import Link from 'next/link';
 import { ArrowLeft, Shield, Scale, FileText, Cookie, CreditCard } from 'lucide-react';
 import { motion } from 'framer-motion';
+import type { Metadata } from 'next';
+
+// Generate dynamic metadata for each legal page
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+    const data = legalContent[params.slug];
+    if (!data) {
+        return {
+            title: 'Legal | Langos AI',
+            description: 'Langos AI legal documentation.',
+        };
+    }
+    return {
+        title: `${data.title} | Langos AI`,
+        description: `Read the ${data.title} for Langos AI. Last updated: ${data.lastUpdated}.`,
+        openGraph: {
+            title: `${data.title} - Langos AI`,
+            description: `Official ${data.title} for Langos AI language learning platform.`,
+            type: 'article',
+        }
+    };
+}
+
 
 export default function LegalPage() {
     // Determine the slug from params or URL path
