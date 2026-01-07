@@ -16,6 +16,7 @@ const Features = dynamic(() => import("@/components/landing/Features"), { ssr: t
 const AppFeatures = dynamic(() => import("@/components/landing/AppFeatures"), { ssr: true });
 const PricingPreview = dynamic(() => import("@/components/landing/PricingPreview"), { ssr: true });
 const RoadmapTeaser = dynamic(() => import("@/components/landing/RoadmapTeaser"), { ssr: true });
+const ComparisonTable = dynamic(() => import("@/components/landing/ComparisonTable"), { ssr: true });
 
 export default function Home() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -118,6 +119,9 @@ export default function Home() {
         <AppFeatures />
       </div>
 
+      {/* Comparison Table - Why Langos is Different */}
+      <ComparisonTable />
+
       {/* Product Roadmap - The Future */}
       <RoadmapTeaser />
 
@@ -127,19 +131,16 @@ export default function Home() {
       {/* Final CTA */}
       <section className="py-24 bg-white relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
-          <div className="inline-block p-4 rounded-3xl bg-indigo-50 mb-8 animate-bounce-slow">
-            <span className="text-4xl">🚀</span>
-          </div>
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Ready to break the silence?</h2>
-          <p className="text-xl text-slate-500 mb-10 max-w-2xl mx-auto">Join the new wave of language learners who are actually speaking, not just clicking.</p>
+          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Stop guessing. Start speaking confidently.</h2>
+          <p className="text-xl text-slate-500 mb-10 max-w-2xl mx-auto">Join thousands of learners who finally broke through and started having real conversations.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
               <span className="block w-full px-12 py-5 bg-indigo-600 text-white rounded-2xl font-bold text-xl hover:bg-indigo-700 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 cursor-pointer text-center">
-                Get Started Now
+                Start Chatting with AI — Free
               </span>
             </Link>
           </div>
-          <p className="mt-6 text-sm text-slate-400">No credit card required for free tier.</p>
+          <p className="mt-6 text-sm text-slate-500">No credit card needed. Start speaking today.</p>
         </div>
 
         {/* Decorative Background Elements */}

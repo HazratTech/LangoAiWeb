@@ -1,7 +1,17 @@
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { Sparkles } from 'lucide-react';
-import InteractiveHeroDemo from './InteractiveHeroDemo';
 import HeroActions from './HeroActions';
+
+// Lazy load the heavy interactive demo component
+const InteractiveHeroDemo = dynamic(() => import('./InteractiveHeroDemo'), {
+    ssr: false,
+    loading: () => (
+        <div className="w-full max-w-md mx-auto h-[400px] bg-slate-100 rounded-[2.5rem] animate-pulse flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+    ),
+});
 
 export default function Hero() {
     return (
@@ -31,18 +41,17 @@ export default function Hero() {
                     </div>
 
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-6 leading-[1.1] tracking-tight animate-in fade-in slide-in-from-bottom-6 duration-1000">
-                        Don&apos;t just memorize. <br className="hidden lg:block" />
+                        Struggling to speak confidently? <br className="hidden lg:block" />
                         <span className="relative inline-block">
                             <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 animate-gradient-x">
-                                Speak.
+                                Let AI train your fluency.
                             </span>
                             <span className="absolute -bottom-2 left-0 right-0 h-3 bg-indigo-200/50 -rotate-2 -z-0 rounded-full blur-sm" />
                         </span>
                     </h1>
 
                     <p className="text-xl text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-                        The first AI tutor that corrects your grammar <span className="font-semibold text-slate-900">while</span> you speak.
-                        No boring flashcards, just real conversations that adapt to you.
+                        Built for beginners, job seekers, students, and travelers — Langos AI listens and corrects <span className="font-semibold text-slate-900">while</span> you speak, just like a private tutor.
                     </p>
 
                     <HeroActions />

@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     ],
   },
   output: "standalone",
+  // Experimental: Optimize CSS
+  experimental: {
+    optimizeCss: true,
+  },
   async rewrites() {
     return [
       {
@@ -27,16 +31,13 @@ const nextConfig: NextConfig = {
         source: "/ingest/:path*",
         destination: "https://us.i.posthog.com/:path*",
       },
-      {
-        source: "/ingest/:path*",
-        destination: "https://us.i.posthog.com/:path*",
-      },
     ];
   },
   async headers() {
     return [
+      // Cache all images for 1 year
       {
-        source: "/:all*(svg|jpg|png)",
+        source: "/:all*(svg|jpg|png|webp|avif|ico)",
         locale: false,
         headers: [
           {
@@ -45,12 +46,35 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Cache flags specifically
+      {
+        source: "/flags/:path*",
+        locale: false,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Cache grid.svg 
+      {
+        source: "/grid.svg",
+        locale: false,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Cache fonts for 1 year
       {
         source: "/fonts/:path*",
         locale: false,
         headers: [
           {
-            key: "Cache-Control", // Cache fonts for 1 year
+            key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
         ],
