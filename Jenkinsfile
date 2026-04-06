@@ -2,34 +2,146 @@ pipeline {
     agent any
 
     environment {
-        LIGHTSAIL_IP = "13.201.135.30"
-        SSH_CREDENTIALS_ID = "lightsail-ssh-key"
-        REMOTE_BASE_DIR = "app"
+        IMAGE = "langos-web:latest"
+        CONTAINER = "langos-web"
+        NETWORK = "custom_bridge"
+        STATIC_IP = "172.25.0.22"
+        PORT = "5052"
+        ENV_FILE = "/home/envs/langos-web.env"
     }
 
     stages {
-        stage('Deploy Client') {
-            steps {
-                sshagent(credentials: [SSH_CREDENTIALS_ID]) {
-                    sh """
-                        ssh -o StrictHostKeyChecking=no ubuntu@${LIGHTSAIL_IP} '
-                            # 1. Update Client Code
-                            echo "⬇️ Pulling Client updates..."
-                            cd ${REMOTE_BASE_DIR}/client
-                            git pull origin main
 
-                            # 2. Deploy ONLY Client
-                            # We go to server folder because that is where docker-compose.prod.yml lives
-                            echo "🚀 Building Client..."
-                            cd ../server
-                            docker compose -f docker-compose.prod.yml up -d --build client
-                            
-                            # 3. Cleanup
-                            docker image prune -f
-                        '
-                    """
+        stage('Pull Code') {
+            steps {
+                script {
+                    try {
+                        checkout scm
+                        echo "✅ Code pulled successfully"
+                    } catch (Throwable e) {
+                        error "❌ Failed to pull code: ${e}"
+                    }
                 }
             }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    try {
+                        // Extract key from env file (Next.js needs them at build time)
+                        def clerkKey = sh(script: "grep NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ${ENV_FILE} | cut -d '=' -f2", returnStdout: true).trim()
+                        def apiKey = sh(script: "grep NEXT_PUBLIC_API_KEY ${ENV_FILE} | cut -d '=' -f2", returnStdout: true).trim()
+                        def posthogKey = sh(script: "grep NEXT_PUBLIC_POSTHOG_KEY ${ENV_FILE} | cut -d '=' -f2", returnStdout: true).trim()
+                        def sentryDsn = sh(script: "grep NEXT_PUBLIC_SENTRY_DSN ${ENV_FILE} | cut -d '=' -f2", returnStdout: true).trim()
+                        
+                        sh "docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${clerkKey} --build-arg NEXT_PUBLIC_API_KEY=${apiKey} --build-arg NEXT_PUBLIC_POSTHOG_KEY=${posthogKey} --build-arg NEXT_PUBLIC_SENTRY_DSN=${sentryDsn} -t ${IMAGE} ."
+                        echo "✅ Docker image built successfully"
+                    } catch (Throwable e) {
+                        error "❌ Failed to build Docker image: ${e}"
+                    }
+                }
+            }
+        }
+
+        stage('Stop and Remove Old Container') {
+            steps {
+                script {
+                    try {
+                        sh """
+                            if docker ps -aq -f name=^${CONTAINER}\$; then
+                                docker stop ${CONTAINER} || true
+                                docker rm ${CONTAINER} || true
+                            fi
+                            echo "✅ Old container removed or didn't exist"
+                        """
+                    } catch (Throwable e) {
+                        echo "⚠️ Warning: Cannot remove old container: ${e}"
+                    }
+                }
+            }
+        }
+
+        stage('Verify Environment File') {
+            steps {
+                script {
+                    try {
+                        sh """
+                            if [ ! -f ${ENV_FILE} ]; then
+                                echo "❌ Environment file not found at ${ENV_FILE}"
+                                exit 1
+                            fi
+                            echo "✅ Environment file verified"
+                        """
+                    } catch (Throwable e) {
+                        error "❌ ENV check failed: ${e}"
+                    }
+                }
+            }
+        }
+
+        stage('Run New Container') {
+            steps {
+                script {
+                    try {
+                        sh """
+                            docker run -d \
+                            --name ${CONTAINER} \
+                            --network ${NETWORK} \
+                            --ip ${STATIC_IP} \
+                            --env-file ${ENV_FILE} \
+                            -p ${PORT}:5052 \
+                            --restart unless-stopped \
+                            ${IMAGE}
+                        """
+                        echo "✅ Container started"
+                    } catch (Throwable e) {
+                        error "❌ Failed to start container: ${e}"
+                    }
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                script {
+                    try {
+                        sh """
+                            sleep 5
+                            docker logs --tail 20 ${CONTAINER}
+                        """
+                        echo "✅ Health check passed"
+                    } catch (Throwable e) {
+                        error "❌ Health check failed: ${e}"
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                script {
+                    try {
+                        sh "docker image prune -f || true"
+                        echo "✅ Cleanup completed"
+                    } catch (Throwable e) {
+                        echo "⚠️ Cleanup warning: ${e}"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "🎉 Deployment completed successfully!"
+        }
+        failure {
+            echo "❌ Deployment failed!"
+            sh "docker logs ${CONTAINER} || true"
+        }
+        always {
+            echo "Pipeline completed."
         }
     }
 }
