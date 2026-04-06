@@ -8,17 +8,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-    title: 'FAQ | Langos AI - Frequently Asked Questions',
-    description: 'Find answers to common questions about Langos AI. Learn about pricing, gems, subscriptions, supported languages, and how our AI language tutor works.',
-    keywords: ['Langos FAQ', 'AI Language Learning Questions', 'Langos Pricing', 'How Langos Works', 'Gems Explained'],
-    openGraph: {
-        title: 'Langos AI - Frequently Asked Questions',
-        description: 'Get answers to all your questions about AI-powered language learning.',
-        type: 'website',
-    }
-};
-
 
 // FAQ Data
 const FAQS = [
