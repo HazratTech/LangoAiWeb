@@ -74,6 +74,7 @@ export default function PricingPage() {
     const [timeLeft, setTimeLeft] = useState<{ days: number, hours: number, minutes: number, seconds: number } | null>(null);
     const [currentSale, setCurrentSale] = useState<any>(null);
 
+    const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('monthly');
     const [downgradeWarning, setDowngradeWarning] = useState(false);
     const [switchModal, setSwitchModal] = useState<any>(null); // NEW: For Immediate/Schedule Choice
     const [paypalPaymentPlan, setPaypalPaymentPlan] = useState<any>(null); // NEW: Controls PayPal Modal
@@ -376,6 +377,8 @@ export default function PricingPage() {
                                     Regional Pricing for <span className="text-slate-700 font-bold">{pricing?.region || 'Global Market'}</span>
                                 </span>
                             </p>
+
+
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -400,7 +403,9 @@ export default function PricingPage() {
                             />
 
                             {/* Dynamic Plans */}
-                            {pricing?.plans.map((plan: any, index: number) => {
+                            {pricing?.plans
+                                .filter((plan: any) => plan.interval === billingInterval || (!plan.interval && billingInterval === 'monthly'))
+                                .map((plan: any, index: number) => {
                                 // Fix: Ensure user is logged in before checking tier
                                 let isCurrentPlan = false;
                                 // Check if subscription is ACTUALLY active (not cancelled)
@@ -433,7 +438,7 @@ export default function PricingPage() {
                                         price={`${displaySymbol}${displayAmount}`}
                                         originalPrice={`${displaySymbol}${fakeOriginal}`}
                                         discount={discountLabel}
-                                        subPrice={'/mo'} // Removed conditional INR check, just use /mo
+                                        subPrice={plan.interval === 'annual' ? '/yr' : '/mo'}
                                         tokens={`${plan.tokens} Gems`}
                                         features={isPro ? [
                                             "Model: GPT-4o",

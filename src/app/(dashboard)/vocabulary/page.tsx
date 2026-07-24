@@ -6,6 +6,7 @@ import { API_URL, API_KEY } from '@/lib/config';
 import TTSButton from '@/components/common/TTSButton';
 import { useUserStats } from '@/hooks/useUserStats';
 import { Search } from 'lucide-react';
+import ReviewSession from '@/components/srs/ReviewSession';
 
 export default function VocabularyPage() {
     const { getToken } = useAuth();
@@ -41,24 +42,35 @@ export default function VocabularyPage() {
         v.translation.toLowerCase().includes(filter.toLowerCase())
     );
 
+    const [showReview, setShowReview] = useState(false);
+
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8">
             <div className="max-w-5xl mx-auto">
-                <header className="mb-8">
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Global Dictionary 🌍</h1>
-                    <p className="text-slate-600 dark:text-slate-400">Master every word you've encountered in {language}.</p>
-
-                    <div className="mt-6 relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                        <input
-                            type="text"
-                            placeholder="Search words..."
-                            value={filter}
-                            onChange={(e) => setFilter(e.target.value)}
-                            className="w-full md:w-96 pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-sm"
-                        />
+                <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Global Dictionary 🌍</h1>
+                        <p className="text-slate-600 dark:text-slate-400">Master every word you've encountered in {language}.</p>
                     </div>
+
+                    <button
+                        onClick={() => setShowReview(true)}
+                        className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 hover:scale-105 transition-all flex items-center gap-2 self-start md:self-auto"
+                    >
+                        <span>🧠 Start Daily Review</span>
+                    </button>
                 </header>
+
+                <div className="mb-8 relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                    <input
+                        type="text"
+                        placeholder="Search words..."
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        className="w-full md:w-96 pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-sm"
+                    />
+                </div>
 
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -115,6 +127,21 @@ export default function VocabularyPage() {
                     </div>
                 )}
             </div>
+
+            {/* REVIEW SESSION MODAL */}
+            {showReview && (
+                <div className="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="relative w-full max-w-2xl bg-transparent">
+                        <button
+                            onClick={() => setShowReview(false)}
+                            className="absolute -top-12 right-0 text-slate-400 hover:text-white transition-colors"
+                        >
+                            Close [Esc]
+                        </button>
+                        <ReviewSession onClose={() => setShowReview(false)} />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

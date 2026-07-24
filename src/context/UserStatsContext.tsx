@@ -27,6 +27,7 @@ interface UserStats {
     }>;
     referralCode?: string;
     referralCount?: number;
+    referredBy?: string;
     dailyAdCount?: number;
     onboardingCompleted?: boolean;
     queuedSubscriptionId?: string;

@@ -42,7 +42,9 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                 });
                 if (!res.ok) throw new Error("Failed to load reviews");
                 const data = await res.json();
-                setReviews(data);
+                // Filter out any items with missing/null vocabularyId references
+                const validReviews = Array.isArray(data) ? data.filter((r: any) => r && r.vocabularyId && r.vocabularyId.word) : [];
+                setReviews(validReviews);
             } catch (err) {
                 console.error(err);
                 toast.error("Could not load reviews");
@@ -57,7 +59,7 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
         if (processing) return;
 
         const currentItem = reviews[currentIndex];
-        if (!currentItem) return;
+        if (!currentItem || !currentItem.vocabularyId) return;
 
         setProcessing(true);
 
@@ -96,8 +98,6 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
         }
     };
 
-
-
     if (loading) return <div className="p-10 text-center text-cyan-400 font-mono">Loading Neural Links...</div>;
 
     if (reviews.length === 0) {
@@ -129,7 +129,9 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
     }
 
     const item = reviews[currentIndex];
-    const vocab = item.vocabularyId;
+    const vocab = item?.vocabularyId;
+
+    if (!item || !vocab) return null;
 
     return (
         <div className="flex flex-col items-center max-w-md w-full mx-auto p-4 perspective-1000">

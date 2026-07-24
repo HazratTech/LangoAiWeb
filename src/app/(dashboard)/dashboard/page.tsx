@@ -79,31 +79,52 @@ export default function DashboardPage() {
         }
     };
 
-    const handleCopyCode = () => {
+    const [submittingReferral, setSubmittingReferral] = useState(false);
+
+    const handleCopyCode = async () => {
         if (stats?.referralCode) {
-            navigator.clipboard.writeText(stats.referralCode);
-            toast.success("Referral code copied!");
+            const code = stats.referralCode;
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'Join me on Langos AI!',
+                        text: `Join my squad on Langos AI! Use my ally code ${code} to claim +20 Bonus Gems!`,
+                        url: `${window.location.origin}/sign-up?ref=${code}`
+                    });
+                } else {
+                    await navigator.clipboard.writeText(code);
+                    toast.success("Ally code copied to clipboard!");
+                }
+            } catch (err) {
+                await navigator.clipboard.writeText(code);
+                toast.success("Ally code copied to clipboard!");
+            }
         }
     };
 
     const handleRedeemReferral = async () => {
-        if (!referralInput.trim()) return;
+        if (!referralInput.trim() || submittingReferral) return;
+        setSubmittingReferral(true);
         try {
             const token = await getToken();
             const res = await fetch(`${API_URL}/api/user/claim-referral`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'x-api-key': API_KEY },
-                body: JSON.stringify({ referralCode: referralInput })
+                body: JSON.stringify({ referralCode: referralInput.trim() })
             });
             const data = await res.json();
             if (res.ok) {
-                toast.success(data.message);
+                toast.success(data.message || "🎉 Ally code redeemed! +20 Gems added.");
                 setReferralInput('');
                 refreshStats();
             } else {
-                toast.error(data.error);
+                toast.error(data.error || "Failed to redeem code.");
             }
-        } catch (e) { toast.error("Failed to redeem code"); }
+        } catch (e) {
+            toast.error("Failed to redeem code");
+        } finally {
+            setSubmittingReferral(false);
+        }
     };
 
     const nextLessonTitle = stats?.languageProgress?.[selectedLanguage]?.currentUnit === undefined ? "Start Course" : "Next Lesson";
@@ -198,38 +219,71 @@ export default function DashboardPage() {
                             <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
                             <div className="relative z-10 text-white">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-purple-300">
-                                        <Users className="w-6 h-6" />
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-purple-300">
+                                            <Users className="w-6 h-6" />
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-xl leading-tight">Recruit Allies</h3>
+                                            <span className="text-[10px] font-bold text-purple-300 uppercase tracking-wider">Squad Referrals</span>
+                                        </div>
                                     </div>
-                                    <h3 className="font-bold text-xl">Recruit Allies</h3>
-                                </div>
-                                <p className="text-indigo-200 text-sm mb-6">Invite friends to your squad. Earn <span className="text-white font-bold">20 Gems</span> for each recruit!</p>
-
-                                <div className="bg-white/5 p-3 rounded-xl flex items-center justify-between border border-white/10 mb-4">
-                                    <code className="font-mono font-bold text-purple-300 tracking-wider">
-                                        {stats?.referralCode || '...'}
-                                    </code>
-                                    <button onClick={handleCopyCode} className="text-white/50 hover:text-white transition-colors">
-                                        <Copy className="w-5 h-5" />
-                                    </button>
+                                    {/* Recruits Counter Pill */}
+                                    <div className="px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-purple-200">
+                                        👥 {stats?.referralCount || 0} Joined
+                                    </div>
                                 </div>
 
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={referralInput}
-                                        onChange={(e) => setReferralInput(e.target.value)}
-                                        placeholder="Enter ally code..."
-                                        className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/20"
-                                    />
+                                <p className="text-indigo-200 text-sm mb-5">
+                                    Invite friends to your squad. Earn <span className="text-white font-bold">20 Gems</span> for each recruit!
+                                </p>
+
+                                {/* Your Referral Code Box */}
+                                <div className="bg-white/5 p-3.5 rounded-xl flex items-center justify-between border border-white/10 mb-4">
+                                    <div>
+                                        <span className="text-[9px] font-bold uppercase tracking-wider text-purple-300 block mb-0.5">Your Ally Code</span>
+                                        <code className="font-mono font-black text-lg text-white tracking-widest">
+                                            {stats?.referralCode || '...'}
+                                        </code>
+                                    </div>
                                     <button
-                                        onClick={handleRedeemReferral}
-                                        className="bg-white text-indigo-900 px-4 py-2 rounded-xl font-bold text-sm shadow-lg hover:bg-indigo-50 transition-colors"
+                                        onClick={handleCopyCode}
+                                        className="px-3 py-2 bg-purple-500/20 hover:bg-purple-500/40 text-purple-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border border-purple-400/30"
                                     >
-                                        Join
+                                        <Copy className="w-4 h-4" /> Share
                                     </button>
                                 </div>
+
+                                {/* Join Ally Input / Redeemed State */}
+                                {stats?.referredBy ? (
+                                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                            ✓
+                                        </div>
+                                        <div>
+                                            <span className="text-xs font-bold text-emerald-300 block">Joined Ally Squad!</span>
+                                            <span className="text-[10px] text-slate-400">Referred by code: <strong className="text-white">{stats.referredBy}</strong> (+20 Gems claimed)</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            value={referralInput}
+                                            onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
+                                            placeholder="Enter ally code..."
+                                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/20 uppercase tracking-wider font-mono"
+                                        />
+                                        <button
+                                            disabled={submittingReferral || !referralInput.trim()}
+                                            onClick={handleRedeemReferral}
+                                            className="bg-white text-indigo-900 px-5 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-indigo-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                                        >
+                                            {submittingReferral ? '...' : 'Join'}
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
