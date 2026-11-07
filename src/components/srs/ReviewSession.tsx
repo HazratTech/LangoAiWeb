@@ -2,12 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, RotateCcw, ThumbsUp, Medal, Volume2 } from "lucide-react";
+import { X, Check, RotateCcw, ThumbsUp, Medal, Volume2, Sparkles, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
 import TTSButton from "@/components/common/TTSButton";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
+import { API_URL, API_KEY } from "@/lib/config";
 
 interface ReviewItem {
     _id: string;
@@ -37,8 +36,8 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
         const fetchReviews = async () => {
             try {
                 const token = await getToken();
-                const res = await fetch(`${API_URL}/vocabulary/review`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                const res = await fetch(`${API_URL}/api/vocabulary/review`, {
+                    headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
                 });
                 if (!res.ok) throw new Error("Failed to load reviews");
                 const data = await res.json();
@@ -65,11 +64,12 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
 
         try {
             const token = await getToken();
-            const res = await fetch(`${API_URL}/vocabulary/review`, {
+            const res = await fetch(`${API_URL}/api/vocabulary/review`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
                 },
                 body: JSON.stringify({
                     wordId: currentItem.vocabularyId._id,
@@ -89,7 +89,6 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                 }, 400);
             } else {
                 setSessionComplete(true);
-                // Trigger confetti or sound here if desired
             }
 
         } catch (err) {
@@ -98,16 +97,16 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
         }
     };
 
-    if (loading) return <div className="p-10 text-center text-cyan-400 font-mono">Loading Neural Links...</div>;
+    if (loading) return <div className="p-10 text-center text-indigo-400 font-medium">Loading your flashcards...</div>;
 
     if (reviews.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center p-10 space-y-4">
-                <Medal className="w-16 h-16 text-yellow-400" />
+                <Medal className="w-16 h-16 text-amber-400" />
                 <h2 className="text-2xl font-bold text-white">All Caught Up!</h2>
-                <p className="text-cyan-200">No reviews due right now. Keep learning new lessons!</p>
-                <button onClick={onClose} className="px-6 py-2 bg-slate-700 rounded-full text-white hover:bg-slate-600">
-                    Return to Hub
+                <p className="text-slate-300">No reviews due right now. Keep practicing with new lessons!</p>
+                <button onClick={onClose} className="px-6 py-2.5 bg-slate-800 rounded-xl text-white font-semibold hover:bg-slate-700 transition-colors">
+                    Back to Vocabulary
                 </button>
             </div>
         );
@@ -116,13 +115,13 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
     if (sessionComplete) {
         return (
             <div className="flex flex-col items-center justify-center p-10 space-y-4 animate-in fade-in zoom-in">
-                <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center border border-green-500">
-                    <Check className="w-10 h-10 text-green-400" />
+                <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500">
+                    <Check className="w-10 h-10 text-emerald-400" />
                 </div>
-                <h2 className="text-2xl font-bold text-white">Session Complete!</h2>
-                <p className="text-cyan-200">You reviewed {reviews.length} words.</p>
-                <button onClick={onClose} className="mt-4 px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-bold shadow-lg shadow-cyan-500/20 transition-all">
-                    Continue
+                <h2 className="text-2xl font-bold text-white">Review Complete!</h2>
+                <p className="text-slate-300">You practiced {reviews.length} words today. Memory refreshed!</p>
+                <button onClick={onClose} className="mt-4 px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/20 transition-all">
+                    Continue Learning
                 </button>
             </div>
         );
@@ -157,25 +156,25 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                         <span className="text-slate-400 text-sm uppercase tracking-widest mb-4">Translate this</span>
                         <h2 className="text-3xl md:text-4xl font-bold text-white text-center">{vocab.translation}</h2>
                         <p className="mt-4 text-slate-500 text-sm italic">{vocab.nativeLanguage}</p>
-                        <div className="absolute bottom-6 text-cyan-500 text-xs animate-pulse">Tap to reveal</div>
+                        <div className="absolute bottom-6 text-indigo-400 text-xs font-medium animate-pulse">Tap card to reveal answer</div>
                     </div>
 
                     {/* BACK */}
                     <div
-                        className="absolute inset-0 backface-hidden bg-slate-800 border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-900/20 flex flex-col items-center justify-center p-8"
+                        className="absolute inset-0 backface-hidden bg-slate-800 border border-indigo-500/30 rounded-2xl shadow-2xl shadow-indigo-900/20 flex flex-col items-center justify-center p-8"
                         style={{ transform: "rotateY(180deg)" }}
                     >
-                        <div className="absolute top-4 right-4 text-cyan-400">
+                        <div className="absolute top-4 right-4 text-indigo-400">
                             <TTSButton
                                 text={vocab.word}
                                 language={vocab.language}
-                                className="hover:text-white transition-colors text-cyan-400"
+                                className="hover:text-white transition-colors text-indigo-400"
                             >
                                 <Volume2 className="w-6 h-6" />
                             </TTSButton>
                         </div>
 
-                        <span className="text-cyan-400 text-sm uppercase tracking-widest mb-2">Foreign Language</span>
+                        <span className="text-indigo-400 text-xs font-bold uppercase tracking-widest mb-2">{vocab.language || "Target Word"}</span>
                         <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-2">{vocab.word}</h2>
                         <span className="text-slate-400 text-sm mb-6">{vocab.language}</span>
 

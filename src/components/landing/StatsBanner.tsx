@@ -1,8 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useEffect, useState } from 'react';
-import { Globe, Zap, Clock, ShieldCheck, Smartphone, Brain } from 'lucide-react';
+import { Globe, Clock, Smartphone, Brain } from 'lucide-react';
 import { LANGUAGES } from '@/config/languages';
 
 const STATS = [
@@ -13,37 +12,6 @@ const STATS = [
 ];
 
 export default function StatsBanner() {
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const [isPaused, setIsPaused] = useState(false);
-
-    useEffect(() => {
-        const scrollContainer = scrollRef.current;
-        if (!scrollContainer) return;
-
-        let animationFrameId: number;
-
-        const scroll = () => {
-            if (!isPaused && scrollContainer) {
-                // Determine the width of a single set of items
-                // We have 4 sets, so we reset after 1 set is fully scrolled
-                const totalWidth = scrollContainer.scrollWidth;
-                const oneSetWidth = totalWidth / 4;
-
-                // Seamless Reset: If we've scrolled past the first set, jump back
-                if (scrollContainer.scrollLeft >= oneSetWidth) {
-                    scrollContainer.scrollLeft -= oneSetWidth;
-                } else {
-                    scrollContainer.scrollLeft += 1; // Speed: 1px per frame (approx 60px/sec)
-                }
-            }
-            animationFrameId = requestAnimationFrame(scroll);
-        };
-
-        animationFrameId = requestAnimationFrame(scroll);
-
-        return () => cancelAnimationFrame(animationFrameId);
-    }, [isPaused]);
-
     return (
         <section className="py-10 bg-white border-y border-slate-100 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
@@ -60,30 +28,24 @@ export default function StatsBanner() {
                 </div>
             </div>
 
-            {/* Scrolling Language Marquee - Hybrid Manual/Auto */}
-            <div className="relative w-full py-6 bg-slate-50 border-t border-slate-100 group">
+            {/* Scrolling Language Marquee - Pure GPU-accelerated CSS marquee (0 JS reflows, 0 CPU) */}
+            <div className="relative w-full py-6 bg-slate-50 border-t border-slate-100 overflow-hidden group">
                 {/* Gradient Fades */}
-                <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none" />
-                <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none" />
+                <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none" />
+                <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none" />
 
-                <div
-                    ref={scrollRef}
-                    className="flex overflow-x-auto no-scrollbar gap-8 items-center px-4"
-                    onMouseEnter={() => setIsPaused(true)}
-                    onMouseLeave={() => setIsPaused(false)}
-                    onTouchStart={() => setIsPaused(true)}
-                    onTouchEnd={() => setIsPaused(false)}
-                >
-                    {/* Quadruple the list for seamless looping on wide screens */}
-                    {[...LANGUAGES, ...LANGUAGES, ...LANGUAGES, ...LANGUAGES].map((lang, i) => (
-                        <div key={i} className="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm opacity-90 hover:opacity-100 hover:scale-105 transition-all cursor-default whitespace-nowrap">
-                            <div className="relative w-6 h-6 overflow-hidden rounded-full border border-slate-100/50">
+                <div className="flex w-max gap-6 items-center animate-marquee hover:[animation-play-state:paused]">
+                    {/* Double the list for seamless continuous loop */}
+                    {[...LANGUAGES, ...LANGUAGES].map((lang, i) => (
+                        <div key={`${lang.code}-${i}`} className="flex-shrink-0 flex items-center gap-2.5 px-4 py-2 bg-white rounded-full border border-slate-200/80 shadow-xs hover:border-indigo-200 hover:shadow-sm transition-all cursor-default select-none whitespace-nowrap">
+                            <div className="relative w-6 h-6 overflow-hidden rounded-full border border-slate-100/50 flex-shrink-0">
                                 <Image
                                     src={lang.flag}
                                     alt={lang.label}
-                                    fill
-                                    className="object-cover"
-                                    sizes="20px"
+                                    width={24}
+                                    height={24}
+                                    className="object-cover w-full h-full"
+                                    loading="lazy"
                                 />
                             </div>
                             <span className="text-sm font-bold text-slate-700">{lang.label}</span>
@@ -92,13 +54,18 @@ export default function StatsBanner() {
                 </div>
             </div>
 
-            <style jsx global>{`
-                .no-scrollbar::-webkit-scrollbar {
-                    display: none;
+            <style jsx>{`
+                @keyframes marquee {
+                    0% {
+                        transform: translate3d(0, 0, 0);
+                    }
+                    100% {
+                        transform: translate3d(-50%, 0, 0);
+                    }
                 }
-                .no-scrollbar {
-                    -ms-overflow-style: none;
-                    scrollbar-width: none;
+                .animate-marquee {
+                    animation: marquee 35s linear infinite;
+                    will-change: transform;
                 }
             `}</style>
         </section>

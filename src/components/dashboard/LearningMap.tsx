@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { API_URL, API_KEY } from '@/lib/config';
 import { useAuth } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
-import { Star, Lock, Check, Plus, X } from 'lucide-react';
+import { Star, Lock, Check, Play, X, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import UpgradeModal from '@/components/ui/UpgradeModal';
 import { useUserStats } from '@/hooks/useUserStats';
@@ -132,21 +132,21 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
                             {isNew ? (
                                 <div
                                     onClick={handleCreate}
-                                    className={`w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-[0_8px_0_rgba(0,0,0,0.2)] transition-all active:translate-y-2 active:shadow-none relative group cursor-pointer bg-gradient-to-b from-blue-400 to-blue-600 ${isCreating ? 'animate-pulse cursor-wait' : 'animate-pulse'}`}
+                                    className={`w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-[0_8px_0_rgba(79,70,229,0.3)] transition-all active:translate-y-2 active:shadow-none relative group cursor-pointer bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 ${isCreating ? 'animate-pulse cursor-wait' : 'animate-pulse'}`}
                                 >
                                     {isCreating ? (
-                                        <div className="w-10 h-10 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <Loader2 className="w-10 h-10 animate-spin text-white" />
                                     ) : (
-                                        <Plus className="w-10 h-10" />
+                                        <Play className="w-10 h-10 fill-white text-white ml-1" />
                                     )}
                                 </div>
                             ) : (
                                 <Link href={`/lessons/${item._id}`}>
-                                    <div className={`w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-[0_8px_0_rgba(0,0,0,0.2)] transition-all active:translate-y-2 active:shadow-none relative group cursor-pointer ${item.isCompleted ? 'bg-gradient-to-b from-green-400 to-green-600' : 'bg-gradient-to-b from-yellow-400 to-yellow-600 hover:brightness-110'}`}>
+                                    <div className={`w-24 h-24 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-[0_8px_0_rgba(0,0,0,0.2)] transition-all active:translate-y-2 active:shadow-none relative group cursor-pointer ${item.isCompleted ? 'bg-gradient-to-b from-emerald-400 to-emerald-600' : 'bg-gradient-to-b from-amber-400 to-amber-600 hover:brightness-110'}`}>
                                         {item.isCompleted ? <Check className="w-10 h-10 text-white" /> : <Star className="w-10 h-10 fill-white" />}
                                         <button
                                             onClick={(e) => handleDelete(item._id, e)}
-                                            className="absolute -top-2 -right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center shadow-md z-20 hover:scale-110 transition-transform opacity-0 group-hover:opacity-100"
+                                            className="absolute -top-2 -right-2 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center shadow-md z-20 hover:scale-110 transition-transform opacity-0 group-hover:opacity-100"
                                         >
                                             <X className="w-4 h-4 text-white" />
                                         </button>
@@ -155,10 +155,10 @@ export default function LearningMap({ lessons, currentLanguage = 'Spanish', onRe
                             )}
                         </div>
 
-                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-center min-w-[200px] max-w-[220px] font-bold bg-white/90 px-3 py-1.5 rounded-xl text-sm backdrop-blur-sm border border-gray-100 shadow-sm flex flex-col items-center gap-1 z-20">
-                            <span className={isNew ? "text-indigo-600 font-extrabold" : "text-gray-600"}>{item.title}</span>
+                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-center min-w-[200px] max-w-[240px] font-bold bg-white/95 dark:bg-slate-800/95 px-3.5 py-1.5 rounded-xl text-sm backdrop-blur-sm border border-slate-200/80 dark:border-slate-700 shadow-md flex flex-col items-center gap-0.5 z-20">
+                            <span className={isNew ? "text-indigo-600 dark:text-indigo-400 font-extrabold" : "text-slate-800 dark:text-slate-100"}>{item.title}</span>
                             {!isNew && (
-                                <span className={`text-[10px] uppercase tracking-widest ${item.isCompleted ? 'text-green-500 font-bold' : 'text-gray-400'}`}>
+                                <span className={`text-xs font-semibold uppercase tracking-wider ${item.isCompleted ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-slate-500'}`}>
                                     {item.isCompleted ? 'Completed' : (item.language || "Lesson")}
                                 </span>
                             )}

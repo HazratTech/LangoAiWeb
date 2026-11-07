@@ -3,11 +3,10 @@
 import { Check, X } from 'lucide-react';
 
 const FEATURES = [
-    { feature: 'Real-time Grammar Correction', langos: true, others: false },
-    { feature: 'Speak-first Engine', langos: true, others: false },
-    { feature: 'AI Adapts to Your Level', langos: true, others: false },
-    { feature: 'Free Daily Tokens', langos: true, others: false },
-    { feature: 'Native-like AI Voices', langos: true, others: false },
+    { feature: 'Real-time correction', langos: true, others: false },
+    { feature: 'Speak-first engine', langos: true, others: false },
+    { feature: 'AI learns your level', langos: true, others: false },
+    { feature: 'Free daily tokens', langos: true, others: false },
 ];
 
 export default function ComparisonTable() {
@@ -16,9 +15,9 @@ export default function ComparisonTable() {
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
                     <h2 className="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">
-                        Why Langos AI is Different
+                        Why Langos AI is better than Duolingo / HelloTalk / Others
                     </h2>
-                    <p className="text-lg text-slate-500">See how we stack up against traditional apps.</p>
+                    <p className="text-lg text-slate-500">See why learners make faster conversational progress with Langos AI.</p>
                 </div>
 
                 <div className="overflow-x-auto">

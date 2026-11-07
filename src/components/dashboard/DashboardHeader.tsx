@@ -57,10 +57,10 @@ export default function DashboardHeader({ user, stats, selectedLanguage, onLangu
                     <div className="flex items-center justify-center md:justify-start gap-4 mb-2">
                         <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md">
                             <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
-                            <span className="text-[10px] uppercase font-bold tracking-widest text-indigo-300">Mission Control</span>
+                            <span className="text-xs font-bold text-indigo-300">Daily Practice Hub</span>
                         </div>
 
                         {/* Mobile Language Selector (Hidden on desktop if needed, or adjust layout) */}
@@ -78,14 +78,14 @@ export default function DashboardHeader({ user, stats, selectedLanguage, onLangu
                                 <Icon className={`w-6 h-6 md:w-8 md:h-8 ${greeting === 'Good Evening' ? 'text-indigo-300' : 'text-amber-400'} animate-pulse`} />
                             </span>
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-indigo-400">
-                                {user?.firstName || 'Cadet'}
+                                {user?.firstName || 'Learner'}
                             </span>
                         </motion.h1>
                     </div>
 
-                    <p className="text-slate-400 font-medium max-w-lg mx-auto md:mx-0 leading-relaxed text-sm md:text-base">
-                        Ready to continue your <span className="text-indigo-400 font-bold">{selectedLanguage}</span> mastery?
-                        Your stats are looking <span className="text-emerald-400 font-bold">sharp</span> today.
+                    <p className="text-slate-300 font-medium max-w-lg mx-auto md:mx-0 leading-relaxed text-sm md:text-base">
+                        Ready to practice your <span className="text-indigo-300 font-bold">{selectedLanguage}</span> today?
+                        Small consistent steps build natural fluency.
                     </p>
 
                     {/* Daily Reward Button (If Available) */}
@@ -107,12 +107,12 @@ export default function DashboardHeader({ user, stats, selectedLanguage, onLangu
                                         🎁
                                     </div>
                                     <div className="text-left mr-8">
-                                        <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500 mb-0.5 flex items-center gap-2">
-                                            Daily Reward <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                        <div className="text-xs font-bold text-amber-400 mb-0.5 flex items-center gap-2">
+                                            Daily Bonus <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                                         </div>
-                                        <div className="font-bold text-white text-lg">Claim Tokens</div>
+                                        <div className="font-bold text-white text-lg">Claim Free Gems</div>
                                     </div>
-                                    <ArrowRight className="w-5 h-5 text-amber-500 group-hover:translate-x-1 transition-transform" />
+                                    <ArrowRight className="w-5 h-5 text-amber-400 group-hover:translate-x-1 transition-transform" />
                                 </div>
                             </button>
                         </motion.div>

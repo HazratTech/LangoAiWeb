@@ -131,12 +131,12 @@ export default function Home() {
       {/* Final CTA */}
       <section className="py-24 bg-white relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Stop guessing. Start speaking confidently.</h2>
+          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Stop guessing. Start speaking confidently — for free.</h2>
           <p className="text-xl text-slate-500 mb-10 max-w-2xl mx-auto">Join thousands of learners who finally broke through and started having real conversations.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
               <span className="block w-full px-12 py-5 bg-indigo-600 text-white rounded-2xl font-bold text-xl hover:bg-indigo-700 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 cursor-pointer text-center">
-                Start Chatting with AI — Free
+                Start Chatting with AI — No Credit Card Needed
               </span>
             </Link>
           </div>

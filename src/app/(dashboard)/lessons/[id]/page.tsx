@@ -144,7 +144,7 @@ export default function LessonDetailPage() {
                 };
                 frame();
 
-                toast.success('Mission Accomplished!');
+                toast.success('Lesson completed! Great work!');
 
                 // --- AUTO-GENERATE NEXT LESSON ---
                 setIsGenerating(true);
@@ -249,9 +249,9 @@ export default function LessonDetailPage() {
                         </Link>
                         <div className="hidden md:block w-px h-8 bg-slate-200 dark:bg-slate-800" />
                         <div>
-                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-widest flex items-center gap-1">
-                                {isQuiz ? <Award className="w-3 h-3 text-purple-500" /> : <Book className="w-3 h-3 text-indigo-500" />}
-                                {lesson.language || 'Mission'} / {isQuiz ? 'ASSESSMENT' : 'LEARNING MODULE'}
+                            <div className="text-xs uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1">
+                                {isQuiz ? <Award className="w-3.5 h-3.5 text-purple-500" /> : <Book className="w-3.5 h-3.5 text-indigo-500" />}
+                                {lesson.language || 'Language'} / {isQuiz ? 'ASSESSMENT' : 'PRACTICE MODULE'}
                             </div>
                             <h1 className="text-sm md:text-base font-bold text-slate-900 dark:text-white line-clamp-1">{lesson.title}</h1>
                         </div>
@@ -285,13 +285,13 @@ export default function LessonDetailPage() {
                                 onClick={() => setActiveTab('content')}
                                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl transition-all font-bold text-sm ${activeTab === 'content' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`}
                             >
-                                <Book className="w-4 h-4" /> Briefing
+                                <Book className="w-4 h-4" /> Lesson Notes
                             </button>
                             <button
                                 onClick={() => setActiveTab('vocab')}
                                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl transition-all font-bold text-sm ${activeTab === 'vocab' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`}
                             >
-                                <LayoutGrid className="w-4 h-4" /> Data Chips
+                                <LayoutGrid className="w-4 h-4" /> Vocabulary Cards
                             </button>
                         </div>
                     </div>

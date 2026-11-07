@@ -5,7 +5,7 @@ import { useAuth } from '@clerk/nextjs';
 import { API_URL, API_KEY } from '@/lib/config';
 import TTSButton from '@/components/common/TTSButton';
 import { useUserStats } from '@/hooks/useUserStats';
-import { Search } from 'lucide-react';
+import { Search, Sparkles, BookOpen } from 'lucide-react';
 import ReviewSession from '@/components/srs/ReviewSession';
 
 export default function VocabularyPage() {
@@ -49,15 +49,16 @@ export default function VocabularyPage() {
             <div className="max-w-5xl mx-auto">
                 <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Global Dictionary 🌍</h1>
+                        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Your Vocabulary Deck</h1>
                         <p className="text-slate-600 dark:text-slate-400">Master every word you've encountered in {language}.</p>
                     </div>
 
                     <button
                         onClick={() => setShowReview(true)}
-                        className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 hover:scale-105 transition-all flex items-center gap-2 self-start md:self-auto"
+                        className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 hover:scale-105 transition-all flex items-center gap-2 self-start md:self-auto cursor-pointer"
                     >
-                        <span>🧠 Start Daily Review</span>
+                        <BookOpen className="w-4 h-4" />
+                        <span>Start Daily Review</span>
                     </button>
                 </header>
 

@@ -57,10 +57,10 @@ export default function SettingsBillingPage() {
                         </div>
                         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
                             {profile.tier === 'Free'
-                                ? 'Upgrade to Elite status for unlimited access to advanced simulation modules.'
+                                ? 'Upgrade to Pro for unlimited AI voice conversations and all CEFR learning modules.'
                                 : (
                                     <>
-                                        {profile.autoRenew ? 'Next billing cycle begins ' : 'Clearance expires on '}
+                                        {profile.autoRenew ? 'Next billing cycle begins ' : 'Subscription expires on '}
                                         <span className="font-bold text-slate-700 dark:text-slate-200">
                                             {profile.subscriptionEndDate ? new Date(profile.subscriptionEndDate).toLocaleDateString() : 'Unknown'}
                                         </span>

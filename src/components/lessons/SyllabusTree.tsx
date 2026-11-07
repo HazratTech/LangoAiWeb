@@ -80,7 +80,7 @@ export default function SyllabusTree() {
             setGeneratingId(lesson.id);
             try {
                 const token = await getToken();
-                toast.loading("Constructing Lesson Environment...", { id: 'gen-toast' });
+                toast.loading("Opening lesson...", { id: 'gen-toast' });
 
                 const res = await fetch(`${API_URL}/api/lessons/generate`, {
                     method: 'POST',
@@ -111,7 +111,7 @@ export default function SyllabusTree() {
         }
     };
 
-    if (loading) return <div className="p-8 text-center text-slate-500 animate-pulse">Loading Holomap...</div>;
+    if (loading) return <div className="p-8 text-center text-slate-500 animate-pulse font-medium">Loading learning path...</div>;
 
     return (
         <div className="max-w-3xl mx-auto pb-20">

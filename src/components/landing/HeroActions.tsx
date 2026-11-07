@@ -22,7 +22,7 @@ export default function HeroActions() {
             <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto group">
                 <button className="relative w-full overflow-hidden h-14 px-8 bg-slate-900 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-slate-900/30 active:scale-95 transition-all flex items-center justify-center gap-2 group-hover:scale-[1.02] group-hover:bg-slate-800">
                     <span className="relative z-10 flex items-center gap-2">
-                        Start Speaking Free
+                        Start Chatting with AI — No Credit Card Needed
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </span>
                     {/* Button Shine Effect */}

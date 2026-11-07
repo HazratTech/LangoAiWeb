@@ -10,11 +10,11 @@ export default function MobileBottomNav() {
 
     const navItems = [
         { name: 'Home', href: '/dashboard', icon: Home },
+        { name: 'Lessons', href: '/lessons', icon: BookOpen },
+        { name: 'Tutor', href: '/chat', icon: MessageSquare },
         { name: 'ABC', href: '/alphabet', icon: Type },
-        { name: 'Chat', href: '/chat', icon: MessageSquare }, // Added AI Tutor
-        { name: 'Learn', href: '/lessons', icon: BookOpen },
         { name: 'Rank', href: '/leaderboard', icon: Trophy },
-        { name: 'You', href: '/profile', icon: User },
+        { name: 'Profile', href: '/profile', icon: User },
     ];
 
     // Logic to hide on detail pages (Native App Feel)
@@ -67,7 +67,7 @@ export default function MobileBottomNav() {
                                         strokeWidth={isActive ? 2.5 : 2}
                                     />
                                 </div>
-                                <span className={`text-[10px] font-bold transition-all duration-300 ${isActive
+                                <span className={`text-xs font-semibold transition-all duration-300 ${isActive
                                     ? 'text-indigo-300 translate-y-0 opacity-100'
                                     : 'text-slate-500 translate-y-2 opacity-0 absolute bottom-1'
                                     }`}>

@@ -3,12 +3,13 @@ import dynamic from 'next/dynamic';
 import { Sparkles } from 'lucide-react';
 import HeroActions from './HeroActions';
 
-// Lazy load the heavy interactive demo component
-const InteractiveHeroDemo = dynamic(() => import('./InteractiveHeroDemo'), {
+// Load the snappy 60-Second Interactive Voice Challenge component
+const VoiceChallengeHero = dynamic(() => import('./VoiceChallengeHero'), {
     ssr: false,
     loading: () => (
-        <div className="w-full max-w-md mx-auto h-[400px] bg-slate-100 rounded-[2.5rem] animate-pulse flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-full max-w-lg mx-auto min-h-[460px] bg-white/80 border border-slate-200 rounded-[2rem] shadow-xl p-8 flex flex-col items-center justify-center animate-pulse">
+            <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4" />
+            <p className="text-sm font-bold text-slate-500">Loading Voice Challenge...</p>
         </div>
     ),
 });
@@ -40,18 +41,18 @@ export default function Hero() {
                         <span className="text-sm font-bold text-slate-700">AI-Powered Fluency Engine 2.0</span>
                     </div>
 
-                    <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-6 leading-[1.1] tracking-tight animate-in fade-in slide-in-from-bottom-6 duration-1000">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 mb-6 leading-[1.15] tracking-tight animate-in fade-in slide-in-from-bottom-6 duration-1000">
                         Struggling to speak confidently? <br className="hidden lg:block" />
-                        <span className="relative inline-block">
+                        <span className="relative inline-block my-1">
                             <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 animate-gradient-x">
-                                Let AI train your fluency.
+                                Let AI train your fluency
                             </span>
                             <span className="absolute -bottom-2 left-0 right-0 h-3 bg-indigo-200/50 -rotate-2 -z-0 rounded-full blur-sm" />
-                        </span>
+                        </span> — one conversation at a time.
                     </h1>
 
-                    <p className="text-xl text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-                        Built for beginners, job seekers, students, and travelers — Langos AI listens and corrects <span className="font-semibold text-slate-900">while</span> you speak, just like a private tutor.
+                    <p className="text-lg sm:text-xl text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
+                        Built for beginners, job seekers, students, and travelers — Langos AI listens and corrects while you speak, just like a private tutor.
                     </p>
 
                     <HeroActions />
@@ -66,14 +67,14 @@ export default function Hero() {
                         </div>
                         <div className="flex flex-col">
                             <div className="flex text-amber-500">★★★★★</div>
-                            <span>Trusted by so many early learners</span>
+                            <span>Trusted by active learners worldwide</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Right Content: The Interactive Demo */}
-                <div className="flex-1 w-full max-w-md lg:max-w-full relative z-10 animate-in fade-in zoom-in-95 duration-1000 delay-300">
-                    <InteractiveHeroDemo />
+                {/* Right Content: The Interactive 60-Second Speaking Challenge */}
+                <div className="flex-1 w-full max-w-lg relative z-10 animate-in fade-in zoom-in-95 duration-1000 delay-300">
+                    <VoiceChallengeHero />
                 </div>
             </div>
         </section>

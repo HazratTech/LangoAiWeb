@@ -88,11 +88,11 @@ function SidebarContent({ pathname, onNavClick, isMobile = false }: { pathname: 
                     </div>
                 </div>
 
-                {/* AI Model Pill Badge */}
+                {/* AI Model / Subscription Badge */}
                 <div className="inline-flex items-center gap-2 bg-white/5 rounded-full px-3 py-1 border border-white/10 text-xs">
                     <div className={`w-2 h-2 rounded-full ${isPro ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'} animate-pulse`} />
-                    <span className="text-[11px] font-bold text-slate-300">
-                        System: <span className="text-white">{isPro ? 'GPT-4o Pro' : 'Standard'}</span>
+                    <span className="text-xs font-bold text-slate-300">
+                        Account: <span className="text-white">{isPro ? 'Pro Member' : 'Free Tier'}</span>
                     </span>
                 </div>
             </div>

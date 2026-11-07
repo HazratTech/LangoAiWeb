@@ -88,7 +88,7 @@ export default function OnboardingPage() {
 
                 // Trigger global confetti manually or via library if available globally
                 // For now just redirect
-                toast.success("Welcome aboard! 🚀");
+                toast.success("Welcome aboard!");
                 await refreshStats(); // VITAL: Update context so Dashboard doesn't redirect back
                 router.push('/dashboard');
             } else {

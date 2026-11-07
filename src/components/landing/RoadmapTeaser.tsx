@@ -1,5 +1,5 @@
 import React from 'react';
-import { Rocket, ArrowRight, MessageCircle } from 'lucide-react';
+import { Compass, ArrowRight, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 
 const RoadmapTeaser = () => {
@@ -16,7 +16,7 @@ const RoadmapTeaser = () => {
                     {/* Left: Text & CTA */}
                     <div className="w-full md:w-1/2 text-left">
                         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 mb-6 group cursor-pointer hover:bg-indigo-500/20 transition-colors">
-                            <Rocket className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                            <Compass className="w-4 h-4 group-hover:rotate-45 transition-transform" />
                             <span className="text-sm font-bold uppercase tracking-wider">Coming Soon</span>
                         </div>
                         <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight leading-tight">

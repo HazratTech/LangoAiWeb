@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic, Loader2, Award, X } from 'lucide-react';
+import { ChevronRight, ArrowRight, CheckCircle2, ChevronLeft, Volume2, Mic, Loader2, Award, X, BookOpen, Sparkles } from 'lucide-react';
 import TTSButton from '@/components/common/TTSButton';
 import FeedbackWidget from '@/components/common/FeedbackWidget';
 import confetti from 'canvas-confetti';
@@ -175,8 +175,8 @@ const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = fal
                     >
                         <span>{opt}</span>
                         {selected === opt && (
-                            <span className="text-2xl">
-                                {isCorrect ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : '❌'}
+                            <span className="flex items-center">
+                                {isCorrect ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : <X className="w-6 h-6 text-rose-500" />}
                             </span>
                         )}
                     </button>
@@ -186,10 +186,17 @@ const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = fal
             {/* Actions for Recognition View */}
             {(selected !== null) && (
                 <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-50 animate-in slide-in-from-bottom-4">
-                    <div className="max-w-2xl mx-auto flex flex-col gap-4">
-                        {/* Feedback Text */}
-                        <div className={`text-center font-bold ${isCorrect ? 'text-green-600' : 'text-rose-600'}`}>
-                            {isCorrect ? 'Excellent!' : 'Incorrect'}
+                    <div className="max-w-2xl mx-auto flex flex-col gap-3">
+                        {/* Feedback Text with Positive Recasting */}
+                        <div className="text-center space-y-1">
+                            <div className={`font-black text-xl ${isCorrect ? 'text-green-600 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                {isCorrect ? 'Great job! That is correct.' : 'Almost! A more natural choice is:'}
+                            </div>
+                            {!isCorrect && data.correctAnswer && (
+                                <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                                    {data.correctAnswer}
+                                </div>
+                            )}
                         </div>
 
                         {/* Buttons */}
@@ -199,7 +206,7 @@ const RecognitionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = fal
                                     onClick={handleRetry}
                                     className="flex-1 py-3.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
                                 >
-                                    Retry
+                                    Try Again
                                 </button>
                             )}
 
@@ -227,7 +234,7 @@ const StructureFocusView = ({ data, onCorrect, isGenerating, isExam = false }: {
     return (
         <div className="max-w-2xl mx-auto flex flex-col items-center text-center gap-8">
             <div className="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-2">
-                <span className="text-3xl">📐</span>
+                <BookOpen className="w-8 h-8" />
             </div>
 
             <h2 className="text-3xl font-black text-slate-900 dark:text-white">Grammar Focus</h2>
@@ -312,8 +319,8 @@ const ErrorDetectionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = 
                     >
                         <span>{opt}</span>
                         {selected === opt && (
-                            <span className="text-2xl">
-                                {isCorrect ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : '❌'}
+                            <span className="flex items-center">
+                                {isCorrect ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : <X className="w-6 h-6 text-rose-500" />}
                             </span>
                         )}
                     </button>
@@ -332,8 +339,15 @@ const ErrorDetectionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = 
                             <div className={`rounded-full p-1 ${isCorrect ? 'bg-green-500 text-white' : 'bg-rose-500 text-white'}`}>
                                 {isCorrect ? <CheckCircle2 className="w-6 h-6" /> : <X className="w-6 h-6" />}
                             </div>
-                            <div className={`font-black text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
-                                {isCorrect ? 'Excellent!' : 'Try Again'}
+                            <div className="flex flex-col">
+                                <span className={`font-black text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
+                                    {isCorrect ? 'Great job!' : 'Good try — here is the correction:'}
+                                </span>
+                                {!isCorrect && data.correctAnswer && (
+                                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">
+                                        Correct answer: {data.correctAnswer}
+                                    </span>
+                                )}
                             </div>
                         </div>
 
@@ -341,7 +355,7 @@ const ErrorDetectionView = ({ data, onCorrect, onAnswer, isGenerating, isExam = 
                         <div className="w-full">
                             {!isCorrect && !isExam && (
                                 <button onClick={handleRetry} className="w-full py-4 bg-rose-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-[0_4px_0_0_rgba(225,29,72,1)] hover:bg-rose-700 hover:shadow-[0_2px_0_0_rgba(225,29,72,1)] hover:translate-y-[2px] active:shadow-none active:translate-y-[4px] transition-all">
-                                    Retry
+                                    Try Again
                                 </button>
                             )}
                             {(isCorrect || isExam) && (
@@ -429,8 +443,8 @@ const MiniComprehensionView = ({ data, onCorrect, onAnswer, isGenerating, langua
                         >
                             <span>{opt}</span>
                             {selected === opt && (
-                                <span className="text-xl">
-                                    {isCorrect ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : '❌'}
+                                <span className="flex items-center">
+                                    {isCorrect ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-rose-500" />}
                                 </span>
                             )}
                         </button>
@@ -447,14 +461,14 @@ const MiniComprehensionView = ({ data, onCorrect, onAnswer, isGenerating, langua
                     <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className={`flex items-center gap-3 font-bold text-2xl ${isCorrect ? 'text-green-800 dark:text-green-100' : 'text-rose-800 dark:text-rose-100'}`}>
                             {isCorrect
-                                ? <><CheckCircle2 className="w-8 h-8 flex-shrink-0" /> <span>Excellent!</span></>
-                                : <><div className="text-3xl">❌</div> <span>Try Again</span></>
+                                ? <><CheckCircle2 className="w-8 h-8 flex-shrink-0" /> <span>Great job!</span></>
+                                : <><X className="w-8 h-8 text-rose-500 flex-shrink-0" /> <span>Good attempt — try again</span></>
                             }
                         </div>
                         <div className="flex gap-3 w-full sm:w-auto">
                             {!isCorrect && !isExam && (
                                 <button onClick={handleRetry} className="flex-1 sm:flex-none sm:min-w-[150px] py-4 bg-rose-600 text-white rounded-2xl font-black uppercase tracking-wider shadow-lg hover:bg-rose-700 active:scale-95 transition-all text-sm">
-                                    Retry
+                                    Try Again
                                 </button>
                             )}
                             {(isCorrect || isExam) && (

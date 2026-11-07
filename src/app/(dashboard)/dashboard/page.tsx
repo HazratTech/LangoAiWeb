@@ -9,12 +9,13 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import StatCard from '@/components/dashboard/StatCard';
 import LearningMap from '@/components/dashboard/LearningMap';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
-import { Flame, Trophy, Target, Map, Copy, Users, Sword } from 'lucide-react';
+import { Flame, Trophy, Target, Map, Copy, Users, BookOpen, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 
 import { useUserStats } from '@/hooks/useUserStats';
+import { useUpgradeModal } from '@/context/UpgradeModalContext';
 import LanguageDropdown from '@/components/ui/LanguageDropdown';
 import { calculateLevel, getBadge } from '@/lib/levelUtils';
 
@@ -26,10 +27,12 @@ export default function DashboardPage() {
     const { getToken } = useAuth();
     const { user } = useUser();
     const { stats, refetch: refreshStats } = useUserStats();
+    const { openUpgradeModal } = useUpgradeModal();
 
     // Moved hooks to top level
     const [lessons, setLessons] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [startingLesson, setStartingLesson] = useState(false);
     const [selectedLanguage, setSelectedLanguage] = useState(stats?.targetLanguage || 'Spanish');
     const [timeLeft, setTimeLeft] = useState<string>('');
     const [referralInput, setReferralInput] = useState('');
@@ -81,23 +84,73 @@ export default function DashboardPage() {
 
     const [submittingReferral, setSubmittingReferral] = useState(false);
 
+    // Active (first incomplete) lesson
+    const activeLesson = lessons.find(l => !l.isCompleted);
+
+    const handleStartNextLesson = async () => {
+        if (startingLesson) return;
+
+        // If an uncompleted lesson already exists, jump straight into it
+        if (activeLesson) {
+            router.push(`/lessons/${activeLesson._id}`);
+            return;
+        }
+
+        // If no lesson exists or all are completed, generate the next curriculum milestone
+        setStartingLesson(true);
+        try {
+            const token = await getToken();
+            const res = await fetch(`${API_URL}/api/lessons/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
+                },
+                body: JSON.stringify({
+                    topic: 'Create',
+                    difficulty: 'beginner',
+                    targetLanguage: selectedLanguage
+                })
+            });
+
+            if (res.status === 402) {
+                openUpgradeModal();
+                return;
+            }
+
+            if (res.ok) {
+                const newLesson = await res.json();
+                refreshStats();
+                router.push(`/lessons/${newLesson._id}`);
+            } else {
+                toast.error("Could not start lesson. Please try again.");
+            }
+        } catch (err) {
+            console.error("Failed to start lesson:", err);
+            toast.error("Network error. Please try again.");
+        } finally {
+            setStartingLesson(false);
+        }
+    };
+
     const handleCopyCode = async () => {
         if (stats?.referralCode) {
             const code = stats.referralCode;
             try {
                 if (navigator.share) {
                     await navigator.share({
-                        title: 'Join me on Langos AI!',
-                        text: `Join my squad on Langos AI! Use my ally code ${code} to claim +20 Bonus Gems!`,
+                        title: 'Learn with me on Langos AI!',
+                        text: `Practice languages with me on Langos AI! Use my invite code ${code} to get +20 Bonus Gems:`,
                         url: `${window.location.origin}/sign-up?ref=${code}`
                     });
                 } else {
                     await navigator.clipboard.writeText(code);
-                    toast.success("Ally code copied to clipboard!");
+                    toast.success("Invite code copied to clipboard!");
                 }
             } catch (err) {
                 await navigator.clipboard.writeText(code);
-                toast.success("Ally code copied to clipboard!");
+                toast.success("Invite code copied to clipboard!");
             }
         }
     };
@@ -114,7 +167,7 @@ export default function DashboardPage() {
             });
             const data = await res.json();
             if (res.ok) {
-                toast.success(data.message || "🎉 Ally code redeemed! +20 Gems added.");
+                toast.success(data.message || "🎉 Invite code redeemed! +20 Gems added.");
                 setReferralInput('');
                 refreshStats();
             } else {
@@ -160,36 +213,108 @@ export default function DashboardPage() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 relative z-10">
-                <StatCard icon={<Sword />} label="Current Quest" value="New Skill" subValue="Random Topic" color="bg-orange-500" />
                 <StatCard
-                    icon={<Trophy />}
-                    label="XP Gained"
-                    value={stats?.xp || 0}
-                    subValue={`Lvl ${calculateLevel(stats?.xp || 0).level} ${getBadge(calculateLevel(stats?.xp || 0).level).name}`}
-                    color="bg-yellow-500"
+                    icon={<BookOpen className="w-5 h-5" />}
+                    label="Current Level"
+                    value="Unit 1"
+                    subValue="A1 Beginner"
+                    color="bg-indigo-600"
                 />
-                <StatCard icon={<Target />} label="Missions Done" value={stats?.lessonsCompleted || 0} subValue="Completed" color="bg-blue-500" />
-                <StatCard icon={<Flame />} label="Active Streak" value={stats?.currentStreak || 0} subValue="Days in a row" color="bg-red-500" />
+                <StatCard
+                    icon={<Trophy className="w-5 h-5" />}
+                    label="Total XP"
+                    value={stats?.xp || 0}
+                    subValue={`Level ${calculateLevel(stats?.xp || 0).level} • ${getBadge(calculateLevel(stats?.xp || 0).level).name}`}
+                    color="bg-amber-500"
+                />
+                <StatCard
+                    icon={<Target className="w-5 h-5" />}
+                    label="Lessons Done"
+                    value={stats?.lessonsCompleted || 0}
+                    subValue="Completed"
+                    color="bg-emerald-600"
+                />
+                <StatCard
+                    icon={<Flame className="w-5 h-5" />}
+                    label="Daily Streak"
+                    value={stats?.currentStreak || 0}
+                    subValue="Days in a row"
+                    color="bg-rose-500"
+                />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Main Map Area */}
+                {/* Main Content Area */}
                 <div className="lg:col-span-2 space-y-8">
+                    {/* Next Guided Lesson Hero Card - The Linear Railroad */}
+                    <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 rounded-[2rem] p-6 md:p-8 text-white shadow-xl shadow-indigo-500/20 relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+
+                        <div className="relative z-10">
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <span className="px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider text-indigo-100 border border-white/20">
+                                    {activeLesson ? "Up Next • Continue Learning" : "Next Milestone • Unit 1"}
+                                </span>
+                                <span className="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+                                    <span>⏱️</span> ~3-4 mins
+                                </span>
+                            </div>
+
+                            <h3 className="text-2xl md:text-3xl font-black text-white mb-2 tracking-tight">
+                                {activeLesson ? activeLesson.title : "Lesson 1: Greetings & Introductions"}
+                            </h3>
+                            <p className="text-indigo-100/90 text-sm md:text-base mb-6 max-w-xl leading-relaxed">
+                                {activeLesson
+                                    ? `Continue your structured path in ${selectedLanguage}. Practice active vocabulary, natural sentence building, and speaking.`
+                                    : `Master basic greetings, introduce yourself, and practice natural everyday courtesies in ${selectedLanguage}.`
+                                }
+                            </p>
+
+                            <div className="flex flex-col sm:flex-row items-center gap-4">
+                                <button
+                                    onClick={handleStartNextLesson}
+                                    disabled={startingLesson}
+                                    className="w-full sm:w-auto px-8 py-4 bg-white text-indigo-900 rounded-2xl font-black text-base shadow-xl hover:bg-indigo-50 active:scale-95 transition-all flex items-center justify-center gap-2 group disabled:opacity-75 disabled:cursor-not-allowed"
+                                >
+                                    {startingLesson ? (
+                                        <>
+                                            <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+                                            <span>Preparing Lesson...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>{activeLesson ? "Continue Lesson" : "Start Lesson 1"}</span>
+                                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                        </>
+                                    )}
+                                </button>
+
+                                <Link
+                                    href="/lessons"
+                                    className="text-xs font-bold text-indigo-200 hover:text-white transition-colors underline-offset-4 hover:underline py-2"
+                                >
+                                    Browse Full Curriculum ➔
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Learning Path Visualizer */}
                     <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 md:p-10 shadow-xl shadow-indigo-900/5 dark:shadow-none border border-slate-100 dark:border-white/5 relative overflow-hidden transition-colors duration-300">
                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-20" />
 
                         <div className="flex items-center justify-between mb-8">
                             <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-                                <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
+                                <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl text-indigo-600 dark:text-indigo-400">
                                     <Map className="w-6 h-6" />
                                 </div>
-                                Mission Map: <span className="text-indigo-600">{selectedLanguage}</span>
+                                Learning Path: <span className="text-indigo-600 dark:text-indigo-400">{selectedLanguage}</span>
                             </h2>
                             <button
                                 onClick={() => fetchLessons(selectedLanguage)}
-                                className="text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+                                className="text-sm font-bold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                             >
-                                Refresh Data
+                                Refresh Path
                             </button>
                         </div>
 
@@ -211,7 +336,7 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                {/* Side Quest Cards */}
+                {/* Sidebar Cards */}
                 <div className="space-y-6">
                     {/* Referral Card */}
                     <div className="bg-gradient-to-br from-violet-600 to-indigo-700 p-1 rounded-[2rem] shadow-xl shadow-purple-500/20 group">
@@ -225,8 +350,8 @@ export default function DashboardPage() {
                                             <Users className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <h3 className="font-bold text-xl leading-tight">Recruit Allies</h3>
-                                            <span className="text-[10px] font-bold text-purple-300 uppercase tracking-wider">Squad Referrals</span>
+                                            <h3 className="font-bold text-xl leading-tight">Invite Friends</h3>
+                                            <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">Referral Bonus</span>
                                         </div>
                                     </div>
                                     {/* Recruits Counter Pill */}
@@ -235,21 +360,21 @@ export default function DashboardPage() {
                                     </div>
                                 </div>
 
-                                <p className="text-indigo-200 text-sm mb-5">
-                                    Invite friends to your squad. Earn <span className="text-white font-bold">20 Gems</span> for each recruit!
+                                <p className="text-indigo-200 text-sm mb-5 leading-relaxed">
+                                    Practice together! Share your code and you both earn <span className="text-white font-bold">+20 Bonus Gems</span>.
                                 </p>
 
                                 {/* Your Referral Code Box */}
                                 <div className="bg-white/5 p-3.5 rounded-xl flex items-center justify-between border border-white/10 mb-4">
                                     <div>
-                                        <span className="text-[9px] font-bold uppercase tracking-wider text-purple-300 block mb-0.5">Your Ally Code</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300 block mb-0.5">Your Invite Code</span>
                                         <code className="font-mono font-black text-lg text-white tracking-widest">
                                             {stats?.referralCode || '...'}
                                         </code>
                                     </div>
                                     <button
                                         onClick={handleCopyCode}
-                                        className="px-3 py-2 bg-purple-500/20 hover:bg-purple-500/40 text-purple-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border border-purple-400/30"
+                                        className="px-3.5 py-2 bg-purple-500/20 hover:bg-purple-500/40 text-purple-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border border-purple-400/30"
                                     >
                                         <Copy className="w-4 h-4" /> Share
                                     </button>
@@ -262,8 +387,8 @@ export default function DashboardPage() {
                                             ✓
                                         </div>
                                         <div>
-                                            <span className="text-xs font-bold text-emerald-300 block">Joined Ally Squad!</span>
-                                            <span className="text-[10px] text-slate-400">Referred by code: <strong className="text-white">{stats.referredBy}</strong> (+20 Gems claimed)</span>
+                                            <span className="text-xs font-bold text-emerald-300 block">Invite Bonus Claimed!</span>
+                                            <span className="text-xs text-slate-400">Referred by code: <strong className="text-white">{stats.referredBy}</strong> (+20 Gems)</span>
                                         </div>
                                     </div>
                                 ) : (
@@ -272,7 +397,7 @@ export default function DashboardPage() {
                                             type="text"
                                             value={referralInput}
                                             onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
-                                            placeholder="Enter ally code..."
+                                            placeholder="Enter friend's code..."
                                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/20 uppercase tracking-wider font-mono"
                                         />
                                         <button
@@ -280,7 +405,7 @@ export default function DashboardPage() {
                                             onClick={handleRedeemReferral}
                                             className="bg-white text-indigo-900 px-5 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-indigo-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                                         >
-                                            {submittingReferral ? '...' : 'Join'}
+                                            {submittingReferral ? '...' : 'Claim'}
                                         </button>
                                     </div>
                                 )}
@@ -295,15 +420,15 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="relative z-10">
-                            <h3 className="font-black text-slate-800 dark:text-white text-xl mb-1">Hall of Fame</h3>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">See who's leading the global rankings.</p>
+                            <h3 className="font-black text-slate-800 dark:text-white text-xl mb-1">Weekly Leaderboard</h3>
+                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">See top language learners this week and climb the ranks.</p>
 
                             <button
                                 onClick={() => router.push('/leaderboard')}
                                 className="w-full py-4 bg-yellow-400 text-yellow-950 font-black rounded-xl hover:bg-yellow-300 transition-colors shadow-lg shadow-yellow-400/20 flex items-center justify-center gap-2"
                             >
                                 <Trophy className="w-4 h-4 fill-current" />
-                                View Rankings
+                                View Leaderboard
                             </button>
                         </div>
                     </div>
