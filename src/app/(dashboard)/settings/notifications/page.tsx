@@ -65,7 +65,11 @@ export default function SettingsNotificationsPage() {
         }
     };
 
-    if (!stats) return <div className="h-48 animate-pulse text-indigo-500 font-mono flex items-center justify-center">LOADING DATA...</div>;
+    if (!stats) return (
+        <div className="h-48 flex items-center justify-center">
+            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+    );
 
     return (
         <div className="space-y-8">
@@ -89,7 +93,7 @@ export default function SettingsNotificationsPage() {
                 <ToggleRow
                     icon={<TrendingUp className="w-5 h-5 text-emerald-500" />}
                     title="Weekly Progress Reports"
-                    description="Receive a summary of your XP, lessons completed, and accuracy every Monday."
+                    description="Receive a summary of your fluency score, lessons completed, and accuracy every Monday."
                     checked={weeklyReport}
                     onChange={(val) => handleUpdate('weeklyReport', val)}
                     disabled={isSaving}

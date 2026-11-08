@@ -10,32 +10,26 @@ export default function HeroActions() {
     const scrollToFeatures = () => {
         const element = document.getElementById('method-section');
         if (element) {
-            console.log('Hero: Scrolling to method-section');
             element.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            console.error('Hero: Method section not found');
         }
     };
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-            <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto group">
-                <button className="relative w-full overflow-hidden h-14 px-8 bg-slate-900 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-slate-900/30 active:scale-95 transition-all flex items-center justify-center gap-2 group-hover:scale-[1.02] group-hover:bg-slate-800">
-                    <span className="relative z-10 flex items-center gap-2">
-                        Start Chatting with AI — No Credit Card Needed
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                    {/* Button Shine Effect */}
-                    <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent z-0" />
+        <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
+                <button className="w-full h-13 px-8 bg-slate-900 text-white rounded-xl font-bold text-base shadow-lg shadow-slate-900/15 hover:bg-black hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span>{isSignedIn ? 'Open Voice Dashboard' : 'Try 60-Second Speaking Challenge'}</span>
+                    <ArrowRight className="w-4 h-4" />
                 </button>
             </Link>
 
             <button
+                type="button"
                 onClick={scrollToFeatures}
-                className="w-full sm:w-auto h-14 px-8 bg-white/50 backdrop-blur-sm text-slate-700 border border-slate-200/60 rounded-2xl font-bold text-lg hover:border-indigo-200 hover:bg-white hover:shadow-lg hover:shadow-indigo-100/50 transition-all flex items-center justify-center gap-2"
+                className="w-full sm:w-auto h-13 px-7 bg-white text-slate-700 border border-slate-200/90 rounded-xl font-semibold text-base hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
-                <PlayCircle className="w-5 h-5 text-indigo-500" />
-                See How It Works
+                <PlayCircle className="w-4 h-4 text-indigo-600" />
+                <span>See the 3-Step Method</span>
             </button>
         </div>
     );

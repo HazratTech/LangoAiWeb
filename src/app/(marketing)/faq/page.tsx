@@ -24,7 +24,7 @@ const FAQS = [
             },
             {
                 q: "Is it free to use?",
-                a: "Yes! We offer a generous free tier ('Novice Wizard') that gives you **25 Gems** every month for AI conversations. For unlimited power and **1,500 Gems**, you can upgrade to Pro."
+                a: "Yes! We offer a generous free tier that gives you **25 AI Credits** every month for interactive conversations. For full immersive practice and **1,500+ Credits**, you can upgrade to Pro."
             }
         ]
     },
@@ -40,8 +40,8 @@ const FAQS = [
                 a: "We offer a 7-day money-back guarantee if you're not satisfied with the Pro features. Just contact our support team."
             },
             {
-                q: "What are Gems?",
-                a: "Gems are our in-app currency used for advanced AI interactions. Pro users get a large monthly allowance (**1,500 Gems**), which resets automatically every billing cycle."
+                q: "How do AI Practice Credits work?",
+                a: "Credits power your interactive AI voice conversations and contextual tutoring. Free users receive a monthly starter allowance, while Pro users receive a high-capacity monthly allowance (**1,500+ Credits**) that resets automatically every billing cycle."
             }
         ]
     },
@@ -62,7 +62,7 @@ const FAQS = [
             },
             {
                 q: "Why do some words sound better than others?",
-                a: "We use a unique **Shared Audio Cache**. Pro members generate 'Ultra-Realistic' AI audio for every word they click. Free members normally use standard device voices, but if a Pro member has already listened to a word, you get to hear the **Premium Audio** for free! 🎁"
+                a: "We use a unique **Shared Audio Cache**. Pro members generate 'Ultra-Realistic' AI audio for every word they click. Free members normally use standard device voices, but if a Pro member has already listened to a word, you get to hear the **Premium Audio** for free!"
             }
         ]
     }

@@ -165,9 +165,9 @@ export default function PricingPage() {
                         if (verifyRes.ok) {
                             const data = await verifyRes.json();
                             if (data.action === 'queued') {
-                                toast.success(`📅 Subscription Scheduled! Starts on ${new Date(data.startTime).toLocaleDateString()}`);
+                                toast.success(`Subscription Scheduled! Starts on ${new Date(data.startTime).toLocaleDateString()}`);
                             } else {
-                                toast.success(`🎉 Welcome to ${plan.name}! Full access unlocked.`);
+                                toast.success(`Welcome to ${plan.name}! Full access unlocked.`);
                             }
                             await refreshStats();
                             router.push('/dashboard');
@@ -260,7 +260,7 @@ export default function PricingPage() {
                             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-700 shadow-xs">
                                     <Shield className="w-3.5 h-3.5 text-emerald-500" />
-                                    <span>7-Day Free Trial on Pro</span>
+                                    <span>7-Day Risk-Free Trial on Pro</span>
                                 </div>
                                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-700 shadow-xs">
                                     <Calendar className="w-3.5 h-3.5 text-indigo-500" />
@@ -269,6 +269,41 @@ export default function PricingPage() {
                                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-700 shadow-xs">
                                     <Globe className="w-3.5 h-3.5 text-slate-500" />
                                     <span>{pricing?.region || 'Global'} Pricing ({pricing?.currency || 'USD'})</span>
+                                </div>
+                            </div>
+
+                            {/* Billing Interval Toggle (Monthly vs Annual - Save 40%) */}
+                            <div className="flex items-center justify-center gap-3 pt-6 pb-2">
+                                <div className="bg-slate-200/80 p-1.5 rounded-full flex items-center border border-slate-300/50 shadow-inner">
+                                    <button
+                                        type="button"
+                                        onClick={() => setBillingInterval('monthly')}
+                                        className={`px-5 py-2 rounded-full text-xs md:text-sm font-bold transition-all cursor-pointer ${
+                                            billingInterval === 'monthly'
+                                                ? 'bg-white text-slate-900 shadow-md shadow-slate-900/10'
+                                                : 'text-slate-600 hover:text-slate-900'
+                                        }`}
+                                    >
+                                        Monthly Billing
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setBillingInterval('annual')}
+                                        className={`px-5 py-2 rounded-full text-xs md:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                                            billingInterval === 'annual'
+                                                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25'
+                                                : 'text-slate-600 hover:text-slate-900'
+                                        }`}
+                                    >
+                                        <span>Annual Billing</span>
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
+                                            billingInterval === 'annual'
+                                                ? 'bg-emerald-400 text-emerald-950'
+                                                : 'bg-emerald-100 text-emerald-700'
+                                        }`}>
+                                            SAVE 40%
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -302,11 +337,12 @@ export default function PricingPage() {
                                 .filter((plan: any) => plan.interval === billingInterval || (!plan.interval && billingInterval === 'monthly'))
                                 .map((plan: any) => {
                                     const isSubActive = stats?.subscriptionStatus === 'active';
+                                    const isPro = plan.id === 'pro' || plan.id === 'pro-annual';
+                                    const isStandard = plan.id === 'standard' || plan.id === 'standard-annual';
                                     let isCurrentPlan = false;
-                                    if (userId && stats?.tier === 'Tier1' && plan.id === 'standard' && isSubActive) isCurrentPlan = true;
-                                    if (userId && stats?.tier === 'Tier2' && plan.id === 'pro' && isSubActive) isCurrentPlan = true;
+                                    if (userId && stats?.tier === 'Tier1' && isStandard && isSubActive) isCurrentPlan = true;
+                                    if (userId && stats?.tier === 'Tier2' && isPro && isSubActive) isCurrentPlan = true;
 
-                                    const isPro = plan.id === 'pro';
                                     const displayAmount = plan.displayAmount || (plan.amount / 100).toFixed(2);
                                     const displaySymbol = pricing.symbol;
                                     const hasPendingSwitch = !!stats?.queuedSubscriptionId;
@@ -316,24 +352,24 @@ export default function PricingPage() {
                                             key={plan.id}
                                             title={isPro ? "Langos Pro" : "Langos Standard"}
                                             price={`${displaySymbol}${displayAmount}`}
-                                            subPrice={plan.interval === 'annual' ? '/yr' : '/mo'}
+                                            subPrice={plan.interval === 'annual' ? '/mo (billed annually)' : '/mo'}
                                             desc={isPro
-                                                ? "Total language immersion with unlimited AI speech & voice coaching."
+                                                ? "Total language immersion with 2,500+ monthly AI credits and voice coaching."
                                                 : "For consistent learners building active conversational fluency."}
-                                            valueBadge={isPro ? "Unlimited AI Speech & Voice Included" : "Unlimited Lessons Included"}
+                                            valueBadge={isPro ? "2,500+ AI Practice Credits Included" : "500 AI Practice Credits Included"}
                                             features={isPro ? [
-                                                "Unlimited AI Voice Tutor Practice",
+                                                "2,500+ Monthly AI Practice Credits (~80-100 full sessions)",
+                                                "Unlimited AI Voice Tutor & Real-Life Roleplays",
                                                 "All Languages & All CEFR Levels (A1–C2)",
-                                                "Phonetic Pronunciation & Accent Coach",
-                                                "Real-World Conversational Roleplays",
-                                                "Streak Freeze Protection",
-                                                "Ultra-Realistic Native AI Voices",
-                                                "Priority AI Processing & Zero Delays"
+                                                "Real-time Phonetic Pronunciation & Accent Coach",
+                                                "Smart Spaced Repetition (SRS) Flashcard Retention",
+                                                "Ultra-Realistic Native Neural Voices (Zero Distortion)",
+                                                "Streak Freeze Protection & Zero Ad Interruptions"
                                             ] : [
+                                                "500 Monthly AI Practice Credits (~20-25 full sessions)",
                                                 "Unlimited Guided Lessons across all Units",
-                                                "30 Minutes Daily AI Voice Conversations",
-                                                "Smart Spaced Repetition (SRS) Vocab",
-                                                "Detailed Grammar & Syntax Explanations",
+                                                "Contextual Grammar & Syntax Explanations",
+                                                "Spaced Repetition (SRS) Vocabulary Bank",
                                                 "Ad-Free Learning Experience"
                                             ]}
                                             highlight={isPro}
@@ -354,7 +390,7 @@ export default function PricingPage() {
                                                     (hasPendingSwitch ? "Pending Switch" :
                                                         (!userId ? (isPro ? "Start 7-Day Free Trial" : "Get Started") :
                                                             (isCurrentPlan ? "Active Plan" :
-                                                                (userId && !isSubActive && ((plan.id === 'pro' && stats?.tier === 'Tier2') || (plan.id === 'standard' && stats?.tier === 'Tier1'))
+                                                                (userId && !isSubActive && ((isPro && stats?.tier === 'Tier2') || (isStandard && stats?.tier === 'Tier1'))
                                                                     ? "Renew Subscription"
                                                                     : (isPro ? "Start 7-Day Free Trial" : "Upgrade to Standard")))))
                                             }
@@ -379,14 +415,32 @@ export default function PricingPage() {
                                 })}
                         </div>
 
-                        {/* Security & Guarantee Footer */}
-                        <div className="text-center mt-20 pt-10 border-t border-slate-200 max-w-2xl mx-auto space-y-3">
-                            <div className="flex items-center justify-center gap-2 text-slate-600 font-semibold text-sm">
-                                <Shield className="w-5 h-5 text-emerald-500" />
-                                <span>256-Bit SSL Encrypted &amp; Secure Payment Processing</span>
+                        {/* Security, Trust & Guarantee Badges */}
+                        <div className="mt-20 pt-10 border-t border-slate-200 max-w-4xl mx-auto space-y-6 text-center">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center gap-1.5">
+                                    <Shield className="w-5 h-5 text-emerald-500" />
+                                    <span className="font-bold text-xs text-slate-800">256-Bit SSL</span>
+                                    <span className="text-[10px] text-slate-500">Bank-level security</span>
+                                </div>
+                                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center gap-1.5">
+                                    <Sparkles className="w-5 h-5 text-indigo-500" />
+                                    <span className="font-bold text-xs text-slate-800">Verified Gateways</span>
+                                    <span className="text-[10px] text-slate-500">PayPal &amp; Razorpay</span>
+                                </div>
+                                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center gap-1.5">
+                                    <Calendar className="w-5 h-5 text-purple-500" />
+                                    <span className="font-bold text-xs text-slate-800">7-Day Guarantee</span>
+                                    <span className="text-[10px] text-slate-500">100% money back</span>
+                                </div>
+                                <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center gap-1.5">
+                                    <Check className="w-5 h-5 text-blue-500" />
+                                    <span className="font-bold text-xs text-slate-800">1-Click Cancel</span>
+                                    <span className="text-[10px] text-slate-500">Zero phone calls</span>
+                                </div>
                             </div>
-                            <p className="text-slate-400 text-xs">
-                                Try Pro risk-free for 7 days. Cancel anytime with a single click in your account settings.
+                            <p className="text-slate-500 text-xs max-w-md mx-auto">
+                                All subscriptions are billed securely in local or global currencies. Cancel anytime directly in your profile settings.
                             </p>
                         </div>
                     </main>
@@ -560,7 +614,7 @@ export default function PricingPage() {
                                                 });
 
                                                 if (res.ok) {
-                                                    toast.success(`🎉 Subscription Active! Welcome to ${paypalPaymentPlan.name}.`);
+                                                    toast.success(`Subscription Active! Welcome to ${paypalPaymentPlan.name}.`);
                                                     refreshStats();
                                                     router.push('/dashboard');
                                                     setPaypalPaymentPlan(null);

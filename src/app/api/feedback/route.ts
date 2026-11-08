@@ -12,7 +12,7 @@ export async function POST(req: Request) {
         }
 
         const embed = {
-            title: "🐛 New Issue Report",
+            title: "New Issue Report",
             description: feedback,
             color: 15158332, // Red/Orange for Bugs
             fields: [] as any[],

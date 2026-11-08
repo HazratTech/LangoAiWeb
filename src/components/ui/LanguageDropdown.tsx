@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check, Search } from 'lucide-react';
@@ -5,18 +7,19 @@ import Image from 'next/image';
 import { LANGUAGES } from '@/config/languages';
 
 interface LanguageDropdownProps {
-    selectedCode: string; // The language CODE (e.g. 'Spanish')
+    selectedCode: string;
     onSelect: (code: string) => void;
+    className?: string;
+    align?: 'left' | 'right';
 }
 
-export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDropdownProps) {
+export default function LanguageDropdown({ selectedCode, onSelect, className = '', align = 'right' }: LanguageDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState('');
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const selectedLang = LANGUAGES.find(l => l.code === selectedCode) || LANGUAGES[0];
+    const selectedLang = LANGUAGES.find(l => l.code === selectedCode || l.label === selectedCode) || LANGUAGES[0];
 
-    // Close on click outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
@@ -27,7 +30,6 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Reset search when opening
     useEffect(() => {
         if (isOpen) setSearch('');
     }, [isOpen]);
@@ -37,17 +39,20 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
     ).sort((a, b) => a.label.localeCompare(b.label));
 
     return (
-        <div className="relative w-full" ref={containerRef}>
+        <div className={`relative ${className}`} ref={containerRef}>
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={`
-                    w-full flex items-center justify-between px-4 py-3 rounded-2xl border-2 transition-all
-                    ${isOpen ? 'border-indigo-500 ring-2 ring-indigo-100 dark:ring-indigo-500/20' : 'border-gray-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500/50'}
-                    bg-white dark:bg-slate-800 text-gray-800 dark:text-gray-100
+                    w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer
+                    ${isOpen
+                        ? 'border-indigo-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                        : 'border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                    }
                 `}
             >
-                <div className="flex items-center gap-3">
-                    <div className="w-6 h-4 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-4 h-3 relative rounded-xs overflow-hidden shrink-0 shadow-xs">
                         <Image
                             src={selectedLang.flag || ''}
                             alt={selectedLang.label}
@@ -55,68 +60,75 @@ export default function LanguageDropdown({ selectedCode, onSelect }: LanguageDro
                             className="object-cover"
                         />
                     </div>
-                    <span className="font-bold">{selectedLang.label}</span>
+                    <span className="truncate">{selectedLang.label}</span>
                 </div>
-                <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-xl z-50 max-h-80 flex flex-col overflow-hidden"
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.12 }}
+                        className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} top-full mt-1.5 w-60 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 flex flex-col overflow-hidden max-h-80`}
                     >
                         {/* Search Input */}
-                        <div className="p-3 bg-white dark:bg-slate-800 border-b border-gray-100 dark:border-slate-700 sticky top-0 z-10">
+                        <div className="p-2.5 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-100 dark:border-slate-800">
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                                 <input
                                     type="text"
-                                    placeholder="Search language..."
+                                    placeholder="Search languages..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     // eslint-disable-next-line jsx-a11y/no-autofocus
                                     autoFocus
-                                    className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-medium text-gray-900 dark:text-white outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition-all placeholder:text-gray-400 dark:placeholder:text-slate-500"
+                                    className="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-indigo-500 transition-all placeholder:text-slate-400"
                                     onClick={(e) => e.stopPropagation()}
                                 />
                             </div>
                         </div>
 
-                        <div className="p-2 space-y-1 overflow-y-auto custom-scrollbar">
+                        <div className="p-1.5 space-y-0.5 overflow-y-auto max-h-60 [scrollbar-width:thin] [scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-track]:bg-transparent">
                             {filteredLanguages.length > 0 ? (
-                                filteredLanguages.map((lang) => (
-                                    <button
-                                        key={lang.code}
-                                        onClick={() => {
-                                            onSelect(lang.code);
-                                            setIsOpen(false);
-                                        }}
-                                        className={`
-                                        w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors
-                                        ${selectedCode === lang.code ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-300' : 'hover:bg-gray-50 dark:hover:bg-slate-700/50 text-gray-700 dark:text-gray-200'}
-                                    `}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-6 h-4 relative shadow-sm rounded-sm overflow-hidden flex-shrink-0">
-                                                <Image
-                                                    src={lang.flag || ''}
-                                                    alt={lang.label}
-                                                    fill
-                                                    className="object-cover"
-                                                />
+                                filteredLanguages.map((lang) => {
+                                    const isSelected = selectedCode === lang.code || selectedCode === lang.label;
+                                    return (
+                                        <button
+                                            key={lang.code}
+                                            type="button"
+                                            onClick={() => {
+                                                onSelect(lang.code);
+                                                setIsOpen(false);
+                                            }}
+                                            className={`
+                                                w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer text-left
+                                                ${isSelected
+                                                    ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold'
+                                                    : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                                }
+                                            `}
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="w-4 h-3 relative rounded-xs overflow-hidden shrink-0 shadow-xs">
+                                                    <Image
+                                                        src={lang.flag || ''}
+                                                        alt={lang.label}
+                                                        fill
+                                                        className="object-cover"
+                                                    />
+                                                </div>
+                                                <span className="truncate">{lang.label}</span>
                                             </div>
-                                            <span className="font-medium text-sm">{lang.label}</span>
-                                        </div>
-                                        {selectedCode === lang.code && <Check className="w-4 h-4 text-indigo-600" />}
-                                    </button>
-                                ))
+                                            {isSelected && <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />}
+                                        </button>
+                                    );
+                                })
                             ) : (
-                                <div className="text-center py-8 text-gray-400 text-sm">
-                                    No languages found
+                                <div className="text-center py-6 text-slate-400 text-xs">
+                                    No language found
                                 </div>
                             )}
                         </div>

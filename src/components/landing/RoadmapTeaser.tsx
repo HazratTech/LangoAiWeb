@@ -20,11 +20,11 @@ const RoadmapTeaser = () => {
                             <span className="text-sm font-bold uppercase tracking-wider">Coming Soon</span>
                         </div>
                         <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight leading-tight">
-                            The Future is <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">Speaking To You</span>
+                            Targeted Fluency <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">Roadmap for 2026</span>
                         </h2>
-                        <p className="text-lg text-slate-400 mb-8 max-w-xl">
-                            We're just getting started. In 2026, we're introducing Weekly/Monthly Speaking Challenges, Custom AI Personas, and real-world Fluency Packs to take you from learner to speaker.
+                        <p className="text-lg text-slate-300 mb-8 max-w-xl font-normal leading-relaxed">
+                            Upcoming releases include custom regional dialect personas, professional workplace roleplays, and automated offline audio review.
                         </p>
 
                         <div className="flex flex-wrap gap-4">

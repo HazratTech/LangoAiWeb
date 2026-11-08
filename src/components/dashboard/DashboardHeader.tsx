@@ -1,10 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Sun, Moon, Sparkles, Gift, ArrowRight, Zap } from 'lucide-react';
-import Image from 'next/image';
+import { Sun, Moon, Sparkles, ArrowRight, Mic, Flame, BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import LanguageDropdown from '@/components/ui/LanguageDropdown';
-import { startTransition, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 interface DashboardHeaderProps {
     user: any;
@@ -14,168 +14,110 @@ interface DashboardHeaderProps {
     onClaim: () => void;
 }
 
-export default function DashboardHeader({ user, stats, selectedLanguage, onLanguageSelect, onClaim }: DashboardHeaderProps) {
-    const [greeting, setGreeting] = useState('');
+export default function DashboardHeader({
+    user,
+    stats,
+    selectedLanguage,
+    onLanguageSelect,
+    onClaim
+}: DashboardHeaderProps) {
+    const [greeting, setGreeting] = useState('Welcome back');
     const [Icon, setIcon] = useState<any>(Sun);
 
     useEffect(() => {
         const hour = new Date().getHours();
         if (hour < 12) {
-            setGreeting('Good Morning');
+            setGreeting('Good morning');
             setIcon(Sun);
         } else if (hour < 18) {
-            setGreeting('Good Afternoon');
+            setGreeting('Good afternoon');
             setIcon(Sun);
         } else {
-            setGreeting('Good Evening');
+            setGreeting('Good evening');
             setIcon(Moon);
         }
     }, []);
 
-    const isClaimAvailable = !stats?.lastDailyClaim || new Date(stats.lastDailyClaim).toDateString() !== new Date().toDateString();
+    const isClaimAvailable =
+        !stats?.lastDailyClaim ||
+        new Date(stats.lastDailyClaim).toDateString() !== new Date().toDateString();
+
+    const streakCount = stats?.currentStreak || 0;
+    const progressLevel = stats?.languageProgress?.[selectedLanguage]?.currentUnit
+        ? `Unit ${stats.languageProgress[selectedLanguage].currentUnit} • Level A${Math.min(2, Math.max(1, Math.ceil((stats.languageProgress[selectedLanguage].currentUnit || 1) / 2)))}`
+        : 'Level A1 Breakthrough';
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative z-30 rounded-[2.5rem] overflow-hidden bg-slate-900 border border-white/5 shadow-2xl shadow-indigo-500/10 group"
+            className="relative z-30 rounded-3xl overflow-hidden bg-slate-900 border border-slate-800 shadow-xl shadow-indigo-950/20"
         >
-            {/* Background Effects */}
+            {/* Subtle Ambient Glow */}
             <div className="absolute inset-0 pointer-events-none">
-                {/* Dark Mesh Gradient */}
-                <div className="absolute inset-0 bg-slate-900" />
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-indigo-500/20 via-purple-500/5 to-transparent rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3" />
-                <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-500/10 via-blue-500/5 to-transparent rounded-full blur-[80px] translate-y-1/2 -translate-x-1/3" />
-                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.03]" />
+                <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-indigo-500/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3" />
+                <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-purple-500/10 rounded-full blur-[90px] translate-y-1/2 -translate-x-1/3" />
             </div>
 
-            <div className="relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center md:items-end justify-between gap-8 md:gap-12">
-
-                {/* Left: Greeting & Status */}
-                <div className="flex-1 w-full text-center md:text-left space-y-6">
-                    {/* Top Bar: Status & Lang */}
-                    <div className="flex items-center justify-center md:justify-start gap-4 mb-2">
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                            <span className="text-xs font-bold text-indigo-300">Daily Practice Hub</span>
+            <div className="relative z-10 p-6 md:p-8 lg:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 md:gap-8">
+                {/* Left: Learner Greeting & Personalized Track */}
+                <div className="space-y-3 max-w-xl">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>{selectedLanguage} Track</span>
+                            <span className="text-slate-400">•</span>
+                            <span className="text-indigo-200">{progressLevel}</span>
                         </div>
 
-                        {/* Mobile Language Selector (Hidden on desktop if needed, or adjust layout) */}
-                        <div className="md:hidden block">
-                            <LanguageDropdown selectedCode={selectedLanguage} onSelect={onLanguageSelect} />
-                        </div>
-                    </div>
+                        {streakCount > 0 && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                                <Flame className="w-3.5 h-3.5 fill-rose-400 text-rose-400" />
+                                <span>{streakCount} Day Streak</span>
+                            </div>
+                        )}
 
-                    <div>
-                        <motion.h1
-                            className="text-4xl md:text-6xl font-black tracking-tight text-white leading-[0.9]"
-                        >
-                            <span className="block text-2xl md:text-3xl font-medium text-slate-400 mb-2 flex items-center justify-center md:justify-start gap-3">
-                                {greeting}
-                                <Icon className={`w-6 h-6 md:w-8 md:h-8 ${greeting === 'Good Evening' ? 'text-indigo-300' : 'text-amber-400'} animate-pulse`} />
-                            </span>
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-indigo-400">
-                                {user?.firstName || 'Learner'}
-                            </span>
-                        </motion.h1>
-                    </div>
-
-                    <p className="text-slate-300 font-medium max-w-lg mx-auto md:mx-0 leading-relaxed text-sm md:text-base">
-                        Ready to practice your <span className="text-indigo-300 font-bold">{selectedLanguage}</span> today?
-                        Small consistent steps build natural fluency.
-                    </p>
-
-                    {/* Daily Reward Button (If Available) */}
-                    {isClaimAvailable && (
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="pt-4"
-                        >
+                        {isClaimAvailable && (
                             <button
                                 onClick={onClaim}
-                                className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 p-[1px] shadow-2xl shadow-orange-500/20 transition-all hover:shadow-orange-500/40 hover:scale-[1.02] active:scale-[0.98] w-full md:w-auto"
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+                                title="Claim +5 daily bonus credits"
                             >
-                                <div className="relative flex items-center gap-4 bg-slate-900/90 backdrop-blur-xl rounded-2xl px-6 py-4 md:pr-8 overflow-hidden">
-                                    {/* Shine Effect */}
-                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700 ease-in-out" />
-
-                                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 flex items-center justify-center text-2xl border border-orange-500/30">
-                                        🎁
-                                    </div>
-                                    <div className="text-left mr-8">
-                                        <div className="text-xs font-bold text-amber-400 mb-0.5 flex items-center gap-2">
-                                            Daily Bonus <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                                        </div>
-                                        <div className="font-bold text-white text-lg">Claim Free Gems</div>
-                                    </div>
-                                    <ArrowRight className="w-5 h-5 text-amber-400 group-hover:translate-x-1 transition-transform" />
-                                </div>
+                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                <span>Claim +5 Daily Credits</span>
                             </button>
-                        </motion.div>
-                    )}
+                        )}
+                    </div>
+
+                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                        <span className="text-slate-400 font-medium text-lg md:text-xl flex items-center gap-2 mb-1">
+                            {greeting},
+                            <Icon className={`w-4 h-4 ${greeting.startsWith('Good evening') ? 'text-indigo-300' : 'text-amber-400'}`} />
+                        </span>
+                        {user?.firstName || 'Learner'}
+                    </h1>
+
+                    <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                        Practice active speaking and recall vocabulary today. Everyday immersion builds fluent conversational muscle memory.
+                    </p>
                 </div>
 
-                {/* Right: Language Selector (Desktop) & Visuals */}
-                <div className="relative shrink-0 hidden md:block">
-                    <div className="relative z-50 mb-8 flex justify-end">
+                {/* Right: Language Dropdown & Quick Voice Action */}
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 w-full lg:w-auto">
+                    <div className="w-full sm:w-auto">
                         <LanguageDropdown selectedCode={selectedLanguage} onSelect={onLanguageSelect} />
                     </div>
 
-                    {/* Decorative Elements */}
-                    <div className="relative w-64 h-64 flex items-center justify-center">
-                        <div className="absolute inset-0 bg-indigo-500/20 rounded-full blur-3xl animate-pulse" />
-                        <div className="relative z-10 w-48 h-48 bg-gradient-to-b from-indigo-500/10 to-purple-500/10 rounded-full border border-white/10 backdrop-blur-sm flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-                            <Sparkles className="w-24 h-24 text-indigo-400/50 -rotate-12 group-hover:rotate-12 transition-transform duration-700" />
-                        </div>
-
-                        {/* Floating Badges */}
-                        <motion.div
-                            animate={{ y: [0, -10, 0] }}
-                            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute -top-4 -right-4 p-3 bg-slate-800 border border-slate-700 rounded-2xl shadow-xl flex items-center gap-2"
-                        >
-                            <Zap className="w-4 h-4 text-yellow-400" />
-                            <span className="text-xs font-bold text-white">Power Up</span>
-                        </motion.div>
-
-                        <motion.div
-                            animate={{ y: [0, 10, 0] }}
-                            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                            className="absolute -bottom-4 -left-4 p-3 bg-slate-800 border border-slate-700 rounded-2xl shadow-xl flex items-center gap-2"
-                        >
-                            <Target className="w-4 h-4 text-emerald-400" />
-                            <span className="text-xs font-bold text-white">On Track</span>
-                        </motion.div>
-
-                    </div>
+                    <Link
+                        href="/chat"
+                        className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all group"
+                    >
+                        <Mic className="w-4 h-4 text-indigo-200 group-hover:scale-110 transition-transform" />
+                        <span>Practice Speaking with AI</span>
+                        <ArrowRight className="w-4 h-4 text-indigo-200 group-hover:translate-x-1 transition-transform" />
+                    </Link>
                 </div>
             </div>
         </motion.div>
-    );
-}
-
-// Helper for "Target" icon since we imported it but need to pass it
-function Target(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="6" />
-            <circle cx="12" cy="12" r="2" />
-        </svg>
     );
 }

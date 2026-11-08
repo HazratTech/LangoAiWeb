@@ -4,8 +4,9 @@ import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { motion } from 'framer-motion';
-import { User, Sparkles, XCircle, CheckCircle2, Volume2, Lightbulb } from 'lucide-react';
+import { XCircle, CheckCircle2, Volume2, Lightbulb, Sparkles } from 'lucide-react';
 import InteractivePhrase from './InteractivePhrase';
+import TTSButton from '../common/TTSButton';
 import { getLanguageConfig, detectScriptLanguage } from '@/config/languages';
 import { getTextDirection } from '@/utils/textDirection';
 
@@ -16,102 +17,132 @@ interface MessageBubbleProps {
     mode?: 'LEARN' | 'PRACTICE' | 'CHAT';
 }
 
-
-
-// Custom text renderer to swap Emojis with Lucide Icons
 const renderWithIcons = (text: string) => {
-    // Split by known emojis
-    const parts = text.split(/(❌|✅|🔊|💡)/g);
+    const parts = text.split(/(❌|✅|🟢|🔊|💡)/g);
 
     return parts.map((part, i) => {
-        if (part === '❌') return <XCircle key={i} className="w-4 h-4 text-rose-500 inline-block mx-0.5 align-middle" />;
-        if (part === '✅') return <CheckCircle2 key={i} className="w-4 h-4 text-emerald-500 inline-block mx-0.5 align-middle" />;
-        if (part === '🔊') return <Volume2 key={i} className="w-4 h-4 text-blue-500 inline-block mx-0.5 align-middle" />;
-        if (part === '💡') return <Lightbulb key={i} className="w-4 h-4 text-amber-500 inline-block mx-0.5 align-middle" />;
+        if (part === '❌') {
+            return (
+                <span key={i} className="inline-flex items-center gap-1 text-rose-500 font-bold mx-0.5 align-middle">
+                    <XCircle className="w-3.5 h-3.5" />
+                </span>
+            );
+        }
+        if (part === '✅' || part === '🟢') {
+            return (
+                <span key={i} className="inline-flex items-center gap-1 text-emerald-500 font-bold mx-0.5 align-middle">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                </span>
+            );
+        }
+        if (part === '🔊') {
+            return (
+                <span key={i} className="inline-flex items-center gap-1 text-indigo-500 font-bold mx-0.5 align-middle">
+                    <Volume2 className="w-3.5 h-3.5" />
+                </span>
+            );
+        }
+        if (part === '💡') {
+            return (
+                <span key={i} className="inline-flex items-center gap-1 text-amber-500 font-bold mx-0.5 align-middle">
+                    <Lightbulb className="w-3.5 h-3.5" />
+                </span>
+            );
+        }
         return <span key={i}>{part}</span>;
     });
 };
 
-// ... (existing imports)
-
-
-export default function MessageBubble({ role, content, language = 'English', mode = 'LEARN' }: MessageBubbleProps) {
+export default function MessageBubble({
+    role,
+    content,
+    language = 'English',
+    mode = 'LEARN'
+}: MessageBubbleProps) {
     const isUser = role === 'user';
 
-    // Extract target language (e.g. "English -> Japanese" => "Japanese" or just "Japanese")
     const targetLang = language.includes('→') ? language.split('→')[1].trim() : language;
-
-    // Auto-detect script to override font if content is Arabic (or other special script)
     const detectedScript = detectScriptLanguage(content);
-    const config = (detectedScript?.fontClass) ? detectedScript : getLanguageConfig(targetLang);
+    const config = detectedScript?.fontClass ? detectedScript : getLanguageConfig(targetLang);
 
-    // Determine Bubble Direction
     let direction: 'ltr' | 'rtl' = 'ltr';
-
     if (isUser) {
         direction = getTextDirection(content);
     } else {
-        // AI: Learn mode defaults to LTR (for English explanations), others follow target config
         if (mode === 'LEARN') direction = 'ltr';
         else direction = config?.direction || 'ltr';
     }
 
-    // Theme Styles based on Mode
-    let bubbleStyles = '';
-    if (!isUser) {
-        switch (mode) {
-            case 'PRACTICE':
-                bubbleStyles = 'bg-fuchsia-50 dark:bg-fuchsia-900/20 border border-fuchsia-100 dark:border-fuchsia-800 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-sm';
-                break;
-            case 'CHAT':
-                bubbleStyles = 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-sm';
-                break;
-            case 'LEARN':
-            default:
-                bubbleStyles = 'bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/50 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-slate-200/50 dark:shadow-slate-900/50';
-                break;
-        }
-    } else {
-        bubbleStyles = 'bg-indigo-600 text-white rounded-br-none shadow-indigo-900/10 dark:shadow-indigo-900/30';
+    const cleanAudioText = content
+        .replace(/\[\[|\]\]|~~|\*/g, '')
+        .replace(/\s*\([A-Za-z\s\-']{2,}\)/g, '')
+        .replace(/❌|✅|🟢|💡|🔊/g, '')
+        .trim();
+
+    if (isUser) {
+        return (
+            <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex justify-end mb-4 select-text"
+            >
+                <div
+                    dir={direction}
+                    className={`max-w-[85%] sm:max-w-[75%] bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100 dark:border dark:border-slate-700/80 rounded-2xl rounded-tr-xs px-4.5 py-3 text-sm leading-relaxed shadow-xs ${
+                        direction === 'rtl' ? 'text-right' : 'text-left'
+                    } ${config?.fontClass || ''}`}
+                >
+                    <p className="whitespace-pre-wrap">{content}</p>
+                </div>
+            </motion.div>
+        );
     }
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            className={`flex items-end gap-3 mb-6 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex justify-start mb-6 select-text"
         >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-lg ${isUser
-                ? 'bg-indigo-600 text-indigo-100 ring-2 ring-indigo-500/50'
-                : 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 ring-2 ring-cyan-500/10 dark:ring-cyan-500/20 shadow-cyan-900/5 dark:shadow-cyan-900/20'
-                }`}>
-                {isUser ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-            </div>
-
             <div
                 dir={direction}
-                className={`max-w-[85%] md:max-w-[75%] p-4 md:p-5 rounded-[2rem] shadow-lg text-sm md:text-base leading-relaxed backdrop-blur-sm ${bubbleStyles} ${direction === 'rtl' ? 'text-right' : 'text-left'} ${config?.fontClass || ''}`}
+                className={`max-w-[90%] sm:max-w-[82%] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl rounded-tl-xs p-4 sm:p-5 shadow-xs text-sm leading-relaxed text-slate-800 dark:text-slate-200 ${
+                    direction === 'rtl' ? 'text-right' : 'text-left'
+                } ${config?.fontClass || ''}`}
             >
-                <div
-                    className={`prose max-w-none ${isUser ? 'prose-invert prose-p:text-white' : 'dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-strong:text-slate-900 dark:prose-strong:text-white prose-a:text-cyan-600 dark:prose-a:text-cyan-400'}`}
-                >
-                    {/* NEW PARSING LOGIC: Group adjacent bubbles for correct RTL flow */}
-                    {(() => {
-                        // ENFORCE: Structured feedback sections must start on new lines
-                        let processedContent = content.replace(
-                            /([^\n])\s*(\**)(❌ Mistake:|✅ Correction:|💡 Reason:|🔊 Pronunciation:)/g,
-                            '$1<br/>$2$3'
-                        );
+                {/* Tutor Card Header */}
+                <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-slate-800/80">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>AI Tutor • {targetLang}</span>
+                    </div>
 
-                        // ENFORCE: Value follows label on same line (remove intermediate newlines)
+                    <TTSButton
+                        text={cleanAudioText}
+                        language={targetLang}
+                        className="p-1 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    />
+                </div>
+
+                {/* Body Content */}
+                <div className="prose max-w-none dark:prose-invert prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-relaxed prose-strong:text-slate-900 dark:prose-strong:text-white prose-a:text-indigo-600 dark:prose-a:text-indigo-400 text-sm">
+                    {(() => {
+                        let processedContent = content
+                            .replace(/\s*\([A-Za-z\s\-']{2,}\)/g, '')
+                            .replace(
+                                /([^\n])\s*(\**)(❌ Mistake:|✅ Correction:|🟢 Correction:|💡 Reason:|🔊 Pronunciation:)/gi,
+                                '$1<br/>$2$3'
+                            );
+
                         processedContent = processedContent.replace(
-                            /(❌ Mistake:|✅ Correction:|💡 Reason:|🔊 Pronunciation:)\s*\n+\s*/g,
+                            /(❌ Mistake:|✅ Correction:|🟢 Correction:|💡 Reason:|🔊 Pronunciation:)\s*\n+\s*/gi,
                             '$1 '
                         );
 
-                        const parts = processedContent.split(/(~~\s*\[\[.*?\]\]\s*~~|\*\s*\[\[.*?\]\]\s*\*|\[\[.*?\]\])/g);
+                        const parts = processedContent.split(
+                            /(~~\s*\[\[.*?\]\]\s*~~|\*\s*\[\[.*?\]\]\s*\*|\[\[.*?\]\])/g
+                        );
 
-                        // Parse parts into objects first
                         const parsedParts = parts.map((part) => {
                             let phrase = '';
                             let variant: 'neutral' | 'error' | 'success' = 'neutral';
@@ -123,7 +154,7 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                     phrase = inner.slice(2, -2);
                                     variant = 'error';
                                 }
-                            } else if (trimmedPart.startsWith('*') && trimmedPart.endsWith('*')) { // Note: Previous code seemingly had closing * check?
+                            } else if (trimmedPart.startsWith('*') && trimmedPart.endsWith('*')) {
                                 const inner = trimmedPart.slice(1, -1).trim();
                                 if (inner.startsWith('[[') && inner.endsWith(']]')) {
                                     phrase = inner.slice(2, -2);
@@ -137,38 +168,28 @@ export default function MessageBubble({ role, content, language = 'English', mod
                             return { part, phrase, variant };
                         });
 
-                        // Group adjacent phrases (and intervening whitespace)
                         const groupedCheck = parsedParts.reduce((acc: any[], item) => {
                             const isPhrase = !!item.phrase;
-                            // Check for raw HTML break in whitespace? 
-                            // item.part might contain <br/> if regex put it there. 
-                            // But split logic preserved it in "part" if it wasn't the separator.
-                            // Yes.
-
-                            const isWhitespace = !item.phrase && !item.part.trim() && !item.part.includes('<br'); // Careful with <br> being considered whitespace
-                            // Actually, if it has <br>, it's TEXT, not whitespace gap.
-
                             if (isPhrase) {
-                                // If previous was a phrase group, append to it
                                 const prev = acc[acc.length - 1];
                                 if (prev && prev.type === 'phrase-group') {
                                     prev.items.push(item);
-                                } else if (prev && prev.type === 'whitespace' && acc.length > 1 && acc[acc.length - 2].type === 'phrase-group') {
-                                    // If we have [Group] [Whitespace] [NewPhrase], merge them all
-                                    // Remove the trailing whitespace token and add it to the group
+                                } else if (
+                                    prev &&
+                                    prev.type === 'whitespace' &&
+                                    acc.length > 1 &&
+                                    acc[acc.length - 2].type === 'phrase-group'
+                                ) {
                                     const whitespaceItem = acc.pop();
                                     const group = acc[acc.length - 1];
-                                    group.items.push(whitespaceItem.item); // Add the whitespace raw item
+                                    group.items.push(whitespaceItem.item);
                                     group.items.push(item);
                                 } else {
-                                    // Start a new phrase group
                                     acc.push({ type: 'phrase-group', items: [item] });
                                 }
                             } else if (!item.phrase && !item.part.trim()) {
-                                // Pure whitespace (no BR)
                                 acc.push({ type: 'whitespace', item });
                             } else {
-                                // Text (includes <br/>)
                                 acc.push({ type: 'text', item });
                             }
                             return acc;
@@ -176,9 +197,12 @@ export default function MessageBubble({ role, content, language = 'English', mod
 
                         return groupedCheck.map((group, groupIndex) => {
                             if (group.type === 'phrase-group') {
-                                // Render the whole group in a wrapper
                                 return (
-                                    <span key={groupIndex} dir={config?.direction || 'ltr'} className={`inline leading-relaxed ${config?.fontClass || ''}`}>
+                                    <span
+                                        key={groupIndex}
+                                        dir={config?.direction || 'ltr'}
+                                        className={`inline leading-relaxed ${config?.fontClass || ''}`}
+                                    >
                                         {group.items.map((item: any, i: number) => {
                                             if (item.phrase) {
                                                 return (
@@ -189,19 +213,15 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                                         variant={item.variant}
                                                     />
                                                 );
-                                            } else {
-                                                // It's the whitespace between
-                                                return <span key={i}>{item.part}</span>;
                                             }
+                                            return <span key={i}>{item.part}</span>;
                                         })}
                                     </span>
                                 );
                             }
 
-                            // Handle whitespace or text
                             const item = group.type === 'whitespace' ? group.item : group.item;
 
-                            // Normal Markdown Content
                             return (
                                 <ReactMarkdown
                                     key={groupIndex}
@@ -213,21 +233,47 @@ export default function MessageBubble({ role, content, language = 'English', mod
                                                 if (typeof children === 'string') return renderWithIcons(children);
                                                 if (Array.isArray(children)) return children.map(processChildren);
                                                 if (children && children.props && children.props.children) {
-                                                    return { ...children, props: { ...children.props, children: processChildren(children.props.children) } };
+                                                    return {
+                                                        ...children,
+                                                        props: {
+                                                            ...children.props,
+                                                            children: processChildren(children.props.children)
+                                                        }
+                                                    };
                                                 }
                                                 return children;
                                             };
-                                            return <span className={`inline ${config?.fontClass || ''}`} {...props}>{processChildren(props.children)}</span>;
+                                            return (
+                                                <span className={`inline ${config?.fontClass || ''}`} {...props}>
+                                                    {processChildren(props.children)}
+                                                </span>
+                                            );
                                         },
                                         div: ({ node, ...props }) => <span {...props} />,
-                                        strong: ({ node, ...props }) => <span className="font-extrabold text-slate-900 dark:text-white" {...props} />,
-                                        code: ({ node, ...props }) => <span className="font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-1 py-0.5 rounded mx-0.5 border border-emerald-200 dark:border-emerald-500/30 font-sans" {...props} />,
-                                        del: ({ node, ...props }) => <span className="text-rose-500 dark:text-rose-400 line-through decoration-2 decoration-rose-500/50 decoration-solid mx-1 font-medium bg-rose-50 dark:bg-rose-900/20 px-1 rounded" {...props} />,
+                                        strong: ({ node, ...props }) => (
+                                            <span className="font-extrabold text-slate-900 dark:text-white" {...props} />
+                                        ),
+                                        code: ({ node, ...props }) => (
+                                            <span
+                                                className="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/60 font-mono text-xs mx-0.5"
+                                                {...props}
+                                            />
+                                        ),
+                                        del: ({ node, ...props }) => (
+                                            <span
+                                                className="text-rose-600 dark:text-rose-400 line-through decoration-rose-400 mx-1 font-medium bg-rose-50 dark:bg-rose-950/40 px-1 rounded border border-rose-200 dark:border-rose-900/40"
+                                                {...props}
+                                            />
+                                        ),
                                         blockquote: ({ node, ...props }) => {
-
                                             const { ref, cite, ...validProps } = props as any;
-                                            return <div className="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 p-4 my-3 rounded-r-xl text-slate-700 dark:text-slate-300 not-italic shadow-sm flex flex-col gap-2" {...validProps} />;
-                                        },
+                                            return (
+                                                <div
+                                                    className="border-l-2 border-indigo-500 bg-slate-50 dark:bg-slate-800/40 p-3 my-2 rounded-r-xl text-slate-700 dark:text-slate-300 not-italic"
+                                                    {...validProps}
+                                                />
+                                            );
+                                        }
                                     }}
                                 >
                                     {item.part}

@@ -2,7 +2,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, CheckCircle, Zap } from 'lucide-react';
+import { AlertCircle, CheckCircle, Zap, Shield } from 'lucide-react';
 import { useState } from 'react';
 
 interface SubscriptionCancelModalProps {
@@ -72,9 +72,10 @@ export default function SubscriptionCancelModal({ isOpen, onClose, onConfirm, ex
                                     <div className="flex flex-col gap-3">
                                         <button
                                             onClick={onClose}
-                                            className="w-full py-3.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/30 transition-all transform hover:scale-[1.02]"
+                                            className="w-full py-3.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/30 transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2"
                                         >
-                                            Keep My Plan 🛡️
+                                            <span>Keep My Plan</span>
+                                            <Shield className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={handleConfirm}

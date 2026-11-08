@@ -48,7 +48,11 @@ export default function SettingsPrivacyPage() {
         }
     };
 
-    if (!stats) return <div className="h-48 animate-pulse text-indigo-500 font-mono flex items-center justify-center">LOADING DATA...</div>;
+    if (!stats) return (
+        <div className="h-48 flex items-center justify-center">
+            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+    );
 
     return (
         <div className="space-y-8">

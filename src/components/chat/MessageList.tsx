@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble';
-import { Sparkles } from 'lucide-react';
 import EmptyChatState from './EmptyChatState';
+import { useChatMode } from '@/context/ChatModeContext';
 
 interface Message {
     role: 'user' | 'system' | 'assistant';
@@ -18,9 +18,12 @@ interface MessageListProps {
     onStartNewChat?: () => void;
 }
 
-import { useChatMode } from '@/context/ChatModeContext';
-
-export default function MessageList({ messages, isLoading, activeLanguage, onStartNewChat }: MessageListProps) {
+export default function MessageList({
+    messages,
+    isLoading,
+    activeLanguage,
+    onStartNewChat
+}: MessageListProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const { mode } = useChatMode();
 
@@ -32,10 +35,23 @@ export default function MessageList({ messages, isLoading, activeLanguage, onSta
         scrollToBottom();
     }, [messages, isLoading]);
 
-    return (
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {!isLoading && messages.length === 0 && (
+    if (!isLoading && messages.length === 0) {
+        return (
+            <div className="p-4 sm:p-8">
                 <EmptyChatState onStartNewChat={onStartNewChat} activeLanguage={activeLanguage} />
+            </div>
+        );
+    }
+
+    return (
+        <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6 pb-20">
+            {/* Session Indicator */}
+            {messages.length > 0 && (
+                <div className="flex items-center justify-center my-2">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-800">
+                        Conversation with {activeLanguage || 'Tutor'}
+                    </span>
+                </div>
             )}
 
             {messages.map((msg, index) => (
@@ -49,15 +65,20 @@ export default function MessageList({ messages, isLoading, activeLanguage, onSta
             ))}
 
             {isLoading && (
-                <div className="flex justify-start mb-4 animate-pulse">
-                    <div className="bg-slate-800/50 border border-slate-700 rounded-2xl rounded-bl-none p-4 shadow-sm flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce"></div>
-                        <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce delay-100"></div>
-                        <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce delay-200"></div>
-                        <span className="text-xs text-cyan-500 font-mono ml-2 uppercase">Processing</span>
+                <div className="flex justify-start">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl rounded-tl-xs px-4 py-3 shadow-xs flex items-center gap-2.5">
+                        <div className="flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-bounce" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-bounce [animation-delay:0.15s]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-bounce [animation-delay:0.3s]" />
+                        </div>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            Tutor is replying...
+                        </span>
                     </div>
                 </div>
             )}
+
             <div ref={messagesEndRef} />
         </div>
     );

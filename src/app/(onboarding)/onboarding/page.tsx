@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@clerk/nextjs';
-import { ArrowRight, Check, Sparkles, Globe, User } from 'lucide-react';
+import { ArrowRight, Check, Sparkles, Globe, User, Plane, Briefcase, Brain, Gamepad2 } from 'lucide-react';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { useUserStatsContext } from '@/context/UserStatsContext';
@@ -88,7 +88,7 @@ export default function OnboardingPage() {
 
                 // Trigger global confetti manually or via library if available globally
                 // For now just redirect
-                toast.success("Welcome aboard!");
+                toast.success("Welcome aboard! Your 3-Day Pro Pass is active.");
                 await refreshStats(); // VITAL: Update context so Dashboard doesn't redirect back
                 router.push('/dashboard');
             } else {
@@ -119,10 +119,10 @@ export default function OnboardingPage() {
 
 
     const motivations = [
-        { id: 'travel', label: 'Travel ✈️', desc: 'Explore new cultures' },
-        { id: 'career', label: 'Career 💼', desc: 'Boost job prospects' },
-        { id: 'brain', label: 'Brain Training 🧠', desc: 'Keep mind sharp' },
-        { id: 'fun', label: 'Just for Fun 🎮', desc: 'Enjoy learning' },
+        { id: 'travel', label: 'Travel', desc: 'Explore new cultures', icon: Plane },
+        { id: 'career', label: 'Career', desc: 'Boost job prospects', icon: Briefcase },
+        { id: 'brain', label: 'Brain Training', desc: 'Keep mind sharp', icon: Brain },
+        { id: 'fun', label: 'Just for Fun', desc: 'Enjoy learning', icon: Gamepad2 },
     ];
 
     return (
@@ -276,21 +276,27 @@ export default function OnboardingPage() {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-                                {motivations.map(m => (
-                                    <button
-                                        key={m.id}
-                                        onClick={() => setMotivation(m.id)}
-                                        className={`p-6 rounded-2xl border-2 transition-all text-left flex flex-col gap-1
-                                            ${motivation === m.id
-                                                ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
-                                                : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
-                                            }
-                                        `}
-                                    >
-                                        <span className="text-lg font-bold text-gray-900">{m.label}</span>
-                                        <span className="text-sm text-gray-500">{m.desc}</span>
-                                    </button>
-                                ))}
+                                    {motivations.map(m => {
+                                        const Icon = m.icon;
+                                        return (
+                                            <button
+                                                key={m.id}
+                                                onClick={() => setMotivation(m.id)}
+                                                className={`p-6 rounded-2xl border-2 transition-all text-left flex flex-col gap-1
+                                                    ${motivation === m.id
+                                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                                                        : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
+                                                    }
+                                                `}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <Icon className="w-5 h-5 text-indigo-600" />
+                                                    <span className="text-lg font-bold text-gray-900">{m.label}</span>
+                                                </div>
+                                                <span className="text-sm text-gray-500">{m.desc}</span>
+                                            </button>
+                                        );
+                                    })}
                             </div>
 
                             <div className="flex gap-4 justify-center pt-8">
@@ -344,7 +350,7 @@ export default function OnboardingPage() {
                                     disabled={loading || !ageGroup}
                                     className="px-10 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                 >
-                                    {loading ? 'Creating Profile...' : 'Complete Profile'}
+                                    {loading ? 'Activating Pro Pass...' : 'Start Learning with Pro Pass'}
                                     {!loading && <Check className="w-5 h-5" />}
                                 </button>
                             </div>

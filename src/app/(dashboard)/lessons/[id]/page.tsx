@@ -14,7 +14,7 @@ import TTSButton from '@/components/common/TTSButton';
 import dynamic from 'next/dynamic';
 const LessonRunner = dynamic(() => import('@/components/lessons/LessonRunner'), { ssr: false });
 
-import { Book, LayoutGrid, ChevronLeft, ChevronRight, GraduationCap, Play, CheckCircle2, Award, ArrowLeft } from 'lucide-react';
+import { Book, LayoutGrid, ChevronLeft, ChevronRight, GraduationCap, Play, CheckCircle2, Award, ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -322,8 +322,8 @@ export default function LessonDetailPage() {
                                                     <GraduationCap className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-sm font-bold text-indigo-900 dark:text-indigo-200 uppercase tracking-widest mb-1">Mission Objective</h3>
-                                                    <p className="text-sm text-indigo-700 dark:text-indigo-300">Master the core concepts presented in this module to advance your clearance level.</p>
+                                                    <h3 className="text-sm font-bold text-indigo-900 dark:text-indigo-200 uppercase tracking-widest mb-1">Lesson Goals</h3>
+                                                    <p className="text-sm text-indigo-700 dark:text-indigo-300">Master the core conversational patterns and vocabulary presented in this lesson.</p>
                                                 </div>
                                             </div>
 
@@ -369,6 +369,7 @@ export default function LessonDetailPage() {
                                                 word={vocab.word}
                                                 translation={vocab.translation}
                                                 exampleSentence={vocab.exampleSentence}
+                                                language={lesson.language || 'Spanish'}
                                             />
                                         ))}
                                     </div>
@@ -410,9 +411,9 @@ export default function LessonDetailPage() {
                                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
 
                                 <span className="truncate">
-                                    {lesson.isCompleted ? (nextId ? 'Next Mission' : 'Mission Control') : 'Complete Mission'}
+                                    {lesson.isCompleted ? (nextId ? 'Next Lesson' : 'Back to Lessons') : 'Complete Lesson'}
                                 </span>
-                                {isGenerating && <span className="ml-2 animate-spin">⏳</span>}
+                                {isGenerating && <Loader2 className="w-4 h-4 ml-2 animate-spin inline" />}
                                 {lesson.isCompleted && nextId && !isGenerating && <ChevronRight className="w-5 h-5 shrink-0" />}
                             </motion.button>
                         )}

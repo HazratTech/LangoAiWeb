@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Volume2, Mic, MicOff, CheckCircle2, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import { Volume2, Mic, MicOff, CheckCircle2, ArrowRight, RotateCcw, Sparkles, Check } from 'lucide-react';
 import { useAuth } from '@clerk/nextjs';
 
 interface ChallengePhrase {
@@ -61,6 +61,17 @@ const CHALLENGES: ChallengePhrase[] = [
         locale: 'ja-JP',
         demoSample: 'こんにちは お元気ですか',
         coachTip: 'Polite intonation and natural pitch flow!'
+    },
+    {
+        id: 'ar',
+        language: 'Arabic',
+        flag: '🇸🇦',
+        target: 'مرحباً، كيف حالك اليوم؟',
+        phonetic: 'Marhaban, kayfa haaluka al-yawm?',
+        translation: 'Hello, how are you today?',
+        locale: 'ar-SA',
+        demoSample: 'مرحبا كيف حالك اليوم',
+        coachTip: 'Clear throat articulation and rhythmic cadence!'
     },
     {
         id: 'en',
@@ -419,10 +430,10 @@ export default function VoiceChallengeHero() {
                                 {result.wordsEvaluation.map((item, i) => (
                                     <span
                                         key={i}
-                                        className="px-3 py-1 bg-emerald-100/70 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-bold flex items-center gap-1"
+                                        className="px-3 py-1 bg-emerald-100/70 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-bold flex items-center gap-1.5"
                                     >
-                                        {item.word}
-                                        <span className="text-emerald-600 text-xs">✓</span>
+                                        <span>{item.word}</span>
+                                        <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[3]" />
                                     </span>
                                 ))}
                             </div>

@@ -1,6 +1,13 @@
 {
-    "name": "Langos AI",
+    "name": "Langos AI - Master Any Language",
     "short_name": "Langos",
+    "description": "24/7 interactive AI language tutor for conversational fluency.",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "theme_color": "#4f46e5",
+    "background_color": "#0f172a",
     "icons": [
         {
             "src": "/android-chrome-192x192.png",
@@ -12,8 +19,5 @@
             "sizes": "512x512",
             "type": "image/png"
         }
-    ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
-    "display": "standalone"
+    ]
 }

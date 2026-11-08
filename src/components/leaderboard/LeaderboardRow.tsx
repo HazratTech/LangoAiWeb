@@ -42,7 +42,7 @@ export default function LeaderboardRow({ rank, displayName, xp, isCurrentUser }:
                 </div>
             </div>
             <div className="font-bold text-indigo-600 dark:text-indigo-400">
-                {xp} XP
+                {xp} Pts
             </div>
         </motion.div>
     );

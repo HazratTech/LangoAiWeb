@@ -24,6 +24,9 @@ export default function LanguageSelector({ currentLang, field, onUpdate }: { cur
 
     const handleSave = async (lang: string) => {
         setSelected(lang);
+        if (field === 'targetLanguage' && typeof window !== 'undefined') {
+            localStorage.setItem('preferredLanguage', lang);
+        }
         setIsSaving(true);
         try {
             const token = await getToken();

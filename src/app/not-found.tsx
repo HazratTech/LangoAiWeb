@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, MoveLeft } from 'lucide-react';
+import { Home, MoveLeft, HelpCircle } from 'lucide-react';
 
 export default function NotFound() {
     return (
@@ -40,8 +40,8 @@ export default function NotFound() {
                             className="object-contain drop-shadow-2xl grayscale-[0.2] group-hover:grayscale-0 transition duration-500 bg-white/5 rounded-3xl p-4 backdrop-blur-sm border border-white/10"
                         />
                         {/* "Lost" Question Mark Badge */}
-                        <div className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-10 h-10 sm:w-12 sm:h-12 bg-slate-900 rounded-full flex items-center justify-center border-2 border-indigo-500 shadow-lg animate-bounce">
-                            <span className="text-xl sm:text-2xl">❓</span>
+                        <div className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-10 h-10 sm:w-12 sm:h-12 bg-slate-900 rounded-full flex items-center justify-center border-2 border-indigo-500 shadow-lg animate-bounce text-indigo-400">
+                            <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
                     </div>
                 </div>

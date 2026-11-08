@@ -13,7 +13,7 @@ export async function POST(req: Request) {
         }
 
         const embed = {
-            title: "📬 New Contact Form Submission",
+            title: "New Contact Form Submission",
             color: 5814783, // Indigo/Purple color
             fields: [
                 { name: "Name", value: name, inline: true },

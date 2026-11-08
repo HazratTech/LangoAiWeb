@@ -44,7 +44,7 @@ export default function CookieBanner() {
                                 <Cookie className="w-6 h-6 text-indigo-600" />
                             </div>
                             <div className="flex-1">
-                                <h3 className="font-bold text-gray-900 mb-1">We use cookies 🍪</h3>
+                                <h3 className="font-bold text-gray-900 mb-1">We use cookies</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">
                                     Langos AI uses cookies to enhance your learning experience and analyze traffic.
                                     By continuing, you agree to our <Link href="/legal/cookie-policy" className="text-indigo-600 font-semibold hover:underline">Cookie Policy</Link>.

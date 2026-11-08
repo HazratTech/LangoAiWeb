@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState, useCallback } from 'react';
-import { Eraser } from 'lucide-react';
+import { Eraser, RotateCcw, Check, Sparkles } from 'lucide-react';
 
 interface TracingCanvasProps {
     char: string;
@@ -10,50 +10,25 @@ interface TracingCanvasProps {
 
 export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
-    const letterCanvasRef = useRef<HTMLCanvasElement | null>(null);
+    const strokeCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const [isDrawing, setIsDrawing] = useState(false);
-    const [hasDrawn, setHasDrawn] = useState(false);
+    const [strokePointsCount, setStrokePointsCount] = useState(0);
+    const [completed, setCompleted] = useState(false);
 
-    // Initialize Offscreen Buffers
-    const initBuffers = useCallback((width: number, height: number) => {
-        // 1. Letter Buffer (The Hidden Gem)
-        const lCanvas = document.createElement('canvas');
-        lCanvas.width = width;
-        lCanvas.height = height;
-        const lCtx = lCanvas.getContext('2d');
-        if (lCtx) {
-            // Rainbow Gradient Text
-            const gradient = lCtx.createLinearGradient(0, 0, width, 0);
-            gradient.addColorStop(0, '#f472b6'); // Pink
-            gradient.addColorStop(0.2, '#a78bfa'); // Purple
-            gradient.addColorStop(0.4, '#60a5fa'); // Blue
-            gradient.addColorStop(0.6, '#34d399'); // Green
-            gradient.addColorStop(0.8, '#fbbf24'); // Yellow
-            gradient.addColorStop(1, '#f87171'); // Red
+    // Initialize stroke buffer
+    const initBuffer = useCallback((width: number, height: number) => {
+        const sCanvas = document.createElement('canvas');
+        sCanvas.width = width;
+        sCanvas.height = height;
+        strokeCanvasRef.current = sCanvas;
+    }, []);
 
-            lCtx.font = `bold ${height * 0.6}px "Inter", sans-serif`;
-            lCtx.textAlign = 'center';
-            lCtx.textBaseline = 'middle';
-            lCtx.fillStyle = gradient;
-            lCtx.fillText(char, width / 2, height / 2);
-        }
-        letterCanvasRef.current = lCanvas;
-
-        // 2. Mask Buffer (User Strokes)
-        const mCanvas = document.createElement('canvas');
-        mCanvas.width = width;
-        mCanvas.height = height;
-        maskCanvasRef.current = mCanvas;
-    }, [char]);
-
-    // Main Render Function: Composition
-    const renderCanvas = () => {
+    // Draw Calligraphy Practice Grid & Ghost Character
+    const renderCanvas = useCallback(() => {
         const canvas = canvasRef.current;
-        const maskCanvas = maskCanvasRef.current;
-        const letterCanvas = letterCanvasRef.current;
-        if (!canvas || !maskCanvas || !letterCanvas) return;
+        const strokeCanvas = strokeCanvasRef.current;
+        if (!canvas || !strokeCanvas) return;
 
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
@@ -61,58 +36,74 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         const width = canvas.width;
         const height = canvas.height;
 
-        // 1. Clear Main Canvas
+        // 1. Clean Paper Background
         ctx.clearRect(0, 0, width, height);
-
-        // 2. Draw Background & Guide (Faint Gray)
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
 
-        // Draw Faint Guide Letter
-        ctx.font = `bold ${height * 0.6}px "Inter", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f1f5f9'; // Very light gray (Slate-100)
-        ctx.fillText(char, width / 2, height / 2);
+        // 2. Handwriting Calligraphy Guide Lines
+        ctx.lineWidth = 1;
 
-        // Dotted Outline
-        ctx.strokeStyle = '#cbd5e1'; // Slate-300
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 8]);
-        ctx.strokeText(char, width / 2, height / 2);
+        // Ascender / Cap Line (top)
+        ctx.strokeStyle = '#e2e8f0'; // slate-200
+        ctx.beginPath();
+        ctx.moveTo(30, height * 0.2);
+        ctx.lineTo(width - 30, height * 0.2);
+        ctx.stroke();
+
+        // Midline / X-Height (dashed line)
+        ctx.strokeStyle = '#cbd5e1'; // slate-300
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(30, height * 0.5);
+        ctx.lineTo(width - 30, height * 0.5);
+        ctx.stroke();
+
+        // Baseline (solid line)
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#94a3b8'; // slate-400
+        ctx.beginPath();
+        ctx.moveTo(30, height * 0.8);
+        ctx.lineTo(width - 30, height * 0.8);
+        ctx.stroke();
+
+        // Center Vertical Guide (dashed)
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(width / 2, 20);
+        ctx.lineTo(width / 2, height - 20);
+        ctx.stroke();
         ctx.setLineDash([]);
 
+        // 3. Ghost Letter (Subtle guide silhouette)
+        ctx.font = `bold ${height * 0.55}px "Inter", -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
 
-        // 3. Composite: User Mask + Rainbow Letter
-        const scratchCanvas = document.createElement('canvas');
-        scratchCanvas.width = width;
-        scratchCanvas.height = height;
-        const sCtx = scratchCanvas.getContext('2d');
-        if (sCtx) {
-            // A. Draw User's Mask (The "Window")
-            sCtx.drawImage(maskCanvas, 0, 0);
+        // Light background fill
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.fillText(char, width / 2, height * 0.5);
 
-            // B. Set Composite Mode to KEEP only where both exist
-            sCtx.globalCompositeOperation = 'source-in';
+        // Dotted character stroke outline
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeText(char, width / 2, height * 0.5);
+        ctx.setLineDash([]);
 
-            // C. Draw the Rainbow Letter
-            sCtx.drawImage(letterCanvas, 0, 0);
-        }
+        // 4. Draw User's Ink Strokes
+        ctx.drawImage(strokeCanvas, 0, 0);
+    }, [char]);
 
-        // 4. Draw the Revealed Result onto Main Canvas
-        ctx.drawImage(scratchCanvas, 0, 0);
-    };
-
-    // Initialize Canvas
     useEffect(() => {
         const canvas = canvasRef.current;
         if (canvas) {
-            initBuffers(canvas.width, canvas.height);
+            initBuffer(canvas.width, canvas.height);
             renderCanvas();
         }
-    }, [char, initBuffers]);
+    }, [char, initBuffer, renderCanvas]);
 
-    // Coordinate mapping for responsive canvas
     const getPointerPos = (e: any) => {
         const canvas = canvasRef.current;
         if (!canvas) return { x: 0, y: 0 };
@@ -121,7 +112,6 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-        // Calculate scaling factors (internal resolution vs displayed size)
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
 
@@ -131,15 +121,13 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
         };
     };
 
-    // Drawing Handlers
     const startDrawing = (e: any) => {
-        const maskCanvas = maskCanvasRef.current;
-        if (!maskCanvas) return;
-        const ctx = maskCanvas.getContext('2d');
+        const strokeCanvas = strokeCanvasRef.current;
+        if (!strokeCanvas) return;
+        const ctx = strokeCanvas.getContext('2d');
         if (!ctx) return;
 
         const { x, y } = getPointerPos(e);
-
         ctx.beginPath();
         ctx.moveTo(x, y);
         setIsDrawing(true);
@@ -147,68 +135,63 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
 
     const draw = (e: any) => {
         if (!isDrawing) return;
-        const maskCanvas = maskCanvasRef.current;
-        if (!maskCanvas) return;
+        const strokeCanvas = strokeCanvasRef.current;
+        if (!strokeCanvas) return;
 
-        const ctx = maskCanvas.getContext('2d');
+        const ctx = strokeCanvas.getContext('2d');
         if (!ctx) return;
-        if ('touches' in e) e.preventDefault(); // Stop scrolling on mobile!
+        if ('touches' in e) e.preventDefault();
 
         const { x, y } = getPointerPos(e);
 
-        // Draw Thick "Wiper" Stroke on Mask
+        // Smooth Calligraphic Ink Stroke
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 45; // internal scale brush
-        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 32;
+        ctx.strokeStyle = '#4f46e5'; // Indigo-600 smooth ink
 
         ctx.lineTo(x, y);
         ctx.stroke();
 
         renderCanvas();
-        setHasDrawn(true);
+        setStrokePointsCount(prev => prev + 1);
     };
 
     const stopDrawing = () => {
+        if (!isDrawing) return;
         setIsDrawing(false);
-        const ctx = maskCanvasRef.current?.getContext('2d');
+        const ctx = strokeCanvasRef.current?.getContext('2d');
         ctx?.closePath();
 
-
-        if (onComplete) onComplete(100);
+        // If learner has drawn sufficient strokes, trigger completion
+        if (strokePointsCount > 12 && !completed) {
+            setCompleted(true);
+            if (onComplete) onComplete(100);
+        }
     };
 
     const clearCanvas = () => {
         const canvas = canvasRef.current;
-        const maskCanvas = maskCanvasRef.current;
-        if (canvas && maskCanvas) {
-            const mCtx = maskCanvas.getContext('2d');
-            mCtx?.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        const strokeCanvas = strokeCanvasRef.current;
+        if (canvas && strokeCanvas) {
+            const sCtx = strokeCanvas.getContext('2d');
+            sCtx?.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
             renderCanvas();
         }
-        setHasDrawn(false);
+        setStrokePointsCount(0);
+        setCompleted(false);
     };
 
     return (
-        <div className="flex flex-col items-center gap-6 w-full max-w-[320px] mx-auto">
-            <div className="relative group w-full aspect-square">
-                <div className="absolute -inset-1 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 rounded-[2rem] opacity-30 blur group-hover:opacity-60 transition duration-500"></div>
-
-                {/* Canvas with fixed INTERNAL resolution but Fluid CSS width */}
+        <div className="flex flex-col items-center gap-5 w-full max-w-sm mx-auto">
+            {/* Calligraphy Board */}
+            <div className="relative w-full aspect-square rounded-3xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 shadow-md bg-white">
                 <canvas
                     ref={canvasRef}
                     width={600}
                     height={600}
                     role="img"
-                    aria-label={`Trace the letter ${char}. Use mouse or touch to draw. Press Enter to simulate completion.`}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setIsDrawing(false);
-                            if (onComplete) onComplete(100);
-                        }
-                    }}
+                    aria-label={`Practice tracing the character ${char}`}
                     onMouseDown={startDrawing}
                     onMouseMove={draw}
                     onMouseUp={stopDrawing}
@@ -216,19 +199,31 @@ export default function TracingCanvas({ char, onComplete }: TracingCanvasProps) 
                     onTouchStart={startDrawing}
                     onTouchMove={draw}
                     onTouchEnd={stopDrawing}
-                    className="relative w-full h-full bg-white rounded-[1.8rem] cursor-crosshair touch-none shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500"
-                    style={{ touchAction: 'none' }} // Critical for preventing scroll
+                    className="w-full h-full cursor-crosshair touch-none select-none"
+                    style={{ touchAction: 'none' }}
                 />
+
+                {completed && (
+                    <div className="absolute top-3 right-3 bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md flex items-center gap-1 animate-in zoom-in-50 duration-200">
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        <span>Traced!</span>
+                    </div>
+                )}
             </div>
 
-            <div className="flex gap-4">
+            {/* Tracing Controls */}
+            <div className="flex items-center justify-between w-full px-2">
                 <button
                     onClick={clearCanvas}
-                    className="px-6 py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold transition-all hover:scale-105 flex items-center gap-2"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
                 >
-                    <Eraser className="w-5 h-5" />
-                    Clear
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Clear Canvas</span>
                 </button>
+
+                <span className="text-[11px] text-slate-400 font-medium">
+                    Trace with mouse or touch
+                </span>
             </div>
         </div>
     );

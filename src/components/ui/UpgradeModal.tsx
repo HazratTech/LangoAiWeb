@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Zap, Crown, Gem, Check } from 'lucide-react';
+import { X, Zap, Crown, Sparkles, Check, Mic } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -21,8 +21,8 @@ export default function UpgradeModal({ isOpen, onClose, title, subtitle }: Upgra
     };
 
     // Defaults
-    const displayTitle = title || "Out of Gems?";
-    const displaySubtitle = subtitle || "Don't let your learning streak stop here!";
+    const displayTitle = title || "Need More AI Practice?";
+    const displaySubtitle = subtitle || "Unlock unlimited conversational speaking and personalized AI feedback.";
     const isVoicePromo = title?.toLowerCase().includes('voice');
 
     return (
@@ -76,9 +76,9 @@ export default function UpgradeModal({ isOpen, onClose, title, subtitle }: Upgra
                                     `}
                                 >
                                     {isVoicePromo ? (
-                                        <span className="text-4xl">🎙️</span>
+                                        <Mic className="w-10 h-10 text-white" />
                                     ) : (
-                                        <Gem className="w-10 h-10 text-white" />
+                                        <Sparkles className="w-10 h-10 text-white" />
                                     )}
                                 </motion.div>
 
@@ -116,7 +116,7 @@ export default function UpgradeModal({ isOpen, onClose, title, subtitle }: Upgra
                                     {/* NEW FEATURE HIGHLIGHT */}
                                     <div className="flex items-center gap-4 p-4 bg-rose-50 rounded-2xl border border-rose-100">
                                         <div className="bg-rose-100 p-2 rounded-xl text-rose-600">
-                                            <span className="text-xl">🎙️</span>
+                                            <Mic className="w-5 h-5 text-rose-600" />
                                         </div>
                                         <div>
                                             <h3 className="font-bold text-gray-900">Real-Time Voice Coaching</h3>

@@ -348,7 +348,7 @@ We offer refunds under **strict and limited conditions** to ensure fairness and 
 You may be eligible for a refund **only if all of the following conditions are met**:
 
 - The refund request is made **within 48 hours** of the initial subscription purchase
-- You have used **less than 20%** of the allocated tokens, gems, or equivalent usage limits for that subscription
+- You have used **less than 20%** of the allocated tokens, AI credits, or equivalent usage limits for that subscription
 - The subscription was purchased directly through Langos AI via Razorpay
 
 ### Important Notes:

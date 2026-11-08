@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, RotateCcw, ThumbsUp, Medal, Volume2, Sparkles, ArrowRight } from "lucide-react";
+import { X, Check, RotateCcw, ThumbsUp, Medal, Sparkles, Volume2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
 import TTSButton from "@/components/common/TTSButton";
 import { API_URL, API_KEY } from "@/lib/config";
+import { getLanguageConfig } from "@/config/languages";
 
 interface ReviewItem {
     _id: string;
@@ -28,7 +29,7 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [processing, setProcessing] = useState(false); // Lock for animation
+    const [processing, setProcessing] = useState(false);
     const [sessionComplete, setSessionComplete] = useState(false);
 
     // Fetch Reviews
@@ -41,8 +42,9 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
                 });
                 if (!res.ok) throw new Error("Failed to load reviews");
                 const data = await res.json();
-                // Filter out any items with missing/null vocabularyId references
-                const validReviews = Array.isArray(data) ? data.filter((r: any) => r && r.vocabularyId && r.vocabularyId.word) : [];
+                const validReviews = Array.isArray(data)
+                    ? data.filter((r: any) => r && r.vocabularyId && r.vocabularyId.word)
+                    : [];
                 setReviews(validReviews);
             } catch (err) {
                 console.error(err);
@@ -54,7 +56,7 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
         fetchReviews();
     }, [getToken]);
 
-    const handleRate = async (quality: 'again' | 'hard' | 'good' | 'easy') => {
+    const handleRate = useCallback(async (quality: 'again' | 'hard' | 'good' | 'easy') => {
         if (processing) return;
 
         const currentItem = reviews[currentIndex];
@@ -79,33 +81,70 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
 
             if (!res.ok) throw new Error("Failed to submit");
 
-            // Move next
             if (currentIndex < reviews.length - 1) {
                 setIsFlipped(false);
-                // Wait for animation to finish (400ms) before swapping content
                 setTimeout(() => {
                     setCurrentIndex(prev => prev + 1);
                     setProcessing(false);
-                }, 400);
+                }, 350);
             } else {
                 setSessionComplete(true);
+                setProcessing(false);
             }
-
         } catch (err) {
-            toast.error("Failed to save progress");
+            toast.error("Failed to save review");
             setProcessing(false);
         }
-    };
+    }, [processing, reviews, currentIndex, getToken]);
 
-    if (loading) return <div className="p-10 text-center text-indigo-400 font-medium">Loading your flashcards...</div>;
+    // Keyboard navigation (Space to flip, 1-4 to rate)
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+            if (e.key === "Escape") {
+                onClose();
+            } else if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                setIsFlipped(prev => !prev);
+            } else if (isFlipped && !processing) {
+                if (e.key === "1") handleRate("again");
+                else if (e.key === "2") handleRate("hard");
+                else if (e.key === "3") handleRate("good");
+                else if (e.key === "4") handleRate("easy");
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isFlipped, processing, handleRate, onClose]);
+
+    if (loading) {
+        return (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center shadow-2xl max-w-lg mx-auto">
+                <div className="w-12 h-12 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Loading Flashcard Deck...</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Preparing your spaced repetition review session</p>
+            </div>
+        );
+    }
 
     if (reviews.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center p-10 space-y-4">
-                <Medal className="w-16 h-16 text-amber-400" />
-                <h2 className="text-2xl font-bold text-white">All Caught Up!</h2>
-                <p className="text-slate-300">No reviews due right now. Keep practicing with new lessons!</p>
-                <button onClick={onClose} className="px-6 py-2.5 bg-slate-800 rounded-xl text-white font-semibold hover:bg-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 md:p-10 text-center shadow-2xl max-w-lg mx-auto space-y-5">
+                <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/50 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                    <Medal className="w-8 h-8" />
+                </div>
+                <div className="space-y-1.5">
+                    <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">All Caught Up!</h2>
+                    <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+                        No reviews due right now for this language. Keep practicing with lessons and new words will be added to your review schedule.
+                    </p>
+                </div>
+                <button
+                    onClick={onClose}
+                    className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
+                >
                     Back to Vocabulary
                 </button>
             </div>
@@ -114,13 +153,20 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
 
     if (sessionComplete) {
         return (
-            <div className="flex flex-col items-center justify-center p-10 space-y-4 animate-in fade-in zoom-in">
-                <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500">
-                    <Check className="w-10 h-10 text-emerald-400" />
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 md:p-10 text-center shadow-2xl max-w-lg mx-auto space-y-5">
+                <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/50 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                    <Check className="w-8 h-8" />
                 </div>
-                <h2 className="text-2xl font-bold text-white">Review Complete!</h2>
-                <p className="text-slate-300">You practiced {reviews.length} words today. Memory refreshed!</p>
-                <button onClick={onClose} className="mt-4 px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/20 transition-all">
+                <div className="space-y-1.5">
+                    <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Review Complete!</h2>
+                    <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+                        You reviewed <span className="font-bold text-slate-900 dark:text-white">{reviews.length} words</span> today. Your spaced repetition intervals have been updated.
+                    </p>
+                </div>
+                <button
+                    onClick={onClose}
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+                >
                     Continue Learning
                 </button>
             </div>
@@ -129,103 +175,180 @@ export default function ReviewSession({ onClose }: { onClose: () => void }) {
 
     const item = reviews[currentIndex];
     const vocab = item?.vocabularyId;
-
     if (!item || !vocab) return null;
 
+    const langConfig = getLanguageConfig(vocab.language);
+    const isRTL = langConfig.direction === 'rtl';
+    const fontClass = langConfig.fontClass || '';
+    const progressPercent = Math.round(((currentIndex + 1) / reviews.length) * 100);
+
     return (
-        <div className="flex flex-col items-center max-w-md w-full mx-auto p-4 perspective-1000">
-            {/* Progress Bar */}
-            <div className="w-full h-1 bg-slate-800 rounded-full mb-6 overflow-hidden">
-                <motion.div
-                    className="h-full bg-cyan-500"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${((currentIndex) / reviews.length) * 100}%` }}
-                />
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-xl w-full mx-auto space-y-6">
+            {/* Header with Progress */}
+            <div className="flex items-center justify-between gap-4">
+                <div className="space-y-1 flex-1">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+                        <span>Card {currentIndex + 1} of {reviews.length}</span>
+                        <span>{progressPercent}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                            className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300"
+                            style={{ width: `${progressPercent}%` }}
+                        />
+                    </div>
+                </div>
+
+                <button
+                    onClick={onClose}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Close [Esc]"
+                >
+                    <X className="w-5 h-5" />
+                </button>
             </div>
 
-            {/* Card */}
-            <div className="relative w-full aspect-[4/5] cursor-pointer group" onClick={() => setIsFlipped(!isFlipped)}>
+            {/* Flip Card Container */}
+            <div
+                className="relative w-full aspect-[5/4] sm:aspect-[16/10] cursor-pointer select-none perspective-1000"
+                onClick={() => setIsFlipped(!isFlipped)}
+            >
                 <motion.div
-                    className="w-full h-full relative preserve-3d"
+                    className="w-full h-full relative"
                     animate={{ rotateY: isFlipped ? 180 : 0 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={{ duration: 0.35, ease: "easeOut" }}
                     style={{ transformStyle: "preserve-3d" }}
                 >
-                    {/* FRONT */}
-                    <div className="absolute inset-0 backface-hidden bg-slate-900 border border-slate-700/50 rounded-2xl shadow-2xl flex flex-col items-center justify-center p-8">
-                        <span className="text-slate-400 text-sm uppercase tracking-widest mb-4">Translate this</span>
-                        <h2 className="text-3xl md:text-4xl font-bold text-white text-center">{vocab.translation}</h2>
-                        <p className="mt-4 text-slate-500 text-sm italic">{vocab.nativeLanguage}</p>
-                        <div className="absolute bottom-6 text-indigo-400 text-xs font-medium animate-pulse">Tap card to reveal answer</div>
-                    </div>
-
-                    {/* BACK */}
+                    {/* FRONT: Native Prompt (English / User Translation) */}
                     <div
-                        className="absolute inset-0 backface-hidden bg-slate-800 border border-indigo-500/30 rounded-2xl shadow-2xl shadow-indigo-900/20 flex flex-col items-center justify-center p-8"
-                        style={{ transform: "rotateY(180deg)" }}
+                        className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-xs"
+                        style={{ backfaceVisibility: "hidden" }}
                     >
-                        <div className="absolute top-4 right-4 text-indigo-400">
-                            <TTSButton
-                                text={vocab.word}
-                                language={vocab.language}
-                                className="hover:text-white transition-colors text-indigo-400"
-                            >
-                                <Volume2 className="w-6 h-6" />
-                            </TTSButton>
+                        <div className="w-full flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                            <span>How do you say:</span>
+                            <span className="px-2 py-0.5 rounded-full bg-slate-200/60 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                {vocab.language}
+                            </span>
                         </div>
 
-                        <span className="text-indigo-400 text-xs font-bold uppercase tracking-widest mb-2">{vocab.language || "Target Word"}</span>
-                        <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-2">{vocab.word}</h2>
-                        <span className="text-slate-400 text-sm mb-6">{vocab.language}</span>
+                        <div className="space-y-2 max-w-sm">
+                            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                                {vocab.translation}
+                            </h2>
+                            <p className="text-xs text-slate-400 dark:text-slate-500">
+                                Recall the word in {vocab.language}
+                            </p>
+                        </div>
 
-                        {vocab.exampleSentence && (
-                            <div className="bg-slate-900/50 p-4 rounded-lg border border-slate-700 w-full">
-                                <p className="text-slate-300 text-center italic text-sm">"{vocab.exampleSentence}"</p>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1.5 rounded-full border border-indigo-200/60 dark:border-indigo-800/60">
+                            <span>Tap or press [Space] to reveal</span>
+                        </div>
+                    </div>
+
+                    {/* BACK: Target Language Word & Articulation */}
+                    <div
+                        className="absolute inset-0 backface-hidden rounded-2xl border border-indigo-200 dark:border-indigo-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-xs"
+                        style={{
+                            backfaceVisibility: "hidden",
+                            transform: "rotateY(180deg)"
+                        }}
+                    >
+                        <div className="w-full flex justify-between items-center">
+                            <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800/60">
+                                {vocab.language}
+                            </span>
+
+                            <div onClick={(e) => e.stopPropagation()}>
+                                <TTSButton
+                                    text={vocab.word}
+                                    language={vocab.language}
+                                    className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors"
+                                />
                             </div>
-                        )}
+                        </div>
+
+                        <div className="space-y-2 max-w-md w-full">
+                            <h2
+                                className={`text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white ${fontClass}`}
+                                dir={isRTL ? "rtl" : "ltr"}
+                            >
+                                {vocab.word}
+                            </h2>
+                            <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                                {vocab.translation}
+                            </p>
+
+                            {vocab.exampleSentence && (
+                                <div
+                                    className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800"
+                                    dir={isRTL ? "rtl" : "ltr"}
+                                >
+                                    <p className={`text-xs sm:text-sm italic text-slate-600 dark:text-slate-300 ${fontClass}`}>
+                                        "{vocab.exampleSentence}"
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Rate your recall below
+                        </span>
                     </div>
                 </motion.div>
             </div>
 
-            {/* Controls */}
-            <AnimatePresence>
-                {isFlipped && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                        className="grid grid-cols-4 gap-3 w-full mt-8"
+            {/* SRS Active Recall Rating Buttons */}
+            <div>
+                {isFlipped ? (
+                    <div className="space-y-2">
+                        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                            <button
+                                disabled={processing}
+                                onClick={() => handleRate('again')}
+                                className="p-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-all text-center cursor-pointer disabled:opacity-50"
+                            >
+                                <span className="block text-xs sm:text-sm font-black">Again</span>
+                                <span className="block text-[10px] text-rose-500 font-mono mt-0.5">&lt;1m • [1]</span>
+                            </button>
+
+                            <button
+                                disabled={processing}
+                                onClick={() => handleRate('hard')}
+                                className="p-3 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all text-center cursor-pointer disabled:opacity-50"
+                            >
+                                <span className="block text-xs sm:text-sm font-black">Hard</span>
+                                <span className="block text-[10px] text-amber-500 font-mono mt-0.5">12h • [2]</span>
+                            </button>
+
+                            <button
+                                disabled={processing}
+                                onClick={() => handleRate('good')}
+                                className="p-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all text-center cursor-pointer disabled:opacity-50"
+                            >
+                                <span className="block text-xs sm:text-sm font-black">Good</span>
+                                <span className="block text-[10px] text-blue-500 font-mono mt-0.5">1d • [3]</span>
+                            </button>
+
+                            <button
+                                disabled={processing}
+                                onClick={() => handleRate('easy')}
+                                className="p-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-all text-center cursor-pointer disabled:opacity-50"
+                            >
+                                <span className="block text-xs sm:text-sm font-black">Easy</span>
+                                <span className="block text-[10px] text-emerald-500 font-mono mt-0.5">4d • [4]</span>
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <button
+                        onClick={() => setIsFlipped(true)}
+                        className="w-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                     >
-                        <div className="flex flex-col space-y-1">
-                            <button disabled={processing} onClick={() => handleRate('again')} className="p-4 bg-red-500/20 border border-red-500/50 hover:bg-red-500 hover:text-white text-red-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
-                                <RotateCcw className="w-6 h-6" />
-                            </button>
-                            <span className="text-[10px] text-center text-slate-500 uppercase">Again</span>
-                        </div>
-
-                        <div className="flex flex-col space-y-1">
-                            <button disabled={processing} onClick={() => handleRate('hard')} className="p-4 bg-orange-500/20 border border-orange-500/50 hover:bg-orange-500 hover:text-white text-orange-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
-                                <span className="font-bold">Hard</span>
-                            </button>
-                            <span className="text-[10px] text-center text-slate-500 uppercase">Hard</span>
-                        </div>
-
-                        <div className="flex flex-col space-y-1">
-                            <button disabled={processing} onClick={() => handleRate('good')} className="p-4 bg-blue-500/20 border border-blue-500/50 hover:bg-blue-500 hover:text-white text-blue-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
-                                <ThumbsUp className="w-6 h-6" />
-                            </button>
-                            <span className="text-[10px] text-center text-slate-500 uppercase">Good</span>
-                        </div>
-
-                        <div className="flex flex-col space-y-1">
-                            <button disabled={processing} onClick={() => handleRate('easy')} className="p-4 bg-green-500/20 border border-green-500/50 hover:bg-green-500 hover:text-white text-green-400 rounded-xl transition-all flex justify-center items-center disabled:opacity-50 disabled:cursor-wait">
-                                <Check className="w-6 h-6" />
-                            </button>
-                            <span className="text-[10px] text-center text-slate-500 uppercase">Easy</span>
-                        </div>
-                    </motion.div>
+                        <span>Reveal Answer [Space]</span>
+                        <ArrowRight className="w-4 h-4" />
+                    </button>
                 )}
-            </AnimatePresence>
+            </div>
         </div>
     );
 }

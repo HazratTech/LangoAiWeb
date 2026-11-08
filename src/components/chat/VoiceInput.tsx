@@ -1,5 +1,7 @@
+'use client';
+
 import { useState, useRef, useEffect } from 'react';
-import { Mic, Square, Zap, ZapOff } from 'lucide-react';
+import { Mic, Square, Radio, RadioTower } from 'lucide-react';
 import { toast } from 'sonner';
 import { getLanguageConfig } from '@/config/languages';
 
@@ -29,41 +31,41 @@ interface VoiceInputProps {
     onAutoSend?: () => void;
     isDisabled?: boolean;
     activeLanguage: string;
-    // Legacy props
     userTier?: string;
     onUpgradeNeeded?: any;
     onTranscribed?: any;
 }
 
-export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAutoSend, isDisabled, activeLanguage }: VoiceInputProps) {
+export default function VoiceInput({
+    onInputUpdate,
+    onListeningStateChange,
+    onAutoSend,
+    isDisabled,
+    activeLanguage
+}: VoiceInputProps) {
     const [isRecording, setIsRecording] = useState(false);
-    const [autoSendEnabled, setAutoSendEnabled] = useState(false); // Default off
+    const [autoSendEnabled, setAutoSendEnabled] = useState(false);
     const recognitionRef = useRef<SpeechRecognition | null>(null);
-    // Fix: Use ref to access the latest callback inside the silence timer closure
     const onAutoSendRef = useRef(onAutoSend);
 
     useEffect(() => {
         onAutoSendRef.current = onAutoSend;
     }, [onAutoSend]);
 
-    // ----------------------------------------------------------------------
-    // Browser Native Speech Logic (Universal)
-    // ----------------------------------------------------------------------
     const silenceTimer = useRef<NodeJS.Timeout | null>(null);
 
     const startListening = () => {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-        if (!SpeechRecognition) {
-            toast.error("Browser not supported.", {
+        if (!SpeechRecognitionClass) {
+            toast.error("Browser speech recognition not supported.", {
                 description: "Voice input requires Chrome, Edge, or Safari."
             });
             return;
         }
 
         try {
-            const recognition = new SpeechRecognition();
-            // Continuous is required for dictation, but we handle the "final" logic ourselves
+            const recognition = new SpeechRecognitionClass();
             recognition.continuous = true;
             recognition.interimResults = true;
 
@@ -77,8 +79,6 @@ export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAu
             };
 
             recognition.onend = () => {
-                // If it ends naturally, we update state. 
-                // Note: 'continuous' usage means it rarely ends unless we stop it or error.
                 setIsRecording(false);
                 if (onListeningStateChange) onListeningStateChange(false);
                 clearSilenceTimer();
@@ -86,30 +86,30 @@ export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAu
 
             const resetSilenceTimer = () => {
                 clearSilenceTimer();
-                // 3 seconds of silence for Auto-Send, 5 secs for just stop
                 const timeoutMs = autoSendEnabled ? 2500 : 5000;
 
                 silenceTimer.current = setTimeout(() => {
                     stopListening();
 
                     if (autoSendEnabled && onAutoSendRef.current) {
-                        toast.success("Sending...", { duration: 1000 });
-                        // Slight delay to allow final transcript processing
+                        toast.success("Sending message...", { duration: 1000 });
                         setTimeout(() => {
                             if (onAutoSendRef.current) onAutoSendRef.current();
                         }, 200);
                     } else {
-                        toast("Mic off (Silence)", { duration: 2000 });
+                        toast("Microphone paused after silence", { duration: 2000 });
                     }
                 }, timeoutMs);
             };
 
             const clearSilenceTimer = () => {
-                if (silenceTimer.current) clearTimeout(silenceTimer.current);
+                if (silenceTimer.current) {
+                    clearTimeout(silenceTimer.current);
+                    silenceTimer.current = null;
+                }
             };
 
             recognition.onresult = (event: any) => {
-                if (isDisabled) return;
                 resetSilenceTimer();
 
                 let interimTranscript = '';
@@ -123,70 +123,43 @@ export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAu
                     }
                 }
 
-                // We only send the newly processed text to avoid "fixing" history if parent manages it correctly.
-                // Actually, the parent appends. So we should send stable results.
-                // To support "Raw" stream better, we pass what we have.
-                // The key fix for "fixing words" is often relying LESS on interim if possible, or handling changes.
-                // Browsers will auto-correct previous words in 'interim'. 
-                // We send both.
-
-                const text = finalTranscript || interimTranscript;
-                if (text) {
-                    // Pass only the NEWEST bit if we could, but the API gives full buffer usually if continuous=false.
-                    // With continuous=true, resultIndex helps.
-                    // Ideally we pass everything and let parent handle, BUT parent is appending?
-                    // Let's check parent logic again.
-                    // Parent uses: setInput((prev) => prefix + text)
-                    // If we send partials, parent appends partials? That would duplicate.
-                    // We need to send only the "current utterance".
-
-                    // SIMPLIFIED STRATEGY: 
-                    // Just pass the current recognized segment. The parent seems to try to append it to a "voiceStartIndex".
-                    // This means `onInputUpdate` is expected to provide the *delta* or *current session text*.
-                    // Actually, looking at ChatInput: 
-                    // `const prefix = prev.substring(0, voiceStartIndex.current);`
-                    // `return prefix + spacer + text;`
-                    // So `text` here should be the TOTAL text of the CURRENT voice session.
-
-                    // So we must accumulate locally?
-                    // Web Speech API `event.results` accumulates for the session!
-                    // So we just need to iterate 0 to length.
-
-                    let fullSessionTranscript = '';
-                    for (let i = 0; i < event.results.length; ++i) {
-                        fullSessionTranscript += event.results[i][0].transcript;
-                    }
-
-                    if (onInputUpdate) onInputUpdate(fullSessionTranscript, event.results[event.results.length - 1].isFinal);
+                if (finalTranscript) {
+                    onInputUpdate(finalTranscript, true);
+                } else if (interimTranscript) {
+                    onInputUpdate(interimTranscript, false);
                 }
             };
 
             recognition.onerror = (event: any) => {
-                console.error("Browser Speech Error:", event.error);
-                if (event.error !== 'no-speech') {
-                    setIsRecording(false);
-                    if (onListeningStateChange) onListeningStateChange(false);
-                    clearSilenceTimer();
-                }
+                console.error("Speech Recognition Error:", event.error);
                 if (event.error === 'not-allowed') {
-                    toast.error("Microphone blocked.");
+                    toast.error("Microphone access denied.", {
+                        description: "Please check your browser permissions to speak with the tutor."
+                    });
                 }
+                stopListening();
             };
 
-            recognitionRef.current = recognition;
             recognition.start();
-
-        } catch (e) {
-            console.error(e);
-            toast.error("Failed to start voice input.");
+            recognitionRef.current = recognition;
+        } catch (err) {
+            console.error("Failed to start speech recognition:", err);
+            setIsRecording(false);
+            if (onListeningStateChange) onListeningStateChange(false);
         }
     };
 
     const stopListening = () => {
+        if (silenceTimer.current) {
+            clearTimeout(silenceTimer.current);
+            silenceTimer.current = null;
+        }
         if (recognitionRef.current) {
             recognitionRef.current.stop();
-            // We don't nullify ref immediately as events might still fire
+            recognitionRef.current = null;
         }
+        setIsRecording(false);
+        if (onListeningStateChange) onListeningStateChange(false);
     };
 
     const handleToggle = () => {
@@ -197,7 +170,6 @@ export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAu
         }
     };
 
-    // Auto-stop when disabled
     useEffect(() => {
         if (isDisabled && isRecording) {
             stopListening();
@@ -205,41 +177,55 @@ export default function VoiceInput({ onInputUpdate, onListeningStateChange, onAu
     }, [isDisabled, isRecording]);
 
     return (
-        <div className="flex items-center gap-2">
-            {/* Auto-Send Toggle */}
+        <div className="flex items-center gap-1.5">
+            {/* Active recording soundwave */}
+            {isRecording && (
+                <div className="flex items-center gap-0.5 px-2 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40 mr-1">
+                    <span className="w-0.5 h-3 bg-rose-500 rounded-full animate-[pulse_0.6s_ease-in-out_infinite]" />
+                    <span className="w-0.5 h-4 bg-rose-500 rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.1s]" />
+                    <span className="w-0.5 h-2 bg-rose-500 rounded-full animate-[pulse_0.5s_ease-in-out_infinite_0.2s]" />
+                    <span className="w-0.5 h-4 bg-rose-500 rounded-full animate-[pulse_0.7s_ease-in-out_infinite_0.15s]" />
+                    <span className="w-0.5 h-2.5 bg-rose-500 rounded-full animate-[pulse_0.6s_ease-in-out_infinite_0.25s]" />
+                </div>
+            )}
+
+            {/* Hands-Free Auto-Send Toggle */}
             {!isRecording && (
                 <button
                     type="button"
                     onClick={() => {
                         const newState = !autoSendEnabled;
                         setAutoSendEnabled(newState);
-                        toast(newState ? "Auto-Send Enabled" : "Auto-Send Disabled", {
-                            icon: newState ? <Zap className="w-4 h-4 text-amber-400" /> : <ZapOff className="w-4 h-4" />
-                        });
+                        toast(newState ? "Hands-Free Mode: ON (auto-sends after pause)" : "Hands-Free Mode: OFF");
                     }}
-                    className={`p-1.5 rounded-full transition-colors ${autoSendEnabled ? 'bg-amber-100 text-amber-600' : 'text-slate-300 hover:text-slate-400'}`}
-                    title={autoSendEnabled ? "Auto-Send: ON" : "Auto-Send: OFF"}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
+                        autoSendEnabled
+                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60'
+                            : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                    title={autoSendEnabled ? "Hands-Free Mode: ON" : "Hands-Free Mode: OFF"}
                 >
-                    <Zap className="w-4 h-4 fill-current" />
+                    <Radio className="w-3 h-3" />
+                    <span className="hidden sm:inline">Hands-Free</span>
                 </button>
             )}
 
+            {/* Microphone Button */}
             <button
                 type="button"
                 onClick={handleToggle}
                 disabled={isDisabled}
-                className={`
-                    p-2 rounded-full transition-all duration-300 flex items-center justify-center shadow-lg relative overflow-hidden group
-                    ${isRecording
-                        ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/30'
-                        : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200 ring-2 ring-indigo-200 hover:shadow-indigo-500/20'} 
-                `}
-                title="Speak now"
+                className={`p-2 rounded-xl transition-all duration-150 flex items-center justify-center cursor-pointer ${
+                    isRecording
+                        ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-500/20 shadow-xs'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+                title={isRecording ? "Stop recording (tap to stop)" : "Speak to tutor"}
             >
                 {isRecording ? (
-                    <Square className="w-5 h-5 fill-current" />
+                    <Square className="w-4 h-4 fill-current" />
                 ) : (
-                    <Mic className="w-5 h-5" />
+                    <Mic className="w-4 h-4" />
                 )}
             </button>
         </div>

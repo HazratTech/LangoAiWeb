@@ -55,37 +55,37 @@ export default function ModeDetailsModal({ isOpen, onClose }: ModeDetailsModalPr
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-white/10"
+                className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800"
             >
                 {/* Header */}
-                <div className="p-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
-                    <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                        <span className="text-indigo-500">✨</span> Learning Modes
+                <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>Learning Modes</span>
                     </h2>
-                    <button onClick={onClose} className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition">
-                        <X className="w-5 h-5 text-slate-500" />
+                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                <div className="p-4 space-y-3 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     {modes.map((mode) => (
-                        <div key={mode.id} className="group relative overflow-hidden rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 transition-colors p-4">
+                        <div key={mode.id} className="group relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 transition-colors p-4">
                             <div className="flex gap-4">
-                                <div className={`w-12 h-12 rounded-xl ${mode.bg} flex items-center justify-center shrink-0`}>
-                                    <mode.icon className={`w-6 h-6 ${mode.color}`} />
+                                <div className={`w-10 h-10 rounded-xl ${mode.bg} flex items-center justify-center shrink-0`}>
+                                    <mode.icon className={`w-5 h-5 ${mode.color}`} />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <h3 className="font-bold text-slate-900 dark:text-white">{mode.title}</h3>
+                                        <h3 className="font-bold text-slate-900 dark:text-white text-sm">{mode.title}</h3>
                                         {mode.id === 'CHAT' && <Lock className="w-3 h-3 text-amber-500" />}
                                     </div>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+                                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-2.5">
                                         {mode.desc}
                                     </p>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="flex flex-wrap gap-1.5">
                                         {mode.features.map((f, i) => (
-                                            <span key={i} className="text-[10px] uppercase tracking-wider font-semibold px-2 py-1 rounded-md bg-white dark:bg-black/20 text-slate-500 border border-slate-100 dark:border-white/5">
+                                            <span key={i} className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-700">
                                                 {f}
                                             </span>
                                         ))}
@@ -96,8 +96,8 @@ export default function ModeDetailsModal({ isOpen, onClose }: ModeDetailsModalPr
                     ))}
                 </div>
 
-                <div className="p-4 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-slate-800/50 text-center">
-                    <p className="text-xs text-slate-500">Switch modes anytime from the top bar.</p>
+                <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Switch modes anytime from the top bar.</p>
                 </div>
             </motion.div>
         </div>

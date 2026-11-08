@@ -37,8 +37,8 @@ export default function SettingsSecurityPage() {
     };
 
     if (!isLoaded || !stats) return (
-        <div className="flex justify-center items-center h-48 animate-pulse text-indigo-500 font-mono">
-            LOADING SECURITY DATA...
+        <div className="flex justify-center items-center h-48">
+            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
         </div>
     );
 

@@ -55,7 +55,7 @@ export default function DashboardLayoutGroup({ children }: { children: React.Rea
                 {/* Main Content Area - Scrollable */}
                 {/* We DO NOT add padding here to allow full-width pages like Chat. 
                     Individual pages must add their own padding. */}
-                <div className={`flex-1 overflow-auto bg-indigo-50 dark:bg-slate-950/50 transition-colors duration-300 ${isChat ? '' : 'pb-20'} md:pb-0`}>
+                <div className={`flex-1 overflow-auto bg-slate-50 dark:bg-slate-950 transition-colors duration-300 ${isChat ? '' : 'pb-20'} md:pb-0`}>
                     {children}
                 </div>
 

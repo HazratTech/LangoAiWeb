@@ -20,8 +20,8 @@ export default function SettingsBillingPage() {
     const [isSwitchCancelModalOpen, setIsSwitchCancelModalOpen] = useState(false);
 
     if (!profile) return (
-        <div className="flex justify-center items-center h-48 animate-pulse text-indigo-500 font-mono">
-            LOADING DATA...
+        <div className="flex justify-center items-center h-48">
+            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin" />
         </div>
     );
 

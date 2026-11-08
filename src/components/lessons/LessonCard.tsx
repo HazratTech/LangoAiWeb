@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { BookOpen, Star, Trash2, CheckCircle2, Lock, GraduationCap, ChevronRight, Globe, Zap } from 'lucide-react';
+import { BookOpen, Trash2, CheckCircle2, GraduationCap, Globe, ArrowRight, Play } from 'lucide-react';
 
 interface LessonCardProps {
     id: string;
@@ -15,22 +15,16 @@ interface LessonCardProps {
     onDeleteClick?: (id: string, title: string) => void;
 }
 
-export default function LessonCard({ id, title, topic, difficulty, language, isCompleted, type, onDeleteClick }: LessonCardProps) {
-
-    // Language Color Maps (Deep, futuristic gradients)
-    const getGradient = (lang: string = 'General') => {
-        const map: Record<string, string> = {
-            'Spanish': 'from-orange-500/20 to-red-600/20 border-orange-500/30 hover:border-orange-500/50',
-            'French': 'from-blue-500/20 to-indigo-600/20 border-blue-500/30 hover:border-blue-500/50',
-            'Japanese': 'from-pink-500/20 to-rose-600/20 border-pink-500/30 hover:border-pink-500/50',
-            'German': 'from-yellow-500/20 to-amber-600/20 border-yellow-500/30 hover:border-yellow-500/50',
-            'Italian': 'from-green-500/20 to-emerald-600/20 border-green-500/30 hover:border-green-500/50',
-            'General': 'from-violet-500/20 to-purple-600/20 border-violet-500/30 hover:border-violet-500/50',
-        };
-        return map[lang] || map['General'];
-    };
-
-    const gradientClass = getGradient(language);
+export default function LessonCard({
+    id,
+    title,
+    topic,
+    difficulty,
+    language,
+    isCompleted,
+    type,
+    onDeleteClick
+}: LessonCardProps) {
     const isExam = type === 'exam' || type === 'quiz';
 
     const handleDelete = (e: React.MouseEvent) => {
@@ -41,88 +35,81 @@ export default function LessonCard({ id, title, topic, difficulty, language, isC
 
     return (
         <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            className="group relative"
+            whileHover={{ y: -2 }}
+            className="group relative h-full"
         >
             <Link href={`/lessons/${id}`} className="block h-full cursor-pointer">
-                <div className={`
-                    relative h-full bg-white dark:bg-slate-900 rounded-2xl p-5 
-                    border transition-all duration-300 overflow-hidden shadow-lg 
-                    ${isCompleted
-                        ? 'border-gray-200 dark:border-slate-800 opacity-80 hover:opacity-100 grayscale hover:grayscale-0'
-                        : `bg-gradient-to-br ${gradientClass} shadow-xl hover:shadow-2xl`
-                    }
-                `}>
-                    {/* Background Grid Pattern */}
-                    <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.03] dark:opacity-[0.07]" />
+                <div
+                    className={`relative h-full flex flex-col justify-between rounded-2xl p-5 border transition-all duration-200 shadow-xs hover:shadow-md ${
+                        isCompleted
+                            ? 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800'
+                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/40'
+                    }`}
+                >
+                    {/* Header: Tag & Actions */}
+                    <div className="flex justify-between items-start gap-2 mb-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 border ${
+                                    isExam
+                                        ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/40'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                }`}
+                            >
+                                {isExam ? (
+                                    <GraduationCap className="w-3 h-3" />
+                                ) : language ? (
+                                    <Globe className="w-3 h-3" />
+                                ) : (
+                                    <BookOpen className="w-3 h-3" />
+                                )}
+                                <span>{isExam ? 'Assessment' : language || 'General'}</span>
+                            </span>
 
-                    {/* Glowing corner accent */}
-                    {!isCompleted && (
-                        <div className="absolute -top-10 -right-10 w-24 h-24 bg-white/20 dark:bg-white/5 blur-2xl rounded-full pointer-events-none group-hover:bg-white/30 transition-colors" />
-                    )}
-
-                    {/* Header: Topic Badge & Action */}
-                    <div className="flex justify-between items-start mb-4 relative z-10">
-                        <div className={`
-                            px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 border
-                            ${isExam
-                                ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-500/30'
-                                : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}
-                        `}>
-                            {isExam ? <GraduationCap className="w-3 h-3" /> : (language ? <Globe className="w-3 h-3" /> : <BookOpen className="w-3 h-3" />)}
-                            {isExam ? 'FINAL EXAM' : language || 'General'}
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 capitalize">
+                                {difficulty}
+                            </span>
                         </div>
 
-                        {/* Delete Button (Only visible on hover) */}
                         {onDeleteClick && (
                             <button
                                 onClick={handleDelete}
-                                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                                title="Delete module"
+                                className="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-colors cursor-pointer"
                             >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-3.5 h-3.5" />
                             </button>
                         )}
                     </div>
 
-                    {/* Title Area */}
-                    <div className="mb-6 relative z-10">
-                        <h3 className={`font-bold text-lg mb-1 leading-tight line-clamp-2 min-h-[3rem] ${isCompleted ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-white'}`}>
+                    {/* Content: Title & Topic */}
+                    <div className="space-y-1 mb-5">
+                        <h3 className="font-bold text-base text-slate-900 dark:text-white line-clamp-2 leading-snug">
                             {title}
                         </h3>
-                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 top-0">
-                            Topic: <span className="text-slate-700 dark:text-slate-300">{topic}</span>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                            {topic || 'Conversational Module'}
                         </p>
                     </div>
 
-                    {/* Footer: Progress & Difficulty */}
-                    <div className="flex items-end justify-between mt-auto relative z-10">
-                        <div className="flex flex-col gap-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                Difficulty Level
-                            </span>
-                            <div className="flex gap-1">
-                                <div className={`w-2 h-1.5 rounded-sm ${difficulty === 'beginner' || difficulty === 'intermediate' || difficulty === 'advanced' ? 'bg-green-500 dark:bg-green-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
-                                <div className={`w-2 h-1.5 rounded-sm ${difficulty === 'intermediate' || difficulty === 'advanced' ? 'bg-yellow-500 dark:bg-yellow-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
-                                <div className={`w-2 h-1.5 rounded-sm ${difficulty === 'advanced' ? 'bg-red-500 dark:bg-red-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
-                            </div>
-                        </div>
-
-                        {/* Status Icon */}
+                    {/* Footer: Status Badge & Launch Button */}
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
                         {isCompleted ? (
-                            <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400 font-bold text-xs bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-lg border border-green-100 dark:border-green-800/30">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Done</span>
+                            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Completed</span>
                             </div>
                         ) : (
-                            <div className={`
-                                w-8 h-8 rounded-full flex items-center justify-center transition-all
-                                ${isCompleted
-                                    ? 'bg-slate-100 text-slate-400'
-                                    : 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 group-hover:scale-110 group-hover:rotate-[-10deg]'}
-                            `}>
-                                <Zap className="w-4 h-4 fill-current" />
+                            <div className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                                <Play className="w-3.5 h-3.5 fill-indigo-600 dark:fill-indigo-400" />
+                                <span>Ready to Start</span>
                             </div>
                         )}
+
+                        <span className="text-xs font-bold text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors flex items-center gap-1">
+                            <span>Open</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
                     </div>
                 </div>
             </Link>

@@ -11,6 +11,7 @@ import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { Toaster } from "sonner";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import PWAProvider from "@/components/pwa/PWAProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -101,6 +102,12 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
 
+  manifest: "/site.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Langos AI",
+  },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
@@ -176,6 +183,7 @@ export default function RootLayout({
                 </UpgradeModalProvider>
               </ThemeProvider>
               <CookieBanner />
+              <PWAProvider />
               <Toaster position="top-center" richColors />
             </UserStatsProvider>
           </PostHogProvider>

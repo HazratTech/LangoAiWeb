@@ -131,7 +131,7 @@ export const useChat = () => {
             if (!response.ok) {
                 const errData = await response.json().catch(() => ({}));
                 if (response.status === 402 || errData.message?.includes('Insufficient tokens') || errData.error?.includes('Insufficient tokens')) {
-                    setMessages((prev) => [...prev, { role: 'system', content: '💎 You have run out of Gems! Please top up your wallet to continue learning.' }]);
+                    setMessages((prev) => [...prev, { role: 'system', content: 'You have reached your AI conversation limit for this period. Upgrade to Pro for unlimited interactive practice!' }]);
                     openUpgradeModal();
                     return; // Stop here, message added.
                 }
@@ -144,23 +144,22 @@ export const useChat = () => {
                 const aiMsg: Message = { role: 'assistant', content: data.reply, mode: currentMode };
                 setMessages((prev) => [...prev, aiMsg]);
                 fetchConversations(); // Refresh list to show latest msg
-                refreshStats(); // Update gems/tokens
+                refreshStats(); // Update tokens/stats
 
-                // NEW: Gem Feedback
-                if (data.remaining !== undefined) {
-                    toast.success(`💎 You have ${Math.floor(data.remaining)} gems left this month`, {
+                // Low balance notification only (avoids spamming every message)
+                if (data.remaining !== undefined && data.remaining <= 5 && data.remaining > 0) {
+                    toast.info(`${Math.floor(data.remaining)} AI credits remaining this period.`, {
                         duration: 3000,
-                        position: 'top-center',
-                        style: { background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0' }
+                        position: 'top-center'
                     });
                 }
             }
         } catch (error) {
             console.error(error);
-            // Only add generic error if we didn't just handle the gem error
+            // Only add generic error if we didn't just handle the limit error
             setMessages((prev) => {
                 const lastMsg = prev[prev.length - 1];
-                if (lastMsg?.content?.includes('run out of Gems')) return prev;
+                if (lastMsg?.content?.includes('conversation limit')) return prev;
                 return [...prev, { role: 'system', content: 'Oops! Something went wrong. Try again?' }];
             });
         } finally {

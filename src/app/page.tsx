@@ -129,73 +129,73 @@ export default function Home() {
       <PricingPreview />
 
       {/* Final CTA */}
-      <section className="py-24 bg-white relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Stop guessing. Start speaking confidently — for free.</h2>
-          <p className="text-xl text-slate-500 mb-10 max-w-2xl mx-auto">Join thousands of learners who finally broke through and started having real conversations.</p>
+      <section className="py-24 bg-white relative overflow-hidden border-b border-slate-200/60">
+        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+          <h2 className="text-3xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight">
+            Build conversational fluency without anxiety.
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 mb-10 max-w-2xl mx-auto font-normal leading-relaxed">
+            Practice speaking 40+ languages with your private AI tutor. Real-time pronunciation scoring, instant grammar correction, and 5 free credits every day.
+          </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="w-full sm:w-auto">
-              <span className="block w-full px-12 py-5 bg-indigo-600 text-white rounded-2xl font-bold text-xl hover:bg-indigo-700 hover:scale-105 transition-all shadow-xl shadow-indigo-500/30 cursor-pointer text-center">
-                Start Chatting with AI — No Credit Card Needed
+              <span className="inline-flex items-center justify-center px-10 py-4.5 bg-slate-900 hover:bg-black text-white rounded-xl font-bold text-base shadow-lg shadow-slate-900/15 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all cursor-pointer text-center">
+                {isSignedIn ? 'Open Voice Dashboard' : 'Try 60-Second Speaking Challenge'}
               </span>
             </Link>
           </div>
-          <p className="mt-6 text-sm text-slate-500">No credit card needed. Start speaking today.</p>
+          <p className="mt-4 text-xs sm:text-sm text-slate-400 font-medium">No credit card required. Free tier includes daily practice credits.</p>
         </div>
-
-        {/* Decorative Background Elements */}
-        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-64 bg-cyan-100 rounded-full blur-3xl opacity-50 -z-10" />
-        <div className="absolute top-1/2 right-0 -translate-y-1/2 w-64 h-64 bg-purple-100 rounded-full blur-3xl opacity-50 -z-10" />
       </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-100 pt-16 pb-8">
+      <footer className="bg-slate-50 border-t border-slate-200/80 pt-16 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-3 mb-4">
-                <div className="relative w-8 h-8 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-lg flex items-center justify-center">
-                  <Image src="/logo.png" alt="Lango AI Logo" fill className="object-cover rounded-lg" sizes="32px" />
+                <div className="relative w-8 h-8 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-lg flex items-center justify-center shadow-xs">
+                  <Image src="/logo.png" alt="Langos AI Logo" fill className="object-cover rounded-lg" sizes="32px" />
                 </div>
-                <span className="text-xl font-bold text-slate-900">Langos</span>
+                <span className="text-xl font-bold text-slate-900">Langos AI</span>
               </div>
-              <p className="text-slate-500 text-sm leading-relaxed">The future of language learning is here. AI-powered, personalized, and effective.</p>
+              <p className="text-slate-500 text-sm leading-relaxed font-normal">
+                Private, real-time AI voice tutoring for 40+ languages. Practice spoken conversation without judgment.
+              </p>
             </div>
 
             <div>
-              <h3 className="font-bold text-slate-900 mb-4">Product</h3>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li><Link href="#features" className="hover:text-indigo-600">Features</Link></li>
-                <li><Link href="/pricing" className="hover:text-indigo-600">Pricing</Link></li>
-                <li><Link href="/dashboard" className="hover:text-indigo-600">Dashboard</Link></li>
+              <h3 className="font-bold text-slate-900 mb-4 text-sm">Product</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                <li><Link href="#features-section" className="hover:text-indigo-600 transition-colors">Features</Link></li>
+                <li><Link href="/pricing" className="hover:text-indigo-600 transition-colors">Pricing</Link></li>
+                <li><Link href="/dashboard" className="hover:text-indigo-600 transition-colors">Dashboard</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-bold text-slate-900 mb-4">Support</h3>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li><Link href="/contact" className="hover:text-indigo-600">Contact</Link></li>
-                <li><Link href="/faq" className="hover:text-indigo-600">FAQ</Link></li>
+              <h3 className="font-bold text-slate-900 mb-4 text-sm">Support</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                <li><Link href="/contact" className="hover:text-indigo-600 transition-colors">Contact</Link></li>
+                <li><Link href="/faq" className="hover:text-indigo-600 transition-colors">FAQ</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-bold text-slate-900 mb-4">Legal</h3>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li><Link href="/legal/privacy-policy" className="hover:text-indigo-600">Privacy</Link></li>
-                <li><Link href="/legal/terms-of-service" className="hover:text-indigo-600">Terms</Link></li>
-                <li><Link href="/legal/refund-policy" className="hover:text-indigo-600">Refund Policy</Link></li>
-                <li><Link href="/legal/cookie-policy" className="hover:text-indigo-600">Cookie Policy</Link></li>
-                <li><Link href="/legal/disclaimer" className="hover:text-indigo-600">Disclaimer</Link></li>
+              <h3 className="font-bold text-slate-900 mb-4 text-sm">Legal</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                <li><Link href="/legal/privacy-policy" className="hover:text-indigo-600 transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/legal/terms-of-service" className="hover:text-indigo-600 transition-colors">Terms of Service</Link></li>
+                <li><Link href="/legal/refund-policy" className="hover:text-indigo-600 transition-colors">Refund Policy</Link></li>
+                <li><Link href="/legal/cookie-policy" className="hover:text-indigo-600 transition-colors">Cookie Policy</Link></li>
+                <li><Link href="/legal/disclaimer" className="hover:text-indigo-600 transition-colors">Disclaimer</Link></li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-100 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-sm text-slate-400">
-            <p>© 2025 Langos AI. All rights reserved.</p>
-            <div className="flex gap-4 mt-4 md:mt-0">
-              {/* Social icons could go here */}
-            </div>
+          <div className="pt-8 border-t border-slate-200/80 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+            <p>© 2026 Langos AI. All rights reserved.</p>
+            <p className="mt-2 md:mt-0 text-slate-400">Low-latency neural audio for Spanish, Arabic, Japanese, French, and 40+ languages.</p>
           </div>
         </div>
       </footer>

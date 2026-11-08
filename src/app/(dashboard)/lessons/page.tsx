@@ -5,14 +5,14 @@ import { API_URL, API_KEY } from '@/lib/config';
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { useUserStats } from '@/hooks/useUserStats';
-import { Plus, Globe, Award, Sparkles, Zap, Target, ArrowRight, BookOpen } from 'lucide-react';
+import { Plus, Globe, Award, Sparkles, Target, ArrowRight, BookOpen, Dumbbell, Loader2 } from 'lucide-react';
 import LessonCard from '@/components/lessons/LessonCard';
 import DeleteModal from '@/components/ui/DeleteModal';
 import { useUpgradeModal } from '@/context/UpgradeModalContext';
 import Link from 'next/link';
 import SyllabusTree from '@/components/lessons/SyllabusTree';
 import ReviewSession from '@/components/srs/ReviewSession';
-import { Dumbbell } from 'lucide-react';
+import LanguageDropdown from '@/components/ui/LanguageDropdown';
 
 interface Lesson {
     _id: string;
@@ -29,11 +29,48 @@ export default function LessonsPage() {
     const { user } = useUser();
     const { stats, refetch: refreshStats } = useUserStats();
     const { openUpgradeModal } = useUpgradeModal();
+    const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
+        if (typeof window !== 'undefined') {
+            const cached = localStorage.getItem('preferredLanguage');
+            if (cached) return cached;
+        }
+        return stats?.targetLanguage || 'Spanish';
+    });
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isGenerating, setIsGenerating] = useState(false);
-    // State with Persistence
     const [viewMode, setViewMode] = useState<'path' | 'archives'>('path');
+
+    useEffect(() => {
+        if (stats?.targetLanguage) {
+            setSelectedLanguage(stats.targetLanguage);
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('preferredLanguage', stats.targetLanguage);
+            }
+        }
+    }, [stats?.targetLanguage]);
+
+    const handleLanguageChange = async (newLang: string) => {
+        setSelectedLanguage(newLang);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('preferredLanguage', newLang);
+        }
+        try {
+            const token = await getToken();
+            await fetch(`${API_URL}/api/user/profile`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                    'x-api-key': API_KEY
+                },
+                body: JSON.stringify({ targetLanguage: newLang })
+            });
+            refreshStats();
+        } catch (err) {
+            console.error('Failed to update language profile', err);
+        }
+    };
 
     useEffect(() => {
         const saved = localStorage.getItem('lessonViewMode');
@@ -56,8 +93,6 @@ export default function LessonsPage() {
     const completedLessons = lessons.filter(l => l.isCompleted).length;
     const completionRate = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
-    // Find latest uncompleted lesson (Newest is usually first, but let's check)
-    // Assuming API returns newest first.
     const activeLesson = lessons.find(l => !l.isCompleted);
 
     // Delete Modal State
@@ -68,9 +103,9 @@ export default function LessonsPage() {
     });
 
     useEffect(() => {
-        fetchLessons();
+        fetchLessons(selectedLanguage);
         fetchReviewCount();
-    }, []);
+    }, [selectedLanguage]);
 
     const fetchReviewCount = async () => {
         try {
@@ -87,14 +122,16 @@ export default function LessonsPage() {
         }
     };
 
-    const fetchLessons = async () => {
+    const fetchLessons = async (lang?: string) => {
+        setIsLoading(true);
         try {
             const token = await getToken();
-            const res = await fetch(`${API_URL}/api/lessons`, {
+            const target = lang || selectedLanguage;
+            const res = await fetch(`${API_URL}/api/lessons?language=${encodeURIComponent(target)}`, {
                 headers: { Authorization: `Bearer ${token}`, 'x-api-key': API_KEY }
             });
             const data = await res.json();
-            setLessons(data);
+            setLessons(Array.isArray(data) ? data : []);
         } catch (err) {
             console.error(err);
         } finally {
@@ -130,7 +167,8 @@ export default function LessonsPage() {
                 },
                 body: JSON.stringify({
                     topic: 'Create',
-                    difficulty: 'beginner'
+                    difficulty: 'beginner',
+                    targetLanguage: selectedLanguage
                 })
             });
 
@@ -150,7 +188,7 @@ export default function LessonsPage() {
         }
     };
 
-    // Grouping Logic - Only Active Languages
+    // Grouping Logic
     const groupedLessons = lessons.reduce((acc, lesson) => {
         const lang = lesson.language || 'General';
         if (!acc[lang]) acc[lang] = [];
@@ -159,153 +197,162 @@ export default function LessonsPage() {
     }, {} as Record<string, Lesson[]>);
 
     return (
-        <div className="min-h-full bg-slate-50 dark:bg-slate-950 pb-20">
-            {/* --- HERO SECTION --- */}
+        <div className="min-h-full bg-slate-50 dark:bg-slate-950 pb-24">
+            {/* --- HERO HEADER --- */}
             <div className="relative bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 overflow-hidden">
-                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.05] pointer-events-none" />
-                <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-[100px] rounded-full pointer-events-none" />
-
-                <div className="max-w-7xl mx-auto px-6 py-10 md:py-12 relative z-10">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                        <div>
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider border border-indigo-200 dark:border-indigo-500/30">
-                                    Mission Control
-                                </span>
-                            </div>
-                            <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
-                                Knowledge Base
-                            </h1>
-                            <p className="text-slate-500 dark:text-slate-400 font-medium max-w-lg">
-                                Review your active missions and generated learning modules. You have completed <span className="text-indigo-600 dark:text-indigo-400 font-bold">{completedLessons}</span> out of <span className="font-bold">{totalLessons}</span> missions.
-                            </p>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 relative z-10">
+                    {/* Top Utility Bar: Badge & Language Selector */}
+                    <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider border border-indigo-200 dark:border-indigo-800/50">
+                            <span>Curriculum & Syllabus</span>
                         </div>
 
-                        {/* Stats Cards */}
-                        <div className="flex gap-4">
-                            <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center min-w-[100px]">
-                                <Target className="w-5 h-5 text-indigo-500 mb-1" />
-                                <span className="text-2xl font-black text-slate-800 dark:text-white">{completionRate}%</span>
-                                <span className="text-[10px] font-bold uppercase text-slate-400">Complete</span>
-                            </div>
-                            <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center min-w-[100px]">
-                                <Award className="w-5 h-5 text-amber-500 mb-1" />
-                                <span className="text-2xl font-black text-slate-800 dark:text-white">{stats?.xp || 0}</span>
-                                <span className="text-[10px] font-bold uppercase text-slate-400">Total XP</span>
-                            </div>
-
-                            {/* Review Card */}
-                            <div
-                                onClick={() => reviewsDue > 0 && setShowReview(true)}
-                                className={`p-4 rounded-xl border shadow-sm flex flex-col items-center min-w-[100px] cursor-pointer transition-all ${reviewsDue > 0
-                                    ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border-indigo-500 text-white animate-pulse-slow hover:scale-105'
-                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-70'
-                                    }`}
-                            >
-                                <Dumbbell className={`w-5 h-5 mb-1 ${reviewsDue > 0 ? 'text-white' : 'text-slate-400'}`} />
-                                <span className={`text-2xl font-black ${reviewsDue > 0 ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
-                                    {reviewsDue}
-                                </span>
-                                <span className={`text-[10px] font-bold uppercase ${reviewsDue > 0 ? 'text-indigo-200' : 'text-slate-400'}`}>Reviews</span>
+                        {/* Top-Right Language Switcher */}
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono hidden sm:inline">
+                                Target Language:
+                            </span>
+                            <div className="w-48 relative">
+                                <LanguageDropdown
+                                    selectedCode={selectedLanguage}
+                                    onSelect={handleLanguageChange}
+                                    align="right"
+                                />
                             </div>
                         </div>
                     </div>
 
-                    {/* Active Mission Banner */}
-                    {activeLesson && (
-                        <div className="mt-8 relative group">
-                            <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl opacity-75 blur group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-tilt"></div>
-                            <div className="relative flex items-center justify-between p-4 md:p-6 bg-white dark:bg-slate-900 rounded-xl leading-none">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center">
-                                        <Zap className="w-6 h-6 text-indigo-600 dark:text-indigo-400 fill-current" />
-                                    </div>
-                                    <div>
-                                        <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">Current Objective</div>
-                                        <div className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-                                            {activeLesson.title}
-                                        </div>
-                                    </div>
-                                </div>
-                                <Link
-                                    href={`/lessons/${activeLesson._id}`}
-                                    className="px-6 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2"
-                                >
-                                    Engage <ArrowRight className="w-4 h-4" />
-                                </Link>
+                    {/* Main Hero: Title & Stats */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        {/* Title & Description */}
+                        <div className="space-y-2">
+                            <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                                Structured Learning Path
+                            </h1>
+                            <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base max-w-xl leading-relaxed">
+                                Master speaking confidence in <span className="font-bold text-slate-900 dark:text-white">{selectedLanguage}</span> through progressive CEFR units. You have completed <span className="text-indigo-600 dark:text-indigo-400 font-bold">{completedLessons}</span> of <span className="font-bold text-slate-900 dark:text-white">{totalLessons}</span> recorded modules.
+                            </p>
+                        </div>
+
+                        {/* Top Stats Cards */}
+                        <div className="grid grid-cols-3 gap-2.5 shrink-0">
+                            <div className="bg-slate-50 dark:bg-slate-800/80 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex flex-col items-center min-w-[80px] sm:min-w-[90px]">
+                                <Target className="w-4 h-4 text-indigo-500 mb-1" />
+                                <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{completionRate}%</span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Complete</span>
+                            </div>
+                            <div className="bg-slate-50 dark:bg-slate-800/80 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex flex-col items-center min-w-[80px] sm:min-w-[90px]">
+                                <Award className="w-4 h-4 text-emerald-500 mb-1" />
+                                <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{completedLessons}</span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mastered</span>
+                            </div>
+
+                            {/* Review Flashcards Pill */}
+                            <div
+                                onClick={() => reviewsDue > 0 && setShowReview(true)}
+                                className={`p-3 sm:p-3.5 rounded-2xl border shadow-xs flex flex-col items-center min-w-[80px] sm:min-w-[90px] transition-all ${
+                                    reviewsDue > 0
+                                        ? 'bg-slate-50 dark:bg-slate-800/80 border-indigo-500/60 dark:border-indigo-500/50 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer text-indigo-600 dark:text-indigo-400'
+                                        : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 opacity-60 cursor-default text-slate-400'
+                                }`}
+                                title={reviewsDue > 0 ? "Open Spaced Repetition Review" : "No reviews due"}
+                            >
+                                <Dumbbell className="w-4 h-4 mb-1" />
+                                <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
+                                    {reviewsDue}
+                                </span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    Reviews
+                                </span>
                             </div>
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
 
             {/* --- MAIN CONTENT --- */}
-            <div className="max-w-7xl mx-auto px-6 py-10">
-                {/* View Switcher */}
-                <div className="flex justify-center mb-10">
-                    <div className="bg-slate-200 dark:bg-slate-800 p-1 rounded-xl inline-flex">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+                {/* Segmented Control Switcher */}
+                <div className="flex justify-center mb-8">
+                    <div className="bg-slate-200/80 dark:bg-slate-800/80 p-1 rounded-2xl inline-flex border border-slate-300/60 dark:border-slate-700/60">
                         <button
                             onClick={() => handleViewChange('path')}
-                            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'path'
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                                }`}
+                            className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                viewMode === 'path'
+                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            }`}
                         >
-                            Learning Path
+                            Structured Syllabus
                         </button>
                         <button
                             onClick={() => handleViewChange('archives')}
-                            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'archives'
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                                }`}
+                            className={`px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                viewMode === 'archives'
+                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                            }`}
                         >
-                            Archives & Free Play
+                            Custom Modules
                         </button>
                     </div>
                 </div>
 
                 {viewMode === 'path' ? (
-                    <SyllabusTree />
+                    <SyllabusTree language={selectedLanguage} />
                 ) : (
-                    <div className="animate-in fade-in slide-in-from-bottom-4">
-                        <div className="flex justify-between items-center mb-8">
-                            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                <Globe className="w-5 h-5 text-indigo-500" />
-                                Custom Missions
-                            </h2>
+                    <div className="space-y-6">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <Globe className="w-5 h-5 text-indigo-500" />
+                                    Custom & Recorded Modules
+                                </h2>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Independent conversational lessons and custom topics
+                                </p>
+                            </div>
 
-                            {/* NEW GENERATE BUTTON */}
                             <button
                                 onClick={handleGenerate}
                                 disabled={isGenerating}
-                                className="relative overflow-hidden group bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all disabled:opacity-50 disabled:scale-100"
+                                className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:bg-indigo-600 dark:hover:bg-slate-200 transition-all shadow-xs inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
-                                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-overlay" />
-                                <span className="relative flex items-center gap-2">
-                                    {isGenerating ? <span className="animate-spin">⏳</span> : <Sparkles className="w-4 h-4" />}
-                                    {isGenerating ? 'Fabricating...' : 'Generate Custom'}
-                                </span>
+                                {isGenerating ? (
+                                    <>
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        <span>Preparing...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Plus className="w-3.5 h-3.5" />
+                                        <span>Generate Custom Module</span>
+                                    </>
+                                )}
                             </button>
                         </div>
 
                         {isLoading ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                                 {[1, 2, 3, 4].map(i => (
-                                    <div key={i} className="h-64 bg-slate-200 dark:bg-slate-800/50 rounded-2xl animate-pulse" />
+                                    <div key={i} className="h-56 bg-slate-200/70 dark:bg-slate-800/50 rounded-2xl animate-pulse" />
                                 ))}
                             </div>
                         ) : (
-                            <div className="space-y-12">
+                            <div className="space-y-8">
                                 {Object.entries(groupedLessons).map(([lang, langLessons]) => (
-                                    <div key={lang} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                                        <div className="flex items-center gap-3 mb-4 px-2">
+                                    <div key={lang} className="space-y-4">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                                {lang} Modules
+                                            </span>
                                             <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                                            <span className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{lang} Sector</span>
-                                            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                                            <span className="text-xs font-medium text-slate-400 font-mono">
+                                                {langLessons.length} {langLessons.length === 1 ? 'module' : 'modules'}
+                                            </span>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                                             {langLessons.map(lesson => (
                                                 <LessonCard
                                                     key={lesson._id}
@@ -324,19 +371,22 @@ export default function LessonsPage() {
                                 ))}
 
                                 {lessons.length === 0 && (
-                                    <div className="text-center py-20 bg-white dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800">
-                                        <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                                            <BookOpen className="w-10 h-10 text-slate-300 dark:text-slate-600" />
+                                    <div className="text-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 p-8">
+                                        <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-950/60 rounded-2xl flex items-center justify-center mx-auto mb-4 text-indigo-600 dark:text-indigo-400">
+                                            <BookOpen className="w-8 h-8" />
                                         </div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Missions Found</h3>
-                                        <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto">
-                                            Your knowledge base is empty. Generate your first mission to begin your training.
+                                        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
+                                            No Custom Modules Yet
+                                        </h3>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto leading-relaxed">
+                                            Create a topic-specific lesson or explore the structured CEFR syllabus to start learning.
                                         </p>
                                         <button
                                             onClick={handleGenerate}
-                                            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition-colors"
+                                            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-2"
                                         >
-                                            Initialize First Mission
+                                            <Plus className="w-4 h-4" />
+                                            <span>Start New Module</span>
                                         </button>
                                     </div>
                                 )}
@@ -353,13 +403,13 @@ export default function LessonsPage() {
                 onConfirm={confirmDelete}
             />
 
-            {/* REVIEW SESSION MODAL */}
+            {/* SRS Review Session Modal */}
             {showReview && (
-                <div className="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="relative w-full max-w-2xl bg-transparent">
                         <button
                             onClick={() => { setShowReview(false); fetchReviewCount(); }}
-                            className="absolute -top-12 right-0 text-slate-400 hover:text-white transition-colors"
+                            className="absolute -top-10 right-0 text-slate-400 hover:text-white transition-colors text-xs font-bold"
                         >
                             Close [Esc]
                         </button>
