@@ -108,15 +108,14 @@ export default function SettingsAccountPage() {
                     <AlertTriangle className="w-4 h-4" />
                     Danger Zone
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-                    Deleting your account is <b>permanent</b>.
-                    <br /><br />
+                <div className="text-sm text-slate-600 dark:text-slate-400 mb-6 space-y-2">
+                    <p>Deleting your account is <b className="text-red-500">permanent</b>.</p>
                     <ul className="list-disc pl-5 space-y-1">
                         <li>All progress and stats will be lost immediately.</li>
                         <li>Any active <b>subscriptions will be cancelled</b> automatically.</li>
                         <li>This action cannot be undone.</li>
                     </ul>
-                </p>
+                </div>
 
                 <div className="space-y-4">
                     <label className="block text-xs font-bold text-slate-500 uppercase">
