@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Mail, MapPin, Phone, MessageSquare, Loader2, ArrowLeft, HelpCircle } from 'lucide-react';
@@ -7,6 +14,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { SUPPORT_EMAIL, DISCORD_INVITE_URL } from '@/lib/config';
 
 
 export default function ContactPage() {
@@ -83,7 +91,7 @@ export default function ContactPage() {
                         </p>
 
                         <div className="grid sm:grid-cols-2 gap-6">
-                            <a href="mailto:support@langos.top" className="group">
+                            <a href={`mailto:${SUPPORT_EMAIL}`} className="group">
                                 <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 hover:border-indigo-500/30 hover:shadow-indigo-500/10 transition-all cursor-pointer h-full">
                                     <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-4 group-hover:scale-110 transition-transform duration-300">
                                         <Mail className="w-6 h-6" />
@@ -96,18 +104,20 @@ export default function ContactPage() {
                                 </div>
                             </a>
 
-                            <a href="https://discord.gg/gESHtdb4tW" target="_blank" rel="noopener noreferrer" className="group">
-                                <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 hover:border-purple-500/30 hover:shadow-purple-500/10 transition-all cursor-pointer h-full">
-                                    <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-4 group-hover:scale-110 transition-transform duration-300">
-                                        <MessageSquare className="w-6 h-6" />
+                            {DISCORD_INVITE_URL && (
+                                <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className="group">
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 hover:border-purple-500/30 hover:shadow-purple-500/10 transition-all cursor-pointer h-full">
+                                        <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                                            <MessageSquare className="w-6 h-6" />
+                                        </div>
+                                        <h3 className="font-bold text-slate-900 mb-1">Live Chat</h3>
+                                        <p className="text-slate-500 text-sm mb-4">Join our community Discord</p>
+                                        <span className="text-purple-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                                            Join Server <ArrowLeft className="w-4 h-4 rotate-180" />
+                                        </span>
                                     </div>
-                                    <h3 className="font-bold text-slate-900 mb-1">Live Chat</h3>
-                                    <p className="text-slate-500 text-sm mb-4">Join our community Discord</p>
-                                    <span className="text-purple-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
-                                        Join Server <ArrowLeft className="w-4 h-4 rotate-180" />
-                                    </span>
-                                </div>
-                            </a>
+                                </a>
+                            )}
                         </div>
                     </motion.div>
 

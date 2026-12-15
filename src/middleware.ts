@@ -1,3 +1,10 @@
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const isProtectedRoute = createRouteMatcher([
@@ -7,11 +14,19 @@ const isProtectedRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
-    // 1. Force non-www redirect (Canonicalization)
+    // 1. Force non-www redirect (Canonicalization) when configured
     const host = req.headers.get('host');
-    if (host && host.includes('www.')) {
+    if (host && host.startsWith('www.')) {
         const newUrl = new URL(req.url);
-        newUrl.host = 'langos.top';
+        if (process.env.NEXT_PUBLIC_APP_URL) {
+            try {
+                newUrl.host = new URL(process.env.NEXT_PUBLIC_APP_URL).host;
+            } catch {
+                newUrl.host = host.replace(/^www\./, '');
+            }
+        } else {
+            newUrl.host = host.replace(/^www\./, '');
+        }
         return Response.redirect(newUrl, 301);
     }
 

@@ -1,11 +1,18 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { Eye, EyeOff, Lock, Globe } from 'lucide-react';
 import { toast } from 'sonner';
 import { useUserStats } from '@/hooks/useUserStats';
-import { API_URL, API_KEY } from '@/lib/config';
+import { API_URL, API_KEY, APP_URL } from '@/lib/config';
 
 export default function SettingsPrivacyPage() {
     const { getToken } = useAuth();
@@ -107,7 +114,7 @@ export default function SettingsPrivacyPage() {
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3 uppercase tracking-wider">Public Profile Link</h3>
                 <div className="flex items-center gap-3">
                     <div className="flex-1 bg-slate-100 dark:bg-slate-900 p-4 rounded-xl font-mono text-sm text-slate-600 dark:text-slate-400 truncate border border-slate-200 dark:border-slate-800">
-                        https://langos.top/user/{user?.username || user?.id?.slice(0, 8)}
+                        {APP_URL}/user/{user?.username || user?.id?.slice(0, 8)}
                     </div>
                 </div>
             </div>

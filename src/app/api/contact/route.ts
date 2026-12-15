@@ -1,10 +1,23 @@
-import { NextResponse } from 'next/server';
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
 
-const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1449638799083573459/Jl8Q6OhqlE8PzUPvmK5UXv3ROuLZG5ywfL3r4y-aPN9uXzoD0q7CeZsvuwYkcz6BNiy4";
-const DISCORD_USER_ID = "475357995367137282";
+import { NextResponse } from 'next/server';
+import { APP_URL } from '@/lib/config';
 
 export async function POST(req: Request) {
     try {
+        const webhookUrl = process.env.DISCORD_CONTACT_WEBHOOK_URL;
+        const notifyUserId = process.env.DISCORD_NOTIFY_USER_ID;
+
+        if (!webhookUrl) {
+            console.error('Contact API Error: DISCORD_CONTACT_WEBHOOK_URL is not configured');
+            return NextResponse.json({ error: 'Contact service is not configured' }, { status: 503 });
+        }
+
         const body = await req.json();
         const { name, email, subject, message } = body;
 
@@ -23,17 +36,17 @@ export async function POST(req: Request) {
             ],
             footer: {
                 text: "Langos AI Contact System",
-                icon_url: "https://langos.top/favicon.ico"
+                icon_url: `${APP_URL}/favicon.ico`
             },
             timestamp: new Date().toISOString()
         };
 
         const discordBody = {
-            content: `<@${DISCORD_USER_ID}> You have a new message!`,
+            content: notifyUserId ? `<@${notifyUserId}> You have a new message!` : "You have a new message!",
             embeds: [embed]
         };
 
-        const response = await fetch(DISCORD_WEBHOOK_URL, {
+        const response = await fetch(webhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(discordBody)

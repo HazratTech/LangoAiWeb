@@ -1,6 +1,13 @@
 'use client';
 
-import { API_URL, API_KEY } from '@/lib/config';
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
+import { API_URL, API_KEY, APP_URL } from '@/lib/config';
 import { useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { toast } from 'sonner';
@@ -172,7 +179,7 @@ export default function DashboardPage() {
         const code = stats?.referralCode || user?.id?.slice(0, 8);
         if (!code) return;
         try {
-            await navigator.clipboard.writeText(`https://langos.top/sign-up?ref=${code}`);
+            await navigator.clipboard.writeText(`${APP_URL}/sign-up?ref=${code}`);
             setCopied(true);
             toast.success("Invite link copied to clipboard!");
             setTimeout(() => setCopied(false), 2000);

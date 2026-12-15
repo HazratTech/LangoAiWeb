@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { CheckCircle2, Mic, BookmarkCheck } from 'lucide-react';
 
 export default function Features() {

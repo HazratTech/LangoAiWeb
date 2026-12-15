@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { API_URL, API_KEY } from '@/lib/config';
 import { useRouter } from 'next/navigation';
 import { Check, Zap, Loader2, Shield, HelpCircle, Timer, Calendar, Globe, Sparkles } from 'lucide-react';

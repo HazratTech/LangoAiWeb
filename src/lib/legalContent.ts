@@ -1,3 +1,12 @@
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
+import { APP_URL, SUPPORT_EMAIL } from '@/lib/config';
+
 export const legalContent: Record<string, { title: string; content: string; lastUpdated: string }> = {
     "privacy-policy": {
         title: "Privacy Policy",
@@ -6,7 +15,7 @@ export const legalContent: Record<string, { title: string; content: string; last
 
 **Last updated:** December 2025  
 
-Langos AI (“**Langos**”, “**we**”, “**our**”, or “**us**”) operates the website **https://langos.top** (the “Service”).  
+Langos AI (“**Langos**”, “**we**”, “**our**”, or “**us**”) operates the website **${APP_URL}** (the “Service”).  
 This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Service.
 
 By accessing or using Langos AI, you agree to the collection and use of information in accordance with this Privacy Policy.
@@ -143,7 +152,7 @@ You have the right to:
 - Opt out of data sale (we do not sell data)
 - Non-discrimination for exercising your rights
 
-To exercise your rights, contact us at **support@langos.top**.
+To exercise your rights, contact us at **${SUPPORT_EMAIL}**.
 
 ---
 
@@ -172,8 +181,8 @@ Any changes will be posted on this page with an updated “Last updated” date.
 
 If you have any questions, concerns, or requests regarding this Privacy Policy or your personal data, please contact us:
 
-**Email:** support@langos.top  
-**Website:** https://langos.top`
+**Email:** ${SUPPORT_EMAIL}  
+**Website:** ${APP_URL}`
     },
     "terms-of-service": {
         title: "Terms of Service",
@@ -182,7 +191,7 @@ If you have any questions, concerns, or requests regarding this Privacy Policy o
 
 **Last updated:** December 2025  
 
-Welcome to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **https://langos.top**.  
+Welcome to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **${APP_URL}**.  
 These Terms of Service (“**Terms**”) govern your access to and use of our AI-powered language learning platform.
 
 By accessing or using Langos AI, you agree to be bound by these Terms. If you do not agree, you must not use the Service.
@@ -315,8 +324,8 @@ Changes will be posted on this page with an updated “Last updated” date. Con
 
 For questions or concerns regarding these Terms, please contact us:
 
-**Email:** support@langos.top  
-**Website:** https://langos.top`
+**Email:** ${SUPPORT_EMAIL}  
+**Website:** ${APP_URL}`
     },
     "refund-policy": {
         title: "Refund & Cancellation Policy",
@@ -325,7 +334,7 @@ For questions or concerns regarding these Terms, please contact us:
 
 **Last updated:** December 2025  
 
-This Refund & Cancellation Policy applies to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **https://langos.top**, and governs subscription purchases made through **Razorpay**.
+This Refund & Cancellation Policy applies to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **${APP_URL}**, and governs subscription purchases made through **Razorpay**.
 
 By purchasing a subscription on Langos AI, you agree to this policy.
 
@@ -380,7 +389,7 @@ You may be eligible for a refund **only if all of the following conditions are m
 
 To request a refund, please contact us at:
 
-**Email:** support@langos.top  
+**Email:** ${SUPPORT_EMAIL}  
 
 Include the following details in your request:
 - Order ID / Payment Reference ID
@@ -409,8 +418,8 @@ Any changes will be posted on this page with an updated “Last updated” date.
 
 For any questions or concerns regarding refunds or cancellations, please contact:
 
-**Email:** support@langos.top  
-**Website:** https://langos.top`
+**Email:** ${SUPPORT_EMAIL}  
+**Website:** ${APP_URL}`
     },
     "disclaimer": {
         title: "Legal Disclaimer",
@@ -419,7 +428,7 @@ For any questions or concerns regarding refunds or cancellations, please contact
 
 **Last updated:** December 2025  
 
-This Legal Disclaimer applies to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **https://langos.top**.  
+This Legal Disclaimer applies to **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”), accessible at **${APP_URL}**.  
 By accessing or using our platform, you acknowledge and agree to the terms outlined in this Disclaimer.
 
 ---
@@ -512,8 +521,8 @@ Any changes will be posted on this page with an updated “Last updated” date.
 
 If you have questions or concerns regarding this Disclaimer, please contact us:
 
-**Email:** support@langos.top  
-**Website:** https://langos.top`
+**Email:** ${SUPPORT_EMAIL}  
+**Website:** ${APP_URL}`
     },
     "cookie-policy": {
         title: "Cookie Policy",
@@ -522,7 +531,7 @@ If you have questions or concerns regarding this Disclaimer, please contact us:
 
 **Last updated:** December 2025  
 
-This Cookie Policy explains how **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”) uses cookies and similar technologies on **https://langos.top**.
+This Cookie Policy explains how **Langos AI** (“**Langos**”, “**we**”, “**our**”, or “**us**”) uses cookies and similar technologies on **${APP_URL}**.
 
 By using our website, you consent to the use of cookies as described in this policy, subject to your cookie preferences and applicable laws.
 
@@ -641,7 +650,7 @@ Any changes will be posted on this page with an updated “Last updated” date.
 
 If you have questions about this Cookie Policy or our data practices, please contact us:
 
-**Email:** support@langos.top  
-**Website:** https://langos.top`
+**Email:** ${SUPPORT_EMAIL}  
+**Website:** ${APP_URL}`
     }
 };

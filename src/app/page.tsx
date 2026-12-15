@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import Image from "next/image";
 
 import Link from "next/link";
@@ -194,7 +201,7 @@ export default function Home() {
           </div>
 
           <div className="pt-8 border-t border-slate-200/80 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
-            <p>© 2026 Langos AI. All rights reserved.</p>
+            <p>© 2025–2026 Langos AI by <a href="https://github.com/ihazratummar" target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-700 hover:text-indigo-600 transition-colors">Hazrat Ummar Shaikh</a>. All rights reserved.</p>
             <p className="mt-2 md:mt-0 text-slate-400">Low-latency neural audio for Spanish, Arabic, Japanese, French, and 40+ languages.</p>
           </div>
         </div>

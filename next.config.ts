@@ -1,3 +1,10 @@
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -18,8 +25,8 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: process.env.NODE_ENV === 'production'
-          ? "https://api.langos.top/api/:path*"
+        destination: process.env.NEXT_PUBLIC_API_URL
+          ? `${process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '')}/api/:path*`
           : "http://localhost:5001/api/:path*",
       },
       // PostHog Reverse Proxy (Bypass Adblockers)
@@ -99,8 +106,8 @@ export default withSentryConfig(nextConfig, {
   // For all available options, see:
   // https://github.com/getsentry/sentry-webpack-plugin#options
 
-  org: "lango-ai", // Replace with your Sentry Org
-  project: "lango-frontend", // Replace with your Sentry Project
+  org: process.env.SENTRY_ORG || "",
+  project: process.env.SENTRY_PROJECT || "",
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,

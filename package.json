@@ -2,6 +2,14 @@
   "name": "client",
   "version": "0.1.0",
   "private": true,
+  "description": "Langos AI - Next.js frontend for AI-powered conversational language learning.",
+  "author": "Hazrat Ummar Shaikh <https://github.com/ihazratummar>",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://github.com/ihazratummar/LangoAiWeb",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ihazratummar/LangoAiWeb.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { notFound, useParams } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { legalContent } from '@/lib/legalContent';
@@ -7,6 +14,7 @@ import Link from 'next/link';
 import { ArrowLeft, Shield, Scale, FileText, Cookie, CreditCard } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Metadata } from 'next';
+import { SUPPORT_EMAIL } from '@/lib/config';
 
 
 
@@ -73,7 +81,7 @@ export default function LegalPage() {
 
                     {/* Footer / Contact Helper */}
                     <div className="mt-16 pt-8 border-t border-gray-100 text-center">
-                        <p className="text-gray-500">Need more help? Contact us at <a href="mailto:support@langos.top" className="text-indigo-600 font-bold hover:underline">support@langos.top</a></p>
+                        <p className="text-gray-500">Need more help? Contact us at <a href={`mailto:${SUPPORT_EMAIL}`} className="text-indigo-600 font-bold hover:underline">{SUPPORT_EMAIL}</a></p>
                     </div>
                 </div>
 

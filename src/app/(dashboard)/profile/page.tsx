@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import { useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { User, Zap, Trophy, Target, Flame, Settings, Copy, Check, Award, BookOpen, Sparkles, MessageSquare } from 'lucide-react';
@@ -7,6 +14,7 @@ import { useUserStats } from '@/hooks/useUserStats';
 import Script from 'next/script';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { ADSENSE_CLIENT_ID, ADSENSE_SLOT_ID, APP_URL } from '@/lib/config';
 
 export default function ProfilePage() {
     const { user } = useUser();
@@ -15,7 +23,7 @@ export default function ProfilePage() {
 
     const copyReferral = async () => {
         const code = profile?.referralCode || user?.id?.slice(0, 8);
-        const link = `https://langos.top/sign-up?ref=${code}`;
+        const link = `${APP_URL}/sign-up?ref=${code}`;
         try {
             await navigator.clipboard.writeText(link);
             setCopied(true);
@@ -158,15 +166,15 @@ export default function ProfilePage() {
 
             {/* Main Content Details */}
             <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-10 relative z-20 space-y-8">
-                {/* Free Tier Sponsor Banner */}
-                {profile.tier === 'Free' && (
+                {/* Free Tier Sponsor Banner (Only if Google AdSense is configured) */}
+                {profile.tier === 'Free' && ADSENSE_CLIENT_ID && ADSENSE_SLOT_ID && (
                     <div className="w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 shadow-xs">
                         <p className="text-[10px] text-slate-400 uppercase tracking-widest text-center mb-1">Sponsored</p>
                         <ins
                             className="adsbygoogle block"
                             style={{ display: 'block' }}
-                            data-ad-client="ca-pub-2489956198626091"
-                            data-ad-slot="8923489234"
+                            data-ad-client={ADSENSE_CLIENT_ID}
+                            data-ad-slot={ADSENSE_SLOT_ID}
                             data-ad-format="auto"
                             data-full-width-responsive="true"
                         />

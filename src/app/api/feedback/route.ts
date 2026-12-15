@@ -1,9 +1,22 @@
-import { NextResponse } from 'next/server';
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
 
-const REPORT_WEBHOOK_URL = "https://discord.com/api/webhooks/1453776526536474708/LbTwWZxhyr9StqCwvVpu9Xc5Db4iPA0B7DMmtS3pJHul2-uReqyq0TsHRPxcqm68akmA";
+import { NextResponse } from 'next/server';
+import { APP_URL } from '@/lib/config';
 
 export async function POST(req: Request) {
     try {
+        const webhookUrl = process.env.DISCORD_FEEDBACK_WEBHOOK_URL;
+
+        if (!webhookUrl) {
+            console.error('Feedback API Error: DISCORD_FEEDBACK_WEBHOOK_URL is not configured');
+            return NextResponse.json({ error: 'Feedback service is not configured' }, { status: 503 });
+        }
+
         const body = await req.json();
         const { feedback, context, userEmail } = body;
 
@@ -18,7 +31,7 @@ export async function POST(req: Request) {
             fields: [] as any[],
             footer: {
                 text: "Lango AI Feedback System",
-                icon_url: "https://langos.top/favicon.ico"
+                icon_url: `${APP_URL}/favicon.ico`
             },
             timestamp: new Date().toISOString()
         };
@@ -38,7 +51,7 @@ export async function POST(req: Request) {
             embeds: [embed]
         };
 
-        const response = await fetch(REPORT_WEBHOOK_URL, {
+        const response = await fetch(webhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(discordBody)

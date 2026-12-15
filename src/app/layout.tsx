@@ -1,3 +1,10 @@
+/**
+ * SPDX-License-Identifier: LicenseRef-Langos-Attribution-NonCommercial-1.0
+ * Copyright (c) 2025-2026 Hazrat Ummar Shaikh. All Rights Reserved.
+ * Non-commercial / educational use requires visible attribution.
+ * Production or commercial use requires a purchased license (see LICENSE).
+ */
+
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { indoPak, notoNastaliq } from "@/lib/fonts";
@@ -10,6 +17,7 @@ import { UserStatsProvider } from "@/context/UserStatsContext";
 import { UpgradeModalProvider } from "@/context/UpgradeModalContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { Toaster } from "sonner";
+import { ADSENSE_CLIENT_ID, APP_URL, GA_MEASUREMENT_ID, SUPPORT_EMAIL } from "@/lib/config";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import PWAProvider from "@/components/pwa/PWAProvider";
 
@@ -36,7 +44,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://langos.top"),
+  metadataBase: new URL(APP_URL),
+  authors: [{ name: "Hazrat Ummar Shaikh", url: "https://github.com/ihazratummar" }],
+  creator: "Hazrat Ummar Shaikh",
+  publisher: "Hazrat Ummar Shaikh",
   alternates: {
     canonical: "/",
   },
@@ -82,7 +93,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Langos AI - Master Any Language",
     description: "Experience the world's most advanced AI language tutor. Master new languages with personalized conversations, real-time pronunciation corrections, and a curated curriculum. Start your free fluency journey today.",
-    url: "https://langos.top",
+    url: APP_URL,
     siteName: "Langos AI",
     images: [
       {
@@ -150,27 +161,33 @@ export default function RootLayout({
           <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
           <link rel="manifest" href="/site.webmanifest" />
-          {/* Google Analytics */}
-          {/* Google Analytics - Delayed */}
-          <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-KSL8EVRGXS"
-            strategy="lazyOnload"
-          />
-          <Script id="google-analytics" strategy="lazyOnload">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
+          {/* Google Analytics (Only loaded if configured in environment) */}
+          {GA_MEASUREMENT_ID && (
+            <>
+              <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+                strategy="lazyOnload"
+              />
+              <Script id="google-analytics" strategy="lazyOnload">
+                {`
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${GA_MEASUREMENT_ID}');
+                `}
+              </Script>
+            </>
+          )}
 
-              gtag('config', 'G-KSL8EVRGXS');
-            `}
-          </Script>
-          <Script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2489956198626091"
-            crossOrigin="anonymous"
-            strategy="lazyOnload"
-          />
+          {/* Google AdSense (Only loaded if configured in environment) */}
+          {ADSENSE_CLIENT_ID && (
+            <Script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+              crossOrigin="anonymous"
+              strategy="lazyOnload"
+            />
+          )}
         </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} ${indoPak.variable} antialiased`}
@@ -196,10 +213,10 @@ export default function RootLayout({
                   {
                     "@type": "WebSite",
                     "name": "Langos AI - Master Any Language",
-                    "url": "https://langos.top",
+                    "url": APP_URL,
                     "potentialAction": {
                       "@type": "SearchAction",
-                      "target": "https://langos.top/search?q={search_term_string}",
+                      "target": `${APP_URL}/search?q={search_term_string}`,
                       "query-input": "required name=search_term_string"
                     }
                   },
@@ -219,11 +236,11 @@ export default function RootLayout({
                   {
                     "@type": "Organization",
                     "name": "Langos AI",
-                    "url": "https://langos.top",
-                    "logo": "https://langos.top/logo.png",
+                    "url": APP_URL,
+                    "logo": `${APP_URL}/logo.png`,
                     "contactPoint": {
                       "@type": "ContactPoint",
-                      "email": "support@langos.top",
+                      "email": SUPPORT_EMAIL,
                       "contactType": "customer support"
                     }
                   }
